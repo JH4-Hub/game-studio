@@ -6,9 +6,11 @@ on:
       count:    { description: "아이디어 개수 (1~10)", default: "3" }
       keywords: { description: "꼭 넣을 키워드 (쉼표로 구분, 비워도 됨)", default: "" }
       exclude:  { description: "빼고 싶은 것 (비워도 됨)", default: "" }
-  # 매일 아침 8시(한국 시간)에 아이디어 2개. 끄려면 아래 두 줄 앞에 # 을 붙이세요.
+  # 매일 새벽 3시·6시(한국 시간)에 아이디어 2개씩 — 대표가 Claude를 안 쓰는 시간에 미리 채움.
+  # 끄려면 schedule 아래 줄들 앞에 # 을 붙이세요.
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "0 18 * * *"
+    - cron: "0 21 * * *"
 permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: ideas, cancel-in-progress: false }
 jobs:
@@ -75,9 +77,43 @@ jobs:
               cp "$svg" "web/ideas/$num.svg"
             fi
           done
+
+      # 판단 안 한 아이디어가 6개 이상이면 AI가 추천 순위를 매김 (짧은 글만 읽어서 사용량 적음)
+      - name: 순위 매길 아이디어 모으기
+        id: pend
+        if: always() && steps.gate.outputs.skip != '1'
+        run: |
+          gh issue list --label "단계:아이디어" --state open --limit 30 --json number,title,body \
+            --jq '.[] | "## #\(.number) \(.title)\n\(.body)\n"' > .studio/pending.md
+          n=$(grep -c '^## #' .studio/pending.md || true)
+          echo "판단 대기: $n개"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      - name: 추천 순위 (AI)
+        if: always() && steps.pend.outputs.n >= 6
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            너는 AI 게임 스튜디오의 기획 담당이다. studio/roles/ranker.md 를 읽고 그대로 일하라.
+            판단 대기 중인 아이디어는 .studio/pending.md, 대표 취향은 studio/taste.md 에 있다. 결과는 .studio/rank.json 에 쓴다.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 10
+            --allowedTools "Read,Write"
+            --disallowedTools "Bash"
+      - name: 그림·순위를 사이트에 반영
+        if: always() && steps.gate.outputs.skip != '1'
+        run: |
+          git config user.name "ai-studio[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p web/ideas
+          if [ -f .studio/rank.json ] && node -e "const r=JSON.parse(require('fs').readFileSync('.studio/rank.json','utf8'));if(!Array.isArray(r.ranks))process.exit(1)"; then
+            cp .studio/rank.json web/ideas/rank.json
+          fi
           git add web/ideas
           if ! git diff --cached --quiet; then
-            git commit -q -m "아이디어 예상 화면 그림"
+            git commit -q -m "아이디어 예상 화면 그림·추천 순위"
             for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
             gh workflow run deploy.yml
           fi

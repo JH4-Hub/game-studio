@@ -55,3 +55,4 @@ details.group > summary { list-style:none; margin:20px 0 4px; } details.group > 
 .mock { display:block; width:100%; max-width:260px; margin:6px auto 10px; border-radius:18px; border:1px solid var(--line); background:#000; }
 .game.fresh { border-color:var(--gold); box-shadow:0 0 0 2px #ffd16655; }
 .game.fresh .head::after { content:'NEW'; font-size:11px; font-weight:800; color:#14111f; background:var(--gold); border-radius:8px; padding:1px 7px; }
+.rank { display:inline-block; margin:2px 0 6px; padding:4px 10px; border-radius:10px; background:#3a2f0b; color:var(--gold); font-size:13px; font-weight:700; }

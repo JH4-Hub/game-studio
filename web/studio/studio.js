@@ -28,6 +28,7 @@
     get token() { return localStorage.getItem('studio.token') || ''; },
   };
   let registry = { repo: '', games: [] };
+  let ranks = {};
   let issues = [];
   let tab = 'todo';
   let count = 3;
@@ -74,6 +75,9 @@
       const a = document.activeElement;
       if (!firstLoad && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) { scheduleLoad(); return; }
       registry = DEMO ? demoRegistry() : await fetch('../registry.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => registry);
+      const rk = DEMO ? { ranks: [{ issue: 4, rank: 1, score: 82, reason: '한 손·짧은 판 취향에 맞고 우선순위 판단이 핵심이라 신선함' }] }
+        : await fetch('../ideas/rank.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { ranks: [] })).catch(() => ({ ranks: [] }));
+      ranks = Object.fromEntries((rk.ranks || []).map((r) => [String(r.issue), r]));
       if (!repo()) { $('conn').textContent = '설정 탭에서 저장소를 연결해 주세요.'; show('settings'); return; }
       const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
       const before = new Set(issues.filter((c) => c.state === 'open' && !c.working).map((c) => c.number));
@@ -189,6 +193,7 @@
       <div class="head"><span class="pill s-${esc(c.stage)}">${STAGE_ICON[c.stage] || ''} ${esc(c.stage)}</span>
         ${c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
       <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
+      ${c.state === 'open' && ranks[c.number] ? `<div class="rank">${['🥇', '🥈', '🥉'][ranks[c.number].rank - 1] || '🏅'} 추천 ${ranks[c.number].rank}위 · ${esc(ranks[c.number].reason)}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
       ${withButtons && (c.stage === '아이디어' || c.stage === '보관') ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${play}${similar}${balanceTable(c.meta)}
@@ -214,7 +219,8 @@
   }
   function renderInner() {
     const open = issues.filter((c) => c.state === 'open');
-    const todo = open.filter((c) => !c.working);
+    const rankOf = (c) => (ranks[c.number] ? ranks[c.number].rank : 999);
+    const todo = open.filter((c) => !c.working).sort((a, b) => rankOf(a) - rankOf(b));
     const working = open.filter((c) => c.working);
     $('nTodo').textContent = todo.length || '';
     $('nWorking').textContent = working.length || '';
