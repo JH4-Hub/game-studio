@@ -1,0 +1,160 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "playerHp": {
+      "value": 28,
+      "min": 15,
+      "max": 60,
+      "step": 1,
+      "tune": true,
+      "desc": "시작 체력"
+    },
+    "monsterHpBase": {
+      "value": 13,
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "tune": true,
+      "desc": "1층 몬스터 체력"
+    },
+    "monsterHpGrowth": {
+      "value": 2.5,
+      "min": 1,
+      "max": 8,
+      "step": 0.5,
+      "tune": true,
+      "desc": "층마다 늘어나는 몬스터 체력"
+    },
+    "monsterAtkBase": {
+      "value": 7,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "tune": true,
+      "desc": "1층 몬스터 공격력"
+    },
+    "monsterAtkGrowth": {
+      "value": 0.25,
+      "min": 0,
+      "max": 3,
+      "step": 0.25,
+      "tune": true,
+      "desc": "층마다 늘어나는 공격력"
+    },
+    "restHeal": {
+      "value": 7,
+      "min": 3,
+      "max": 25,
+      "step": 1,
+      "tune": true,
+      "desc": "회복 보상량"
+    },
+    "vitGain": {
+      "value": 6,
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "tune": false,
+      "desc": "최대 체력 보상량"
+    },
+    "bossHpMult": {
+      "value": 1.1,
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "tune": true,
+      "desc": "보스 체력 배수"
+    }
+  },
+  "fixed": {
+    "floors": 10,
+    "diceCount": 3,
+    "atkSpread": 3
+  },
+  "targets": {
+    "clearRate": {
+      "min": 0.3,
+      "max": 0.45,
+      "why": "잘하는 봇 기준 30~45% 클리어 → 사람은 첫 판에 지고 몇 판 안에 깰 수 있는 정도"
+    },
+    "avgTurnsPerFloor": {
+      "min": 2,
+      "max": 3.2,
+      "why": "한 층이 너무 질질 끌지 않게"
+    },
+    "earlyDeathRate": {
+      "min": 0,
+      "max": 0.05,
+      "why": "1~3층에서 죽는 판은 5% 이하: 초반에 허무하게 끝나지 않게"
+    },
+    "bossDeathRate": {
+      "min": 0.15,
+      "max": 0.35,
+      "why": "보스에서만 몰살당하지 않게: 진 판이 중반에도 고르게 나오도록"
+    }
+  },
+  "sim": {
+    "runs": 1500,
+    "seed": 7
+  },
+  "lastRun": {
+    "date": "2026-12-07",
+    "loss": 0,
+    "metrics": {
+      "clearRate": 0.338,
+      "avgFloor": 9.329333333333333,
+      "earlyDeathRate": 0,
+      "bossDeathRate": 0.2673333333333333,
+      "avgTurnsPerFloor": 3.134629126768615,
+      "deathsByFloor": [
+        0,
+        0,
+        0,
+        0.002,
+        0.003,
+        0.009,
+        0.053,
+        0.123,
+        0.205,
+        0.267
+      ]
+    },
+    "changes": [
+      {
+        "param": "playerHp",
+        "from": 30,
+        "to": 28
+      },
+      {
+        "param": "monsterHpBase",
+        "from": 10,
+        "to": 13
+      },
+      {
+        "param": "monsterHpGrowth",
+        "from": 3,
+        "to": 2.5
+      },
+      {
+        "param": "monsterAtkBase",
+        "from": 4,
+        "to": 7
+      },
+      {
+        "param": "monsterAtkGrowth",
+        "from": 1,
+        "to": 0.25
+      },
+      {
+        "param": "restHeal",
+        "from": 10,
+        "to": 7
+      },
+      {
+        "param": "bossHpMult",
+        "from": 1.6,
+        "to": 1.1
+      }
+    ]
+  }
+}

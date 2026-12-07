@@ -1,0 +1,41 @@
+# 기획 담당: 스튜디오 앱의 [아이디어 요청] 버튼(또는 기각 후 자동)으로 실행
+name: 아이디어
+on:
+  workflow_dispatch:
+    inputs:
+      count:    { description: "아이디어 개수 (1~10)", default: "3" }
+      keywords: { description: "꼭 넣을 키워드 (쉼표로 구분, 비워도 됨)", default: "" }
+      exclude:  { description: "빼고 싶은 것 (비워도 됨)", default: "" }
+  # 정기적으로 받고 싶으면 아래 두 줄의 # 을 지우세요 (매주 월·목 09:00 한국 시간)
+  # schedule:
+  #   - cron: "0 0 * * 1,4"
+permissions: { contents: read, issues: write, id-token: write }
+concurrency: { group: ideas, cancel-in-progress: false }
+jobs:
+  ideas:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COUNT: ${{ inputs.count || '3' }}
+      KEYWORDS: ${{ inputs.keywords }}
+      EXCLUDE: ${{ inputs.exclude }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: tools/labels.sh
+      - name: 요청 정리
+        run: |
+          mkdir -p .studio
+          n="$COUNT"; [[ "$n" =~ ^[0-9]+$ ]] || n=3; [ "$n" -lt 1 ] && n=1; [ "$n" -gt 10 ] && n=10
+          printf '개수: %s\n꼭 넣을 키워드: %s\n뺄 것: %s\n' "$n" "${KEYWORDS:-(없음 — 자유롭게)}" "${EXCLUDE:-(없음)}" > .studio/request.md
+          cat .studio/request.md
+      - name: 기획 담당
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            너는 AI 게임 스튜디오의 기획 담당이다. CLAUDE.md, studio/roles/planner.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
+            이번 요청은 .studio/request.md 에 있다. 저장소: ${{ github.repository }}.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 40
+            --allowedTools "Read,Write,Glob,Grep,Bash(gh issue list:*),Bash(gh issue create:*),Bash(gh issue view:*)"

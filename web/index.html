@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게임 갤러리</title>
+<meta name="description" content="한 판 몇 분이면 끝나는 오리지널 미니게임 모음">
+<link rel="stylesheet" href="css/site.css">
+<style>.g h3{margin:6px 0 4px;font-size:18px}.g p{color:var(--dim);margin:0 0 12px;font-size:14px}.foot{margin-top:40px;color:var(--dim);font-size:13px;text-align:center}</style>
+</head>
+<body>
+<main>
+  <h1>🎮 게임 갤러리</h1>
+  <p class="sub">한 판 몇 분이면 끝나는 오리지널 미니게임</p>
+  <div class="grid" id="list"><p class="sub">불러오는 중…</p></div>
+  <p class="foot"><a href="studio/">스튜디오</a></p>
+</main>
+<script>
+fetch('registry.json', { cache: 'no-store' }).then(r => r.json()).then(reg => {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const done = reg.games.filter(g => g.stage === '완성');
+  document.getElementById('list').innerHTML = done.length
+    ? done.map(g => `<a class="card g" style="text-decoration:none;color:inherit;display:block" href="games/${esc(g.slug)}/">
+        <span class="pill">${esc(g.genre)}</span><h3>${esc(g.title)}</h3><p>${esc(g.oneLine)}</p></a>`).join('')
+    : '<p class="sub">아직 완성된 게임이 없어요. 스튜디오에서 만들고 있어요!</p>';
+}).catch(() => { document.getElementById('list').innerHTML = '<p class="sub">목록을 불러오지 못했어요.</p>'; });
+</script>
+</body>
+</html>

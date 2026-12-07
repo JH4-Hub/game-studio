@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주사위 탑</title>
+<meta name="description" content="주사위 세 개를 공격과 방어에 나눠 10층 탑을 오르는 한 판 5분 턴제 게임">
+<style>
+  :root { --bg:#1b1530; --panel:#2a2148; --ink:#f4efff; --dim:#a79fc4; --atk:#ff6b6b; --def:#5aa9ff; --gold:#ffd166; --hp:#4ade80; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #3a2b66, var(--bg) 70%); color:var(--ink);
+         font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  main { width:100%; max-width:420px; padding:14px 14px 28px; display:flex; flex-direction:column; gap:12px; }
+  header { display:flex; justify-content:space-between; align-items:center; }
+  h1 { font-size:20px; margin:0; letter-spacing:-.5px; }
+  .floor { color:var(--gold); font-weight:700; }
+  .bar { height:12px; background:#0006; border-radius:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--hp); transition:width .35s ease; }
+  .bar.m > i { background:var(--atk); }
+  .card { background:var(--panel); border-radius:18px; padding:14px; box-shadow:0 6px 0 #0004; }
+  .monster { text-align:center; position:relative; }
+  .monster svg { width:150px; height:130px; transition:transform .15s; }
+  .monster .name { font-weight:700; margin:4px 0 8px; }
+  .intent { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:20px; background:#0005; color:var(--atk); font-weight:700; }
+  .me { display:flex; flex-direction:column; gap:6px; }
+  .row { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); }
+  .row b { color:var(--ink); }
+  .dice { display:flex; gap:12px; justify-content:center; }
+  .die { width:76px; height:76px; border-radius:16px; border:0; font-size:34px; font-weight:800; color:#fff; cursor:pointer;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 5px 0 #0005; transition:transform .12s, background .12s; }
+  .die small { font-size:12px; font-weight:600; opacity:.9; }
+  .die.a { background:var(--atk); } .die.d { background:var(--def); }
+  .die:active { transform:translateY(3px); box-shadow:0 2px 0 #0005; }
+  .die.rolling { animation:roll .4s ease; }
+  @keyframes roll { 0%{transform:rotate(-25deg) scale(.7)} 60%{transform:rotate(12deg) scale(1.08)} 100%{transform:none} }
+  .hint { text-align:center; font-size:13px; color:var(--dim); margin:10px 0 0; }
+  .preview { text-align:center; font-size:15px; }
+  .preview .a { color:var(--atk); font-weight:700; } .preview .d { color:var(--def); font-weight:700; }
+  .go, .choice { width:100%; border:0; border-radius:14px; padding:15px; font-size:17px; font-weight:800; cursor:pointer; color:#1b1530; background:var(--gold); box-shadow:0 5px 0 #b38a1e; }
+  .go:active, .choice:active { transform:translateY(3px); box-shadow:0 2px 0 #b38a1e; }
+  .choices { display:flex; flex-direction:column; gap:10px; }
+  .choice { background:#fff; box-shadow:0 5px 0 #9a91bd; }
+  .shake { animation:shake .3s; }
+  @keyframes shake { 25%{transform:translateX(-8px)} 50%{transform:translateX(8px)} 75%{transform:translateX(-4px)} }
+  .pop { position:absolute; left:50%; top:30%; font-size:30px; font-weight:900; pointer-events:none; animation:pop .8s ease forwards; }
+  @keyframes pop { from{opacity:1; transform:translate(-50%,0)} to{opacity:0; transform:translate(-50%,-50px)} }
+  .end { text-align:center; }
+  .end h2 { margin:6px 0; font-size:28px; }
+  .hidden { display:none !important; }
+  .howto summary { cursor:pointer; color:var(--dim); font-size:14px; }
+  .howto p { font-size:14px; line-height:1.6; color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>🎲 주사위 탑</h1><span class="floor" id="floor"></span></header>
+
+  <section class="card monster" id="monsterCard">
+    <div id="monsterArt"></div>
+    <div class="name" id="mName"></div>
+    <div class="bar m"><i id="mHp"></i></div>
+    <div class="row" style="margin-top:4px"><span>체력</span><b id="mHpText"></b></div>
+    <div class="intent" id="intent"></div>
+  </section>
+
+  <section class="card me">
+    <div class="row"><span>내 체력</span><b id="hpText"></b></div>
+    <div class="bar"><i id="hp"></i></div>
+    <div class="row"><span>공격 주사위 보너스</span><b id="power"></b></div>
+  </section>
+
+  <section id="play">
+    <div class="dice" id="dice"></div>
+    <p class="hint">주사위를 눌러 ⚔ 공격 / 🛡 방어를 바꾸세요</p>
+    <p class="preview" id="preview"></p>
+    <button class="go" id="go">결정!</button>
+  </section>
+
+  <section id="reward" class="hidden">
+    <p class="preview">층을 깼어요! 보상을 하나 고르세요</p>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <section id="end" class="card end hidden">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="go" id="again">다시 오르기</button>
+  </section>
+
+  <details class="howto card">
+    <summary>규칙 보기</summary>
+    <p>매 턴 주사위 3개가 굴러가요. 각 주사위를 공격이나 방어에 배치하세요. 공격 주사위 합만큼 몬스터에게 피해를 주고,
+       방어 주사위 합만큼 몬스터의 공격(⚔ 숫자)을 막아요. 몬스터를 쓰러뜨리면 그 턴엔 맞지 않아요.
+       층을 깰 때마다 회복·최대 체력·공격 보너스 중 하나를 골라 10층의 탑지기를 쓰러뜨리세요.</p>
+  </details>
+</main>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

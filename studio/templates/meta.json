@@ -1,0 +1,20 @@
+{
+  "slug": "영문-슬러그",
+  "title": "게임 제목",
+  "oneLine": "한 줄 소개",
+  "genre": "장르",
+  "keywords": [],
+  "similarTo": "닮은 기존 게임(장르) — 솔직하게",
+  "difference": "그 게임과 다른 점",
+  "stage": "아이디어",
+  "version": "0.1",
+  "issue": 0,
+  "history": [
+    {
+      "date": "YYYY-MM-DD",
+      "version": "0.1",
+      "stage": "아이디어",
+      "note": "무엇을 했나"
+    }
+  ]
+}

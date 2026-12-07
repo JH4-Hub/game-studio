@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI 게임 스튜디오</title>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>🎮 AI 게임 스튜디오</h1><p class="sub" id="conn">연결 확인 중…</p></div>
+    <button class="btn ghost small" id="refresh">새로고침</button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="todo">할 일 <b id="nTodo"></b></button>
+    <button data-tab="working">작업 중 <b id="nWorking"></b></button>
+    <button data-tab="request">아이디어 요청</button>
+    <button data-tab="all">전체</button>
+    <button data-tab="settings">설정</button>
+  </nav>
+
+  <section id="tab-todo"></section>
+  <section id="tab-working" hidden></section>
+
+  <section id="tab-request" hidden>
+    <div class="card">
+      <h3>몇 개 받을까요?</h3>
+      <div class="stepper"><button class="btn ghost" id="minus">−</button><b id="count">3</b><button class="btn ghost" id="plus">+</button></div>
+      <h3>꼭 넣을 키워드 <span class="dim">(안 골라도 돼요)</span></h3>
+      <div class="chips" id="kwChips"></div>
+      <div class="inline"><input id="kwCustom" placeholder="직접 입력 (예: 중력 반전)"><button class="btn ghost" id="kwAdd">추가</button></div>
+      <h3>빼고 싶은 것 <span class="dim">(선택)</span></h3>
+      <input id="exclude" placeholder="예: 빠른 타이밍 게임, 글이 많은 게임">
+      <p class="dim small" id="mixNote"></p>
+      <button class="btn accent wide" id="sendReq">아이디어 요청 보내기</button>
+      <p class="msg" id="reqMsg"></p>
+    </div>
+  </section>
+
+  <section id="tab-all" hidden></section>
+
+  <section id="tab-settings" hidden>
+    <div class="card">
+      <h3>연결 설정</h3>
+      <label>저장소 <input id="repo" placeholder="내아이디/game-studio"></label>
+      <label>열쇠(토큰) <input id="token" type="password" placeholder="github_pat_로 시작"></label>
+      <p class="dim small">토큰은 이 기기 브라우저에만 저장되고 GitHub 외에는 보내지 않아요.
+        만드는 법: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a> →
+        Repository access에서 이 저장소 하나만 선택 → Permissions에서 <b>Issues: Read and write</b>, <b>Actions: Read and write</b> → Generate.</p>
+      <button class="btn accent" id="save">저장</button>
+      <button class="btn ghost" id="forget">이 기기에서 지우기</button>
+      <p class="msg" id="setMsg"></p>
+    </div>
+  </section>
+</main>
+<script src="studio.js"></script>
+</body>
+</html>

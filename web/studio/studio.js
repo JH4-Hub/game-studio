@@ -1,0 +1,277 @@
+// AI 게임 스튜디오 앱 — GitHub를 몰라도 버튼으로 승인·보류·기각, 아이디어 요청, 진행 지켜보기
+// 버튼 = 이슈에 "/승인 피드백" 댓글을 남기는 것. 실제 일은 GitHub Actions 의 AI 담당이 한다.
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  const STAGES = ['아이디어', '체험', '밸런스', '완성', '보관'];
+  const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 완성: '🎉', 보관: '📦' };
+  const BUTTON_HELP = {
+    아이디어: '승인: 제작 시작 · 보류: 고쳐서 맛보기 미리보기 · 기각: 보관하고 새 아이디어',
+    체험: '승인: 봇 밸런스 단계로 · 보류: 피드백 반영한 새 체험판 · 기각: 보관',
+    밸런스: '승인: 완성·공개 · 보류: 목표 고쳐서 봇 다시 · 기각: 보관',
+    완성: '보류: 다시 손보기 · 기각: 갤러리에서 내리기',
+    보관: '보류: 다시 꺼내 새 체험판',
+  };
+  const QUICK = {
+    아이디어: ['더 단순하게', '조작을 한 손으로', '한 판 더 짧게', '좀 더 독특하게'],
+    체험: ['조작이 헷갈려', '더 화려하게', '소리 줄여', '규칙 설명 부족', '목표가 안 보여'],
+    밸런스: ['더 쉽게', '더 어렵게', '한 판 짧게', '후반이 너무 셈', '초반이 지루해'],
+    완성: ['더 쉽게', '더 어렵게'], 보관: ['다시 만들어 줘'],
+  };
+  const KEYWORDS = ['증강', '해금', '로그라이트', '덱빌딩', '주사위', '퍼즐', '한 손 조작', '1분 한 판', '방치',
+    '합성', '물리', '수집', '레벨업', '보스전', '무한 모드', '타워 디펜스', '리듬', '카드', '2인 대결', '하루 한 판'];
+
+  const store = {
+    get repo() { return localStorage.getItem('studio.repo') || ''; },
+    get token() { return localStorage.getItem('studio.token') || ''; },
+  };
+  let registry = { repo: '', games: [] };
+  let issues = [];
+  let tab = 'todo';
+  let count = 3;
+  const picked = new Set();
+  const commentsCache = {};
+
+  // ---------- GitHub API ----------
+  async function gh(path, opts = {}) {
+    if (DEMO) return demoApi(path, opts);
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (store.token) headers.Authorization = 'Bearer ' + store.token;
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const res = await fetch('https://api.github.com' + path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(res.status === 401 ? '열쇠(토큰)가 맞지 않아요. 설정 탭에서 다시 넣어 주세요.'
+        : res.status === 403 || res.status === 404 ? '권한이 없어요. 토큰 권한(Issues, Actions 쓰기)과 저장소 이름을 확인해 주세요.'
+        : `GitHub 오류 ${res.status}: ${t.slice(0, 120)}`);
+    }
+    return res.status === 204 ? null : res.json();
+  }
+  const repo = () => (DEMO ? 'demo/game-studio' : store.repo || registry.repo);
+
+  function toCard(it) {
+    const names = it.labels.map((l) => (typeof l === 'string' ? l : l.name));
+    const st = names.find((n) => n.startsWith('단계:'));
+    const meta = registry.games.find((g) => String(g.issue) === String(it.number));
+    return {
+      number: it.number, title: it.title.replace(/^\[아이디어\]\s*/, ''), body: it.body || '', state: it.state,
+      stage: st ? st.slice(3) : '아이디어', working: names.includes('작업중'), meta,
+      updated: it.updated_at,
+    };
+  }
+
+  async function load() {
+    try {
+      registry = DEMO ? demoRegistry() : await fetch('../registry.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => registry);
+      if (!repo()) { $('conn').textContent = '설정 탭에서 저장소를 연결해 주세요.'; show('settings'); return; }
+      const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
+      issues = list.filter((i) => !i.pull_request && i.labels.some((l) => (l.name || l).startsWith('단계:'))).map(toCard);
+      $('conn').innerHTML = (DEMO ? '<span class="demo">체험용 데모 화면이에요. 버튼을 눌러도 실제로는 아무것도 안 바뀌어요.</span>' : '')
+        + `${esc(repo())} · ${store.token || DEMO ? '버튼 사용 가능' : '읽기 전용 (설정에서 토큰을 넣으면 버튼 사용 가능)'}`;
+      render();
+    } catch (e) { $('conn').textContent = '⚠️ ' + e.message; }
+  }
+
+  // ---------- 화면 ----------
+  function show(t) {
+    tab = t;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    ['todo', 'working', 'request', 'all', 'settings'].forEach((k) => { $('tab-' + k).hidden = k !== t; });
+  }
+
+  function md(text) {
+    const lines = esc(text).replace(/&lt;!--[\s\S]*?--&gt;/g, '').split('\n');
+    let out = '', table = [];
+    const flush = () => {
+      if (!table.length) return;
+      const rows = table.filter((r) => !/^\|[\s\-:|]+\|$/.test(r));
+      out += '<table>' + rows.map((r) => '<tr>' + r.replace(/^\||\|$/g, '').split('|').map((c) => `<td>${c.trim()}</td>`).join('') + '</tr>').join('') + '</table>';
+      table = [];
+    };
+    for (const l of lines) {
+      if (/^\s*\|.*\|\s*$/.test(l)) { table.push(l.trim()); continue; }
+      flush();
+      if (/^#{1,6}\s/.test(l)) out += `<h4>${l.replace(/^#+\s/, '')}</h4>`;
+      else if (l.trim()) out += l + '<br>';
+    }
+    flush();
+    return out
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  }
+
+  function oneLine(c) {
+    if (c.meta && c.meta.oneLine) return c.meta.oneLine;
+    const m = c.body.match(/##\s*한 줄\s*\n+([^\n]+)/);
+    return m ? m[1] : '';
+  }
+
+  function balanceTable(meta) {
+    if (!meta || !meta.balance || !meta.balance.lastRun) return '';
+    const { targets, lastRun } = meta.balance;
+    const rows = Object.entries(targets).map(([k, t]) => {
+      const v = lastRun.metrics[k]; const ok = v >= t.min && v <= t.max;
+      return `<tr><td>${esc(t.why || k)}</td><td>${t.min} ~ ${t.max}</td><td>${(+v).toFixed(2)} ${ok ? '✅' : '❌'}</td></tr>`;
+    }).join('');
+    return `<details><summary>⚖️ 봇 밸런스 결과 (${esc(lastRun.date)})</summary><div class="md"><table><tr><td>목표</td><td>범위</td><td>봇 결과</td></tr>${rows}</table></div></details>`;
+  }
+
+  function card(c, withButtons) {
+    const play = c.meta ? `<a class="play" href="../games/${esc(c.meta.slug)}/" target="_blank" rel="noopener">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</a>` : '';
+    const similar = c.meta && c.meta.similarTo ? `<p class="hint">닮은 게임: ${esc(c.meta.similarTo)}<br>다른 점: ${esc(c.meta.difference)}</p>` : '';
+    const buttons = withButtons ? `
+      <div class="chips">${(QUICK[c.stage] || []).map((q) => `<button class="chip" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <textarea placeholder="피드백 (선택) — 승인·보류할 때 같이 보내져요"></textarea>
+      <div class="row">
+        ${c.stage !== '보관' && c.stage !== '완성' ? '<button class="btn ok" data-d="승인">✅ 승인</button>' : ''}
+        <button class="btn hold" data-d="보류">⏸ 보류</button>
+        ${c.stage !== '보관' ? '<button class="btn no" data-d="기각">🗑 기각</button>' : ''}
+      </div>
+      <p class="hint">${esc(BUTTON_HELP[c.stage])}</p><p class="msg"></p>` : '';
+    return `<div class="card game" data-n="${c.number}">
+      <div class="head"><span class="pill s-${esc(c.stage)}">${STAGE_ICON[c.stage] || ''} ${esc(c.stage)}</span>
+        ${c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
+      <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
+      <p class="one">${esc(oneLine(c))}</p>
+      ${play}${similar}${balanceTable(c.meta)}
+      <details data-body><summary>기획 내용 보기</summary><div class="md">${md(c.body)}</div></details>
+      <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
+      ${buttons}
+    </div>`;
+  }
+
+  function render() {
+    const open = issues.filter((c) => c.state === 'open');
+    const todo = open.filter((c) => !c.working);
+    const working = open.filter((c) => c.working);
+    $('nTodo').textContent = todo.length || '';
+    $('nWorking').textContent = working.length || '';
+    $('tab-todo').innerHTML = todo.length
+      ? `<p class="sub">해 보시고 판단해 주세요. 피드백은 선택이에요.</p>` + todo.map((c) => card(c, true)).join('')
+      : '<p class="empty">판단할 게 없어요.<br>“아이디어 요청” 탭에서 새 아이디어를 받아 보세요.</p>';
+    $('tab-working').innerHTML = working.length
+      ? '<p class="sub">AI가 지금 만들고 있어요. 진행 기록이 자동으로 새로고침돼요.</p>' + working.map((c) => card(c, false)).join('')
+      : '<p class="empty">지금 작업 중인 게임이 없어요.</p>';
+    $('tab-all').innerHTML = STAGES.map((s) => {
+      const g = issues.filter((c) => c.stage === s);
+      return `<div class="group"><h2>${STAGE_ICON[s]} ${s} (${g.length})</h2>${g.map((c) => card(c, s === '보관' || s === '완성')).join('') || '<p class="dim small">없음</p>'}</div>`;
+    }).join('');
+    document.querySelectorAll('#tab-working details[data-comments]').forEach((d) => { d.open = true; loadComments(d); });
+  }
+
+  async function loadComments(det) {
+    const n = det.closest('.game').dataset.n;
+    const box = det.querySelector('.md');
+    try {
+      const list = commentsCache[n] || (commentsCache[n] = await gh(`/repos/${repo()}/issues/${n}/comments?per_page=100`));
+      box.innerHTML = list.slice(-8).map((c) => `<div class="cmt"><div class="who">${c.body.startsWith('/') ? '🙋 나' : '🤖 AI'} · ${new Date(c.created_at).toLocaleString('ko-KR')}</div>${md(c.body)}</div>`).join('') || '아직 기록이 없어요.';
+    } catch (e) { box.textContent = e.message; }
+  }
+
+  // ---------- 동작 ----------
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    if (t.matches('#tabs button')) return show(t.dataset.tab);
+    if (t.matches('[data-quick]')) {
+      const ta = t.closest('.game').querySelector('textarea');
+      ta.value = (ta.value ? ta.value.trim() + '\n' : '') + t.dataset.quick;
+      return;
+    }
+    if (t.matches('button[data-d]')) {
+      const box = t.closest('.game'), n = box.dataset.n, d = t.dataset.d, msg = box.querySelector('.msg');
+      if (!store.token && !DEMO) { msg.textContent = '버튼을 쓰려면 설정 탭에서 토큰을 넣어 주세요.'; return; }
+      if (d === '기각' && !t.dataset.sure) {
+        t.dataset.sure = '1'; t.textContent = '정말 기각?';
+        setTimeout(() => { delete t.dataset.sure; t.textContent = '🗑 기각'; }, 3000);
+        return;
+      }
+      const fb = box.querySelector('textarea').value.trim();
+      box.querySelectorAll('button[data-d]').forEach((b) => { b.disabled = true; });
+      try {
+        await gh(`/repos/${repo()}/issues/${n}/comments`, { method: 'POST', body: { body: `/${d}${fb ? '\n' + fb : ''}` } });
+        msg.textContent = `${d} 보냈어요. AI가 곧 시작해요 (“작업 중” 탭에서 지켜볼 수 있어요).`;
+        delete commentsCache[n];
+        setTimeout(load, 8000);
+      } catch (e) {
+        msg.textContent = '⚠️ ' + e.message;
+        box.querySelectorAll('button[data-d]').forEach((b) => { b.disabled = false; });
+      }
+    }
+  });
+  document.addEventListener('toggle', (ev) => {
+    if (ev.target.matches && ev.target.matches('details[data-comments]') && ev.target.open) loadComments(ev.target);
+  }, true);
+
+  // 아이디어 요청
+  function renderChips() {
+    const all = [...new Set([...KEYWORDS, ...picked])];
+    $('kwChips').innerHTML = all.map((k) => `<button class="chip ${picked.has(k) ? 'on' : ''}" data-kw="${esc(k)}">${esc(k)}</button>`).join('');
+    $('mixNote').textContent = picked.size === 0 ? '키워드를 안 고르면 AI가 자유롭게 내요.'
+      : picked.size === 1 ? `모든 아이디어에 “${[...picked][0]}”을(를) 넣어요.`
+      : `고른 키워드 ${picked.size}개를 아이디어마다 다르게 섞어요. (각 키워드는 최소 한 번씩)`;
+    $('count').textContent = count;
+  }
+  $('kwChips').addEventListener('click', (e) => {
+    const k = e.target.dataset.kw; if (!k) return;
+    picked.has(k) ? picked.delete(k) : picked.add(k); renderChips();
+  });
+  $('kwAdd').onclick = () => { const v = $('kwCustom').value.trim().replace(/,/g, ' '); if (v) { picked.add(v); $('kwCustom').value = ''; renderChips(); } };
+  $('minus').onclick = () => { count = Math.max(1, count - 1); renderChips(); };
+  $('plus').onclick = () => { count = Math.min(10, count + 1); renderChips(); };
+  $('sendReq').onclick = async () => {
+    if (!store.token && !DEMO) { $('reqMsg').textContent = '설정 탭에서 토큰을 먼저 넣어 주세요.'; return; }
+    $('sendReq').disabled = true;
+    try {
+      await gh(`/repos/${repo()}/actions/workflows/ideas.yml/dispatches`, {
+        method: 'POST',
+        body: { ref: 'main', inputs: { count: String(count), keywords: [...picked].join(','), exclude: $('exclude').value.trim() } },
+      });
+      $('reqMsg').textContent = `아이디어 ${count}개를 요청했어요. 3~5분 뒤 “할 일” 탭에 올라와요.`;
+    } catch (e) { $('reqMsg').textContent = '⚠️ ' + e.message; }
+    $('sendReq').disabled = false;
+  };
+
+  // 설정
+  $('repo').value = store.repo; $('token').value = store.token;
+  $('save').onclick = () => {
+    const r = $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+    localStorage.setItem('studio.repo', r); localStorage.setItem('studio.token', $('token').value.trim());
+    $('setMsg').textContent = '저장했어요.'; load();
+  };
+  $('forget').onclick = () => { localStorage.removeItem('studio.token'); $('token').value = ''; $('setMsg').textContent = '토큰을 지웠어요.'; };
+  $('refresh').onclick = () => { for (const k in commentsCache) delete commentsCache[k]; load(); };
+
+  setInterval(() => { if (issues.some((c) => c.working)) { for (const k in commentsCache) delete commentsCache[k]; load(); } }, 20000);
+
+  // ---------- 데모 (?demo) : 설정 전에 화면을 미리 보는 용도 ----------
+  function demoRegistry() {
+    return { repo: 'demo/game-studio', games: [{ slug: 'dice-tower', title: '주사위 탑', issue: 1, stage: '밸런스',
+      oneLine: '주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 5분짜리 턴제 게임', genre: '턴제',
+      similarTo: '주사위로 행동을 정하는 로그라이트류 (장르 차용)', difference: '카드·덱 없이 공격/방어 나누기 한 가지 결정만 반복',
+      balance: { targets: { clearRate: { min: 0.3, max: 0.45, why: '클리어율' }, avgTurnsPerFloor: { min: 2, max: 3.2, why: '층당 턴 수' }, bossDeathRate: { min: 0.15, max: 0.35, why: '보스에서 지는 비율' } },
+        lastRun: { date: '2026-12-07', metrics: { clearRate: 0.338, avgTurnsPerFloor: 3.13, bossDeathRate: 0.267 } } } }] };
+  }
+  function demoApi(path, opts) {
+    if (opts.method === 'POST') return new Promise((r) => setTimeout(() => r(null), 400));
+    if (path.includes('/comments')) return Promise.resolve([
+      { body: '🎬 **승인** 접수 (체험 단계). 봇을 만들어 수천 판 돌리고, 목표에 맞게 수치를 자동으로 조절해요.', created_at: '2026-12-07T06:10:00Z' },
+      { body: '⚖️ [1/2] 봇 완성 — 1,500판 0.04초. 첫 결과: 클리어 0%, 9~10층에서 몰살', created_at: '2026-12-07T06:14:00Z' },
+      { body: '⚖️ **봇 밸런스를 맞췄어요.** 직접 해 보시고 괜찮으면 승인, 고칠 점은 보류 + 피드백.\n| 목표 | 결과 |\n|---|---|\n| 클리어 30~45% | 33.8% ✅ |', created_at: '2026-12-07T06:16:00Z' }]);
+    const L = (n) => [{ name: n }];
+    return Promise.resolve([
+      { number: 1, title: '주사위 탑', body: '## 한 줄\n주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 게임', state: 'open', labels: L('단계:밸런스') },
+      { number: 4, title: '[아이디어] 접시 돌리기 — 쓰러지기 직전 접시만 골라 돌리는 한 손 방치 게임', state: 'open', labels: L('단계:아이디어'),
+        body: '## 한 줄\n쓰러지기 직전 접시만 골라 돌리는 한 손 방치 게임\n## 규칙 3줄\n1. 막대 위 접시가 점점 느려져요\n2. 탭하면 그 접시가 다시 빨라져요\n3. 하나라도 떨어지면 끝, 시간이 갈수록 접시가 늘어요\n## 쓴 키워드\n한 손 조작, 1분 한 판\n## 닮은 기존 게임 / 다른 점\n여러 개를 동시에 관리하는 저글링류. 다른 점: 해금되는 접시마다 속도 곡선이 달라 우선순위 판단이 핵심' },
+      { number: 5, title: '[아이디어] 증강 벽돌 — 벽돌을 깰 때마다 증강 3개 중 1개를 고르는 블록 깨기', state: 'open', labels: [{ name: '단계:아이디어' }, { name: '작업중' }],
+        body: '## 한 줄\n층마다 증강을 골라 공을 키우는 블록 깨기' },
+      { number: 2, title: '색 섞기 정원', body: '## 한 줄\n물감을 섞어 꽃 색을 맞추는 퍼즐', state: 'closed', labels: L('단계:보관') },
+    ]);
+  }
+
+  renderChips();
+  show('todo');
+  load();
+})();

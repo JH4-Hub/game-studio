@@ -1,0 +1,17 @@
+:root { --bg:#14111f; --panel:#221c36; --panel2:#2c2446; --ink:#f3efff; --dim:#a59dc4; --line:#3a3160;
+        --ok:#3ecf8e; --hold:#ffb547; --no:#ff6b6b; --accent:#8b7bff; --gold:#ffd166; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+a { color:#b9adff; }
+main { max-width:720px; margin:0 auto; padding:16px 14px 60px; }
+h1 { font-size:22px; margin:6px 0 2px; letter-spacing:-.5px; }
+.sub { color:var(--dim); margin:0 0 14px; font-size:14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin:12px 0; }
+.pill { display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; background:var(--panel2); color:var(--dim); }
+.pill.s-아이디어 { background:#4a3b0b; color:#ffd166; } .pill.s-체험 { background:#0d3359; color:#7cc4ff; }
+.pill.s-밸런스 { background:#33205e; color:#c7b2ff; } .pill.s-완성 { background:#0c3e2a; color:#5fe3a5; } .pill.s-보관 { background:#333; color:#aaa; }
+.btn { border:0; border-radius:12px; padding:11px 14px; font-size:15px; font-weight:700; cursor:pointer; color:#14111f; background:#fff; }
+.btn:disabled { opacity:.5; cursor:default; }
+.btn.ok { background:var(--ok); } .btn.hold { background:var(--hold); } .btn.no { background:var(--no); }
+.btn.ghost { background:var(--panel2); color:var(--ink); } .btn.accent { background:var(--accent); color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }

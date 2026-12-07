@@ -1,0 +1,21 @@
+# main 이 바뀌거나 스튜디오가 호출하면 web/ 을 GitHub Pages 에 배포 (AI 비용 0원)
+name: 배포
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node --test tests/*.test.mjs
+      - run: node tools/registry.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: web }
+      - id: d
+        uses: actions/deploy-pages@v5
