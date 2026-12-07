@@ -55,3 +55,13 @@ for (const slug of slugs) {
     });
   }
 }
+
+test('아이디어 예상 화면 그림은 안전한 SVG만', () => {
+  const dir = path.resolve('web/ideas');
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir)) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.match(f, /^\d+\.svg$/);
+    assert.doesNotMatch(src, /<script|on[a-z]+=|href="http|<foreignObject/i, f);
+  }
+});

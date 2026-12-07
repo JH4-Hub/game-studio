@@ -52,3 +52,4 @@ label { display:block; margin:8px 0; font-size:14px; color:var(--dim); }
 #player .pb { padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:8px; background:var(--panel); }
 #player .pb[hidden] { display:none; }
 details.group > summary { list-style:none; margin:20px 0 4px; } details.group > summary h2 { font-size:16px; }
+.mock { display:block; width:100%; max-width:260px; margin:6px auto 10px; border-radius:18px; border:1px solid var(--line); background:#000; }

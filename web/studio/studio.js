@@ -165,6 +165,7 @@
         ${c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
       <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
       <p class="one">${esc(oneLine(c))}</p>
+      ${c.stage === '아이디어' || c.stage === '보관' ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${play}${similar}${balanceTable(c.meta)}
       <details data-body><summary>기획 내용 보기</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>

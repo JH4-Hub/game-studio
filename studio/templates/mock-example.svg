@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1f4f"/><stop offset="1" stop-color="#120d22"/></linearGradient>
+    <radialGradient id="spot" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <rect width="360" height="640" fill="url(#spot)"/>
+  <!-- 상단 UI -->
+  <text x="20" y="44" fill="#fff" font-size="20" font-weight="700" font-family="sans-serif">🍽 접시 돌리기</text>
+  <text x="340" y="44" fill="#ffd166" font-size="18" font-weight="700" text-anchor="end" font-family="sans-serif">00:42</text>
+  <g font-family="sans-serif" font-size="14" fill="#fff"><text x="20" y="72">❤ ❤ ♡</text><text x="340" y="72" text-anchor="end">점수 1,280</text></g>
+  <!-- 무대 -->
+  <rect x="0" y="520" width="360" height="120" fill="#3a2a1a"/>
+  <rect x="0" y="514" width="360" height="10" fill="#6b4a2b"/>
+  <!-- 막대 + 접시 4개 (속도 다름) -->
+  <g stroke="#cbbfa8" stroke-width="4">
+    <line x1="60" y1="514" x2="60" y2="300"/><line x1="140" y1="514" x2="140" y2="250"/>
+    <line x1="220" y1="514" x2="220" y2="280"/><line x1="300" y1="514" x2="300" y2="330"/>
+  </g>
+  <g>
+    <ellipse cx="60" cy="298" rx="34" ry="9" fill="#8ecae6"/><ellipse cx="60" cy="295" rx="24" ry="5" fill="#cfeaf6"/>
+    <ellipse cx="140" cy="248" rx="34" ry="9" fill="#f4a261" transform="rotate(-14 140 248)"/>
+    <ellipse cx="220" cy="278" rx="34" ry="9" fill="#90be6d"/><ellipse cx="220" cy="275" rx="24" ry="5" fill="#d3ebc4"/>
+    <ellipse cx="300" cy="328" rx="34" ry="9" fill="#e76f51" transform="rotate(22 300 328)"/>
+  </g>
+  <!-- 속도 게이지 -->
+  <g font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle">
+    <rect x="40" y="530" width="40" height="8" rx="4" fill="#0006"/><rect x="40" y="530" width="34" height="8" rx="4" fill="#4ade80"/>
+    <rect x="120" y="530" width="40" height="8" rx="4" fill="#0006"/><rect x="120" y="530" width="12" height="8" rx="4" fill="#ffb547"/>
+    <rect x="200" y="530" width="40" height="8" rx="4" fill="#0006"/><rect x="200" y="530" width="28" height="8" rx="4" fill="#4ade80"/>
+    <rect x="280" y="530" width="40" height="8" rx="4" fill="#0006"/><rect x="280" y="530" width="6" height="8" rx="4" fill="#ff6b6b"/>
+  </g>
+  <!-- 손가락 탭 -->
+  <circle cx="300" cy="420" r="26" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="2"/>
+  <text x="300" y="430" font-size="28" text-anchor="middle">👆</text>
+  <!-- 설명 말풍선 -->
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="186" y="360" width="160" height="34" rx="10" fill="#ffd166"/><text x="266" y="382" text-anchor="middle">기우는 접시를 탭!</text>
+    <rect x="14" y="160" width="190" height="34" rx="10" fill="#ffd166"/><text x="109" y="182" text-anchor="middle">시간 갈수록 접시가 늘어요</text>
+    <rect x="70" y="566" width="220" height="34" rx="10" fill="#ffd166"/><text x="180" y="588" text-anchor="middle">게이지 0 = 접시 와장창</text>
+  </g>
+</svg>

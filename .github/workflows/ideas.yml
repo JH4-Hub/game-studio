@@ -9,7 +9,7 @@ on:
   # 매일 아침 8시(한국 시간)에 아이디어 2개. 끄려면 아래 두 줄 앞에 # 을 붙이세요.
   schedule:
     - cron: "0 23 * * *"
-permissions: { contents: read, issues: write, id-token: write }
+permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: ideas, cancel-in-progress: false }
 jobs:
   ideas:
@@ -48,6 +48,7 @@ jobs:
             너는 AI 게임 스튜디오의 기획 담당이다. CLAUDE.md, studio/roles/planner.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
             이번 요청은 .studio/request.md, 이미 있는 이슈 목록은 .studio/existing.md 에 있다.
             아이디어마다 .studio/ideas/1.md, 2.md ... 파일을 쓴다. 첫 줄은 "# <제목> — <한 줄>", 그 아래는 planner.md 의 본문 양식.
+            아이디어마다 예상 화면 그림 .studio/ideas/1.svg, 2.svg ... 도 그린다 (planner.md 의 '예상 화면 그림' 규칙).
             이슈는 직접 만들지 않는다(다음 단계가 파일을 이슈로 올린다). 셸 명령은 쓰지 않는다.
           claude_args: |
             --model claude-sonnet-5-5
@@ -60,8 +61,23 @@ jobs:
           shopt -s nullglob
           files=(.studio/ideas/*.md)
           [ ${#files[@]} -gt 0 ] || { echo "❌ 아이디어 파일이 없음"; exit 1; }
+          git config user.name "ai-studio[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p web/ideas
           for f in "${files[@]}"; do
             title="$(head -1 "$f" | sed 's/^#\s*//')"
             tail -n +2 "$f" > /tmp/body.md
-            gh issue create --title "[아이디어] $title" --label "단계:아이디어" --body-file /tmp/body.md
+            url="$(gh issue create --title "[아이디어] $title" --label "단계:아이디어" --body-file /tmp/body.md)"
+            num="${url##*/}"
+            svg="${f%.md}.svg"
+            # 예상 화면 그림: 스크립트·외부 주소가 없고 200KB 이하일 때만 올림
+            if [ -f "$svg" ] && [ "$(wc -c < "$svg")" -lt 200000 ] && ! grep -qiE '<script|on[a-z]+=|href="http|<foreignObject' "$svg"; then
+              cp "$svg" "web/ideas/$num.svg"
+            fi
           done
+          git add web/ideas
+          if ! git diff --cached --quiet; then
+            git commit -q -m "아이디어 예상 화면 그림"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+            gh workflow run deploy.yml
+          fi
