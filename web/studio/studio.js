@@ -62,24 +62,43 @@
     };
   }
 
+  // 자동 새로고침: AI가 일하는 중엔 10초, 평소엔 30초마다. 앱으로 돌아올 때도 바로.
+  let loadTimer = null, firstLoad = true, live = false;
+  const fresh = new Set();
+  function scheduleLoad() { clearTimeout(loadTimer); loadTimer = setTimeout(load, live ? 10000 : 30000); }
   async function load() {
+    clearTimeout(loadTimer);
     try {
+      // 피드백을 쓰는 중이면 화면을 바꾸지 않고 조금 뒤에 다시
+      const a = document.activeElement;
+      if (!firstLoad && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) { scheduleLoad(); return; }
       registry = DEMO ? demoRegistry() : await fetch('../registry.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => registry);
       if (!repo()) { $('conn').textContent = '설정 탭에서 저장소를 연결해 주세요.'; show('settings'); return; }
       const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
+      const before = new Set(issues.filter((c) => c.state === 'open' && !c.working).map((c) => c.number));
       issues = list.filter((i) => !i.pull_request && i.labels.some((l) => (l.name || l).startsWith('단계:'))).map(toCard);
+      const arrived = issues.filter((c) => c.state === 'open' && !c.working && !before.has(c.number));
+      if (!firstLoad && arrived.length) {
+        arrived.forEach((c) => fresh.add(c.number));
+        toast(`🔔 판단할 카드 ${arrived.length}개가 새로 왔어요`);
+        if (navigator.vibrate) navigator.vibrate(80);
+      }
       $('conn').innerHTML = (DEMO ? '<span class="demo">체험용 데모 화면이에요. 버튼을 눌러도 실제로는 아무것도 안 바뀌어요.</span>' : '')
-        + `${esc(repo())} · ${store.token || DEMO ? '버튼 사용 가능' : '읽기 전용 (설정에서 토큰을 넣으면 버튼 사용 가능)'}`;
+        + `${esc(repo())} · ${store.token || DEMO ? '자동 새로고침 중' : '읽기 전용 (설정에서 토큰을 넣으면 버튼 사용 가능)'}`;
+      for (const k in commentsCache) delete commentsCache[k];
       render();
-      loadRuns();
+      await loadRuns();
+      firstLoad = false;
     } catch (e) { $('conn').textContent = '⚠️ ' + e.message; }
+    scheduleLoad();
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
   // 지금 돌고 있는 AI 작업 / 최근 실패를 맨 위에 표시
   const RUN_NAME = { 아이디어: '💡 아이디어 만드는 중', 스튜디오: '🛠 게임 작업 중', 배포: '🚀 사이트에 반영 중' };
-  let runsTimer = null;
   async function loadRuns() {
-    let html = '', live = false;
+    let html = '';
+    live = false;
     try {
       const { workflow_runs: runs } = await gh(`/repos/${repo()}/actions/runs?per_page=20`);
       const lastOf = {};
@@ -97,8 +116,6 @@
       }
     } catch (e) { /* 토큰이 없으면 표시만 생략 */ }
     $('runs').innerHTML = html;
-    clearTimeout(runsTimer);
-    runsTimer = setTimeout(() => (live ? load() : loadRuns()), live ? 15000 : 60000);
   }
 
   // ---------- 화면 ----------
@@ -174,6 +191,20 @@
   }
 
   function render() {
+    const keep = {};
+    document.querySelectorAll('.game').forEach((g) => {
+      const ta = g.querySelector('textarea');
+      keep[g.closest('section').id + g.dataset.n] = { text: ta ? ta.value : '', open: [...g.querySelectorAll('details')].map((d) => d.open) };
+    });
+    renderInner();
+    document.querySelectorAll('.game').forEach((g) => {
+      const k = keep[g.closest('section').id + g.dataset.n]; if (fresh.has(Number(g.dataset.n))) g.classList.add('fresh');
+      if (!k) return;
+      const ta = g.querySelector('textarea'); if (ta && k.text) ta.value = k.text;
+      g.querySelectorAll('details').forEach((d, i) => { if (k.open[i] && !d.open) { d.open = true; } });
+    });
+  }
+  function renderInner() {
     const open = issues.filter((c) => c.state === 'open');
     const todo = open.filter((c) => !c.working);
     const working = open.filter((c) => c.working);
@@ -249,6 +280,7 @@
       if (!store.token && !DEMO) { msg.textContent = '버튼을 쓰려면 설정 탭에서 토큰을 넣어 주세요.'; return; }
       const fb = box.querySelector('textarea').value.trim();
       const card = issues.find((c) => String(c.number) === n);
+      fresh.delete(Number(n));
       box.querySelectorAll('button[data-d]').forEach((b) => { b.disabled = true; });
       t.innerHTML = '<span class="spin"></span>보내는 중';
       try {
@@ -269,8 +301,7 @@
           toast(d === '승인' ? '✅ 승인했어요 · “작업 중” 탭에서 지켜볼 수 있어요' : '⏸ 보류했어요 · 피드백대로 고치기 시작해요');
           setTimeout(render, 2500);
         }
-        setTimeout(loadRuns, 4000);
-        setTimeout(load, 12000);
+        live = true; setTimeout(load, 5000);
       } catch (e) {
         msg.textContent = '⚠️ ' + e.message;
         t.textContent = { 승인: '✅ 승인', 보류: '⏸ 보류', 기각: '🗑 기각' }[d];
@@ -309,7 +340,7 @@
       });
       $('reqMsg').textContent = `아이디어 ${count}개를 요청했어요. 맨 위에 “아이디어 만드는 중” 표시가 뜨고, 끝나면 “할 일” 탭에 올라와요.`;
       toast(`💡 아이디어 ${count}개 요청 · 보통 2~3분 걸려요`);
-      setTimeout(loadRuns, 5000);
+      live = true; setTimeout(load, 5000);
     } catch (e) { $('reqMsg').textContent = '⚠️ ' + e.message; }
     $('sendReq').disabled = false;
     $('sendReq').textContent = '아이디어 요청 보내기';
@@ -323,9 +354,8 @@
     $('setMsg').textContent = '저장했어요.'; load();
   };
   $('forget').onclick = () => { localStorage.removeItem('studio.token'); $('token').value = ''; $('setMsg').textContent = '토큰을 지웠어요.'; };
-  $('refresh').onclick = () => { for (const k in commentsCache) delete commentsCache[k]; load(); };
+  $('refresh').onclick = () => load();
 
-  setInterval(() => { if (issues.some((c) => c.working)) { for (const k in commentsCache) delete commentsCache[k]; load(); } }, 20000);
 
   // ---------- 데모 (?demo) : 설정 전에 화면을 미리 보는 용도 ----------
   function demoRegistry() {
