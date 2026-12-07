@@ -57,3 +57,11 @@ details.group > summary { list-style:none; margin:20px 0 4px; } details.group > 
 .game.fresh .head::after { content:'NEW'; font-size:11px; font-weight:800; color:#14111f; background:var(--gold); border-radius:8px; padding:1px 7px; }
 .rank { display:inline-block; margin:2px 0 6px; padding:4px 10px; border-radius:10px; background:#3a2f0b; color:var(--gold); font-size:13px; font-weight:700; }
 .pill.s-정비 { background:#4a1d24; color:#ff9b9b; } .pill.s-해결 { background:#0c3e2a; color:#5fe3a5; }
+
+/* 디자인부 화면 사진 · 피드백부 의견 */
+.shot { display: block; width: 46%; max-width: 180px; margin: 8px 0; border-radius: 10px; border: 1px solid var(--line); }
+details.fb { margin: 8px 0; }
+.persona { background: #0000000a; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 14px; line-height: 1.45; }
+label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; line-height: 1.4; }
+label.opt input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+label.opt:has(input:checked) { border-color: #2f7d4f; background: #2f7d4f14; }

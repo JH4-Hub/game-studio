@@ -1,3 +1,5 @@
 node_modules/
 .studio/
 web/registry.json
+package.json
+package-lock.json

@@ -1,0 +1,50 @@
+/* 공통 게임 키트 — 모든 게임이 가져다 쓰는 기본 화면 스타일 (디자인부가 관리, AI 직원은 읽기만)
+   사용: <link rel="stylesheet" href="../../shared/kit.css"> + <body class="kit pal-night"> */
+.kit { --bg:#1b1530; --bg2:#2a2148; --panel:#2a2148; --ink:#f4efff; --dim:#a79fc4; --a1:#ff6b6b; --a2:#5aa9ff; --a3:#ffd166; --ok:#4ade80;
+  margin:0; min-height:100vh; min-height:100dvh; color:var(--ink); background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%);
+  font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
+.kit * { box-sizing:border-box; }
+/* 색 팔레트 8종 — body 에 pal-이름 클래스 하나 */
+.pal-night  { --bg:#1b1530; --bg2:#3a2b66; --panel:#2a2148; --ink:#f4efff; --dim:#a79fc4; --a1:#ff6b6b; --a2:#5aa9ff; --a3:#ffd166; --ok:#4ade80; }
+.pal-ocean  { --bg:#06202f; --bg2:#0e4a66; --panel:#0f3347; --ink:#e8f8ff; --dim:#8fb8cc; --a1:#ff8a5c; --a2:#3ee0d0; --a3:#ffe066; --ok:#7bf1a8; }
+.pal-forest { --bg:#132114; --bg2:#2b4a2c; --panel:#1f3320; --ink:#f1f7e8; --dim:#a3b996; --a1:#ff7f50; --a2:#9be15d; --a3:#ffd56b; --ok:#c6f68d; }
+.pal-candy  { --bg:#ffe3ef; --bg2:#fff6fa; --panel:#ffffff; --ink:#3b1f33; --dim:#9b6f8a; --a1:#ff4f8b; --a2:#5b8cff; --a3:#ffb703; --ok:#2ec4b6; }
+.pal-sunset { --bg:#2a1220; --bg2:#6b2d3e; --panel:#41192b; --ink:#fff1e6; --dim:#d1a0a8; --a1:#ff5e5b; --a2:#ffb14e; --a3:#ffe29a; --ok:#9bf6ff; }
+.pal-paper  { --bg:#f4efe4; --bg2:#fffdf7; --panel:#ffffff; --ink:#2d2a26; --dim:#857d70; --a1:#e4572e; --a2:#2e86ab; --a3:#f3a712; --ok:#29bf12; }
+.pal-neon   { --bg:#07070d; --bg2:#1a1033; --panel:#130d24; --ink:#f5f5ff; --dim:#8c88b0; --a1:#ff2e88; --a2:#00e5ff; --a3:#f9f871; --ok:#39ff14; }
+.pal-mint   { --bg:#e6fbf4; --bg2:#ffffff; --panel:#ffffff; --ink:#173a33; --dim:#5f8c82; --a1:#ff6f59; --a2:#3a86ff; --a3:#ffbe0b; --ok:#06d6a0; }
+
+/* 화면 틀: 가운데 세로 화면, 최대 폭 440px */
+.kit .stage { width:100%; max-width:440px; margin:0 auto; min-height:100vh; min-height:100dvh; padding:12px 14px calc(18px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; gap:12px; position:relative; }
+.kit .hud { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:800; }
+.kit .hud .big { font-size:22px; } .kit .hud .dim { color:var(--dim); font-weight:600; font-size:14px; }
+.kit .card { background:var(--panel); border-radius:18px; padding:14px; box-shadow:0 6px 0 #0003; }
+.kit .bar { height:12px; background:#0003; border-radius:8px; overflow:hidden; } .kit .bar > i { display:block; height:100%; background:var(--ok); transition:width .3s ease; }
+/* 버튼: 손가락 크기(최소 48px), 눌림 깊이감 */
+.kit .btn { appearance:none; border:0; border-radius:14px; min-height:52px; padding:12px 18px; font:inherit; font-size:17px; font-weight:800; cursor:pointer;
+  color:#1b1530; background:var(--a3); box-shadow:0 5px 0 #0004; transition:transform .08s, box-shadow .08s; }
+.kit .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #0004; }
+.kit .btn.a1 { background:var(--a1); color:#fff; } .kit .btn.a2 { background:var(--a2); color:#fff; } .kit .btn.ghost { background:var(--panel); color:var(--ink); }
+.kit .btn.wide { width:100%; }
+.kit .row { display:flex; gap:10px; } .kit .row > * { flex:1; }
+.kit .center { text-align:center; }
+/* 시작·결과 화면 덮개 */
+.kit .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#000a; z-index:20; padding:20px; }
+.kit .overlay .card { width:100%; max-width:360px; text-align:center; }
+.kit .overlay h2 { margin:4px 0 8px; font-size:28px; } .kit .overlay p { color:var(--dim); line-height:1.5; }
+.kit [hidden] { display:none !important; }
+/* 맛보기 띠 */
+.kit .preview-ribbon { position:fixed; top:0; left:0; right:0; z-index:30; text-align:center; font-size:12px; font-weight:800; padding:3px; background:var(--a3); color:#1b1530; }
+/* 규칙 보기 */
+.kit details.howto summary { cursor:pointer; color:var(--dim); font-size:14px; } .kit details.howto p { color:var(--dim); font-size:14px; line-height:1.6; }
+/* 연출용 */
+.kit .juice-pop { position:fixed; pointer-events:none; font-weight:900; font-size:28px; z-index:40; text-shadow:0 2px 0 #0006; animation:kit-pop .8s ease-out forwards; }
+@keyframes kit-pop { 0%{ opacity:0; transform:translate(-50%,0) scale(.6);} 15%{ opacity:1; transform:translate(-50%,-8px) scale(1.15);} 100%{ opacity:0; transform:translate(-50%,-60px) scale(1);} }
+.kit .juice-shake { animation:kit-shake .3s; }
+@keyframes kit-shake { 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
+.kit .juice-bump { animation:kit-bump .25s; } @keyframes kit-bump { 50%{ transform:scale(1.12);} }
+.kit .juice-flash { position:fixed; inset:0; pointer-events:none; z-index:39; animation:kit-flash .25s forwards; }
+@keyframes kit-flash { from{opacity:.55} to{opacity:0} }
+@media (prefers-reduced-motion: reduce) { .kit .juice-shake, .kit .juice-bump { animation:none; } }

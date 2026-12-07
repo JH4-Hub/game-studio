@@ -43,6 +43,34 @@ for (const slug of slugs) {
     });
   }
 
+  if (has('feedback.json')) {
+    test(`${slug}: 피드백부 결과(feedback.json) 형식`, () => {
+      const f = JSON.parse(fs.readFileSync(path.join(dir, 'feedback.json'), 'utf8'));
+      assert.ok(Array.isArray(f.personas) && f.personas.length >= 1, 'personas 없음');
+      for (const p of f.personas) assert.ok(p.who && p.quote, 'persona 에 who·quote 필요');
+      assert.ok(Array.isArray(f.options) && f.options.length >= 1 && f.options.length <= 6, 'options 1~6개');
+      for (const o of f.options) assert.ok(o.id && o.title && o.why, 'option 에 id·title·why 필요');
+    });
+  }
+
+  if (has('shot.png')) {
+    test(`${slug}: 화면 사진은 진짜 PNG이고 400KB 이하`, () => {
+      const buf = fs.readFileSync(path.join(dir, 'shot.png'));
+      assert.equal(buf.subarray(1, 4).toString(), 'PNG');
+      assert.ok(buf.length < 400 * 1024, `shot.png 가 너무 큼 (${Math.round(buf.length / 1024)}KB)`);
+    });
+  }
+
+  if (has('art')) {
+    test(`${slug}: art/ 그림은 안전한 SVG만`, () => {
+      for (const a of fs.readdirSync(path.join(dir, 'art'))) {
+        assert.match(a, /\.svg$/, `${a}: art 폴더엔 SVG만`);
+        const svg = fs.readFileSync(path.join(dir, 'art', a), 'utf8');
+        assert.doesNotMatch(svg, /<script|foreignObject|href=["']https?:|on[a-z]+=/i, `${a}: 스크립트·외부 주소 금지`);
+      }
+    });
+  }
+
   if (has('sim.js')) {
     test(`${slug}: 봇 결과가 목표 지표 안에 있음`, () => {
       const b = JSON.parse(fs.readFileSync(path.join(dir, 'balance.json'), 'utf8'));
@@ -64,4 +92,10 @@ test('아이디어 예상 화면 그림은 안전한 SVG만', () => {
     assert.match(f, /^\d+\.svg$/);
     assert.doesNotMatch(src, /<script|on[a-z]+=|href="http|<foreignObject/i, f);
   }
+});
+
+test('공통 연출 도구(web/shared)가 있음', () => {
+  for (const f of ['kit.css', 'juice.js']) assert.ok(fs.existsSync(path.resolve('web/shared', f)), `${f} 없음`);
+  const src = fs.readFileSync(path.resolve('web/shared/juice.js'), 'utf8');
+  assert.doesNotMatch(src, /https?:\/\//, '외부 주소 금지');
 });

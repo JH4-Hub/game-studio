@@ -16,6 +16,9 @@ for (const slug of fs.existsSync(GAMES) ? fs.readdirSync(GAMES).sort() : []) {
     const b = JSON.parse(fs.readFileSync(bf, 'utf8'));
     meta.balance = { targets: b.targets, lastRun: b.lastRun || null };
   }
+  const ff = path.join(dir, 'feedback.json');
+  if (fs.existsSync(ff)) { try { meta.feedback = JSON.parse(fs.readFileSync(ff, 'utf8')); } catch (e) { /* 깨진 파일은 무시 */ } }
+  meta.hasShot = fs.existsSync(path.join(dir, 'shot.png'));
   games.push(meta);
 }
 const out = { repo: process.env.GITHUB_REPOSITORY || '', generatedAt: new Date().toISOString(), games };

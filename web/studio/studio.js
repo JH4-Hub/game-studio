@@ -178,6 +178,19 @@
     return `<details><summary>⚖️ 봇 밸런스 결과 (${esc(lastRun.date)})</summary><div class="md"><table><tr><td>목표</td><td>범위</td><td>봇 결과</td></tr>${rows}</table></div></details>`;
   }
 
+  // 💬 피드백부: 가상 플레이어 한마디 + 고를 수 있는 개선안 (체크하면 승인·보류 때 같이 보내짐)
+  function feedbackBox(c, withButtons) {
+    const f = c.meta && c.meta.feedback;
+    if (!f || !Array.isArray(f.options) || !f.options.length) return '';
+    const who = (f.personas || []).map((p) => `<div class="persona"><b>${esc(p.who)}</b> <span class="dim small">${esc(p.verdict || '')}</span><br>“${esc(p.quote)}”</div>`).join('');
+    const SIZE = { 작음: '🟢 작음', 중간: '🟡 중간', 큼: '🔴 큼' };
+    const pick = withButtons && c.stage === '체험';
+    const opts = f.options.map((o) => `<label class="opt"><input type="checkbox" data-opt="${esc(o.title)}"${pick ? '' : ' disabled'}>
+      <span><b>${esc(o.title)}</b> <span class="dim small">${esc(SIZE[o.size] || o.size || '')}</span><br><span class="small">${esc(o.why || '')}${o.effect ? ' → ' + esc(o.effect) : ''}</span></span></label>`).join('');
+    return `<details class="fb" open><summary>💬 피드백부 의견 · 개선안 ${f.options.length}개</summary>${who}
+      <p class="hint">${pick ? '하고 싶은 개선안을 체크하고 ⏸ 보류를 누르면 AI가 그대로 만들어 넣어요. (승인은 개선 없이 다음 단계로)' : '체험 단계에서 골랐던 개선안 후보예요.'}</p>${opts}</details>`;
+  }
+
   function card(c, withButtons) {
     const play = c.meta
       ? `<button class="play wideplay" data-play="${esc(c.meta.slug)}">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</button>`
@@ -199,7 +212,8 @@
       ${c.state === 'open' && ranks[c.number] ? `<div class="rank">${['🥇', '🥈', '🥉'][ranks[c.number].rank - 1] || '🏅'} 추천 ${ranks[c.number].rank}위 · ${esc(ranks[c.number].reason)}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
       ${withButtons && (c.stage === '아이디어' || (c.stage === '보관' && /^\[아이디어\]/.test(c.raw))) ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
-      ${play}${similar}${balanceTable(c.meta)}
+      ${c.meta && c.meta.hasShot ? `<img class="shot" loading="lazy" alt="게임 화면" src="${DEMO ? '../games/dice-tower/shot.png' : '../games/' + esc(c.meta.slug) + '/shot.png?v=' + esc(c.meta.version || '')}" onerror="this.remove()">` : ''}
+      ${play}${similar}${feedbackBox(c, withButtons)}${balanceTable(c.meta)}
       <details data-body${c.stage === '정비' ? ' open' : ''}><summary>${c.stage === '정비' || c.stage === '해결' ? '수정 계획 보기' : '기획 내용 보기'}</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
       ${buttons}
@@ -210,7 +224,8 @@
     const keep = {};
     document.querySelectorAll('.game').forEach((g) => {
       const ta = g.querySelector('textarea');
-      keep[g.closest('section').id + g.dataset.n] = { text: ta ? ta.value : '', open: [...g.querySelectorAll('details')].map((d) => d.open) };
+      keep[g.closest('section').id + g.dataset.n] = { text: ta ? ta.value : '', open: [...g.querySelectorAll('details')].map((d) => d.open),
+        opts: [...g.querySelectorAll('[data-opt]')].map((x) => x.checked) };
     });
     renderInner();
     document.querySelectorAll('.game').forEach((g) => {
@@ -218,6 +233,7 @@
       if (!k) return;
       const ta = g.querySelector('textarea'); if (ta && k.text) ta.value = k.text;
       g.querySelectorAll('details').forEach((d, i) => { if (k.open[i] && !d.open) { d.open = true; } });
+      g.querySelectorAll('[data-opt]').forEach((x, i) => { x.checked = !!(k.opts && k.opts[i]); });
     });
   }
   function renderInner() {
@@ -299,7 +315,8 @@
     if (t.matches('button[data-d]')) {
       const box = t.closest('.game'), n = box.dataset.n, d = t.dataset.d, msg = box.querySelector('.msg');
       if (!store.token && !DEMO) { msg.textContent = '버튼을 쓰려면 설정 탭에서 토큰을 넣어 주세요.'; return; }
-      const fb = box.querySelector('textarea').value.trim();
+      const chosen = d !== '보류' ? [] : [...box.querySelectorAll('[data-opt]:checked')].map((x) => '- ' + x.dataset.opt);
+      const fb = [chosen.length ? '선택한 개선:\n' + chosen.join('\n') : '', box.querySelector('textarea').value.trim()].filter(Boolean).join('\n\n');
       const card = issues.find((c) => String(c.number) === n);
       fresh.delete(Number(n));
       box.querySelectorAll('button[data-d]').forEach((b) => { b.disabled = true; });
@@ -383,6 +400,14 @@
     return { repo: 'demo/game-studio', games: [{ slug: 'dice-tower', title: '주사위 탑', issue: 1, stage: '밸런스',
       oneLine: '주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 5분짜리 턴제 게임', genre: '턴제',
       similarTo: '주사위로 행동을 정하는 로그라이트류 (장르 차용)', difference: '카드·덱 없이 공격/방어 나누기 한 가지 결정만 반복',
+      hasShot: true, feedback: { date: '2026-12-07', version: '0.3', personas: [
+        { who: '🙂 가볍게 즐기는 사람', verdict: '한 판 더', quote: '규칙이 바로 이해돼요. 근데 3층쯤부터 매번 똑같이 나눠요.' },
+        { who: '🔥 잘하는 사람', verdict: '아쉬움', quote: '방어 몰빵이 거의 정답이라 고민할 게 적어요.' },
+        { who: '👀 처음 보는 사람', verdict: '궁금함', quote: '첫 화면에서 뭘 눌러야 할지는 금방 알겠어요.' }],
+        options: [
+          { id: 'relic', title: '층마다 유물 3개 중 1개 고르기', why: '중반이 단조로움', effect: '판마다 다른 전략', size: '중간' },
+          { id: 'enemy-intent', title: '적의 다음 행동 미리 보여주기', why: '방어 몰빵이 정답', effect: '공격·방어 판단이 의미 있어짐', size: '작음' },
+          { id: 'daily', title: '오늘의 탑 (매일 같은 주사위)', why: '다시 할 이유가 약함', effect: '매일 들어올 이유', size: '작음' }] },
       balance: { targets: { clearRate: { min: 0.3, max: 0.45, why: '클리어율' }, avgTurnsPerFloor: { min: 2, max: 3.2, why: '층당 턴 수' }, bossDeathRate: { min: 0.15, max: 0.35, why: '보스에서 지는 비율' } },
         lastRun: { date: '2026-12-07', metrics: { clearRate: 0.338, avgTurnsPerFloor: 3.13, bossDeathRate: 0.267 } } } }] };
   }

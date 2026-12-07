@@ -66,6 +66,43 @@ jobs:
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash"
             --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),Bash(gh pr:*),Bash(gh workflow:*),Bash(gh api:*),Bash(gh secret:*),Bash(gh repo:*),Bash(curl:*),Bash(wget:*)"
 
+      - name: 화면 사진 도구 준비 (무료)
+        if: steps.r.outputs.role == 'maker'
+        run: npm i --no-save --no-audit --no-fund playwright-core@1 >/dev/null 2>&1 || echo "사진 도구 설치 실패 — 디자인부는 사진 없이 진행"
+
+      - name: 🎨 디자인부
+        if: steps.r.outputs.role == 'maker'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            너는 AI 게임 스튜디오의 디자인부다. CLAUDE.md, studio/roles/designer.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
+            맡은 이슈: #${{ github.event.issue.number }}. 방금 제작부가 만든 게임 슬러그는 .studio/slug 에 있다.
+            지금 상황: "${{ steps.r.outputs.mode }}". ${{ steps.r.outputs.mode == '아이디어 보류' && '맛보기라서 가볍게: 화면 검사 1번, 그림은 주인공·적만.' || '' }}
+            커밋·푸시는 하지 않는다. 규칙 코드(logic.js)는 고치지 않는다.
+          claude_args: |
+            --model claude-haiku-5-5
+            --max-turns ${{ steps.r.outputs.mode == '아이디어 보류' && '20' || '45' }}
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash"
+            --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),Bash(gh pr:*),Bash(gh workflow:*),Bash(gh api:*),Bash(gh secret:*),Bash(gh repo:*),Bash(curl:*),Bash(wget:*)"
+
+      - name: 💬 피드백부
+        if: steps.r.outputs.role == 'maker' && steps.r.outputs.next == '체험'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            너는 AI 게임 스튜디오의 피드백부다. CLAUDE.md, studio/roles/feedback.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
+            맡은 이슈: #${{ github.event.issue.number }}. 게임 슬러그는 .studio/slug 에 있다. 화면 사진은 .studio/shots/ 에 있다.
+            코드는 고치지 않는다. feedback.json 과 .studio/summary.md 덧붙이기만 한다.
+          claude_args: |
+            --model claude-haiku-5-5
+            --max-turns 20
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash"
+            --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),Bash(gh pr:*),Bash(gh workflow:*),Bash(gh api:*),Bash(gh secret:*),Bash(gh repo:*),Bash(curl:*),Bash(wget:*)"
+
       - name: 기각된 아이디어 정리
         if: steps.r.outputs.action == 'reject-idea'
         env:
