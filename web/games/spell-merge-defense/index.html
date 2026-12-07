@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도깨비 주문 디펜스</title>
+<meta name="description" content="손의 주문 5장을 쏘거나 합성해서 몰려오는 도깨비 24마리를 막는 한 판 2분 디펜스">
+<style>
+  :root { --bg:#14182e; --panel:#222a4a; --ink:#f3f1ff; --dim:#a4a9cc; --gold:#ffd166; --bad:#ff5d73; --ok:#5ed07a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #2f3a6e, var(--bg) 70%); color:var(--ink);
+         font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  main { width:100%; max-width:420px; padding:12px 12px 28px; display:flex; flex-direction:column; gap:10px; }
+  header { display:flex; justify-content:space-between; align-items:center; }
+  h1 { font-size:19px; margin:0; letter-spacing:-.5px; }
+  .stat { font-size:14px; color:var(--dim); } .stat b { color:var(--ink); }
+  .card { background:var(--panel); border-radius:16px; padding:12px; box-shadow:0 5px 0 #0004; }
+  #lane { width:100%; height:auto; display:block; touch-action:manipulation; }
+  #lane.shake { animation:shake .3s; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 50%{transform:translateX(6px)} 75%{transform:translateX(-3px)} }
+  .hand { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .sp { border:0; border-radius:12px; padding:8px 0 6px; color:#101326; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px;
+        box-shadow:0 4px 0 #0005; transition:transform .12s; min-height:84px; }
+  .sp .ch { font-size:18px; } .sp .pw { font-size:24px; line-height:1; } .sp small { font-size:11px; font-weight:700; opacity:.8; }
+  .sp.sel { transform:translateY(-8px); outline:3px solid #fff; }
+  .sp.born { animation:born .35s ease; }
+  @keyframes born { from{transform:scale(.5) rotate(-12deg); opacity:.3} to{transform:none; opacity:1} }
+  .info { min-height:44px; font-size:14px; line-height:1.5; text-align:center; color:var(--dim); }
+  .info b { color:var(--ink); } .info .up { color:var(--ok); } .info .down { color:var(--bad); }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button.act { border:0; border-radius:14px; padding:14px; font-size:17px; font-weight:800; color:#14182e; background:var(--gold); box-shadow:0 5px 0 #b38a1e; cursor:pointer; }
+  button.act.alt { background:#9be7ff; box-shadow:0 5px 0 #4b94b0; }
+  button.act:disabled { opacity:.35; box-shadow:none; cursor:default; }
+  button.act:active:not(:disabled) { transform:translateY(3px); }
+  .hidden { display:none !important; }
+  .shop { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
+  .item button { border:0; border-radius:10px; padding:8px 12px; font-weight:800; background:var(--gold); color:#14182e; cursor:pointer; }
+  .item button:disabled { opacity:.4; cursor:default; }
+  .maps { display:flex; gap:8px; margin-top:8px; }
+  .maps button { flex:1; border:2px solid #fff3; background:transparent; color:var(--ink); border-radius:12px; padding:9px 4px; font-weight:700; cursor:pointer; }
+  .maps button.on { border-color:var(--gold); background:#ffd16622; }
+  .maps button:disabled { opacity:.35; }
+  .end { text-align:center; } .end h2 { margin:4px 0; font-size:26px; }
+  .howto summary { cursor:pointer; color:var(--dim); font-size:14px; }
+  .howto p, .howto li { font-size:13.5px; line-height:1.65; color:var(--dim); }
+  .howto ul { padding-left:18px; margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>🔮 도깨비 주문 디펜스</h1><span class="stat">코인 <b id="coins">0</b></span></header>
+
+  <section id="home" class="card">
+    <p style="margin:0 0 4px">도깨비 떼가 문으로 몰려와요. 주문을 쏘거나 합쳐서 막으세요!</p>
+    <div class="maps" id="maps"></div>
+    <button class="act" id="start" style="width:100%;margin-top:10px">시작하기</button>
+    <div class="shop" id="shop"></div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span class="stat">하트 <b id="hearts"></b></span>
+        <span class="stat">남은 도깨비 <b id="left"></b></span>
+        <span class="stat">턴 <b id="turn"></b></span>
+      </div>
+      <svg id="lane" viewBox="0 0 360 150" role="img" aria-label="도깨비가 오는 길"></svg>
+    </div>
+    <div class="info" id="info">주문을 눌러 고르세요 (1장=쏘기, 2장=합성)</div>
+    <div class="hand" id="hand"></div>
+    <div class="btns">
+      <button class="act" id="shootBtn" disabled>🔥 쏘기</button>
+      <button class="act alt" id="mergeBtn" disabled>✨ 합성</button>
+    </div>
+  </section>
+
+  <section id="end" class="card end hidden">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="act" id="again" style="width:100%">처음 화면으로</button>
+  </section>
+
+  <details class="howto card">
+    <summary>규칙 보기</summary>
+    <ul>
+      <li><b>한 턴에 하나만:</b> 주문 1장을 <b>쏘기</b>(문에서 가까운 도깨비부터 <i>범위</i>마리에게 위력만큼 피해) 또는 주문 2장을 <b>합성</b>. 어느 쪽이든 한 턴이고, 끝나면 도깨비가 한 칸 다가와요.</li>
+      <li><b>상성:</b> 불↔물, 풀↔바람, 빛↔어둠, 번개↔대지. 도깨비 원소의 반대 주문은 <b>2배 피해</b>!</li>
+      <li><b>합성:</b> 같은 원소=강화(위력↑) · 다른 원소=광범위(범위 +2) · 반대 원소=상쇄(위력 뚝 ↓, 조심!)</li>
+      <li>문에 닿은 도깨비마다 하트 1개. 하트 5개가 다 닳으면 끝. 큰 도깨비는 느리지만 단단해요.</li>
+      <li>이기거나 져도 처치한 만큼 코인을 받아, 새 주문(번개·대지)과 지도(화산 협곡)를 열 수 있어요.</li>
+    </ul>
+  </details>
+</main>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

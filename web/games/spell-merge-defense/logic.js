@@ -1,0 +1,163 @@
+// 도깨비 주문 디펜스 — 게임 규칙 (DOM 없음: 브라우저와 Node 시뮬레이터가 같은 코드를 씀)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SpellDefenseLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const ELEMENTS = {
+    fire:    { name: '불',   ch: '불', color: '#ff6b4a' },
+    water:   { name: '물',   ch: '물', color: '#4aa8ff' },
+    grass:   { name: '풀',   ch: '풀', color: '#5ed07a' },
+    wind:    { name: '바람', ch: '바', color: '#7fe3d6' },
+    light:   { name: '빛',   ch: '빛', color: '#ffe066' },
+    dark:    { name: '어둠', ch: '암', color: '#9a78e0' },
+    thunder: { name: '번개', ch: '번', color: '#ffa726' },
+    earth:   { name: '대지', ch: '땅', color: '#b58d5c' },
+  };
+  const COUNTER = { fire: 'water', water: 'fire', grass: 'wind', wind: 'grass', light: 'dark', dark: 'light', thunder: 'earth', earth: 'thunder' };
+  const START_POOL = ['fire', 'water', 'grass', 'wind', 'light', 'dark'];
+
+  // 지도·해금 (코인으로 구매, 저장은 화면이 담당)
+  const MAPS = {
+    field:   { name: '풀밭 길',   lenAdd: 0,  hpMult: 1,    coinMult: 1,   cost: 0 },
+    volcano: { name: '화산 협곡', lenAdd: -2, hpMult: 1.15, coinMult: 1.8, cost: 60 },
+  };
+  const SPELL_COST = { thunder: 30, earth: 30 };
+
+  const GOBLIN_NAMES = ['콩도깨비', '털도깨비', '뿔도깨비', '방망이 도깨비', '그림자 도깨비'];
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  function pick(s, arr) { return arr[Math.floor(s.rand() * arr.length)]; }
+
+  function newSpell(s) {
+    const P = s.P;
+    return { id: s.nextId++, el: pick(s, s.pool), power: P.spellPower + Math.floor(s.rand() * (P.spellSpread + 1)), range: 1, merged: 0 };
+  }
+
+  // opts: { pool: 해금된 원소 목록, map: 지도 id }
+  function newRun(P, seed, opts = {}) {
+    const map = MAPS[opts.map] || MAPS.field;
+    const s = {
+      P, seed, rand: makeRng(seed), pool: (opts.pool || START_POOL).slice(), mapId: opts.map || 'field', map,
+      len: P.trackLen + map.lenAdd, hearts: P.hearts, turn: 0, spawned: 0, kills: 0, merges: 0, shots: 0, leaks: 0,
+      goblins: [], hand: [], nextId: 1, phase: 'play',
+    };
+    for (let i = 0; i < P.handSize; i++) s.hand.push(newSpell(s));
+    spawnDue(s);
+    return s;
+  }
+
+  function spawnDue(s) {
+    const P = s.P;
+    while (s.spawned < P.goblins && s.turn >= s.spawned * P.spawnGap) {
+      const i = s.spawned, big = (i + 1) % P.bigEvery === 0;
+      const hp = Math.round((P.goblinHpBase + P.goblinHpGrowth * i) * s.map.hpMult * (big ? P.bigHpMult : 1));
+      s.goblins.push({ id: i + 1, el: pick(s, s.pool), hp, maxHp: hp, pos: s.len, big, name: big ? '큰 도깨비' : GOBLIN_NAMES[i % GOBLIN_NAMES.length] });
+      s.spawned++;
+    }
+  }
+
+  // 문에서 가까운 순
+  function nearest(s) { return s.goblins.slice().sort((a, b) => a.pos - b.pos || a.id - b.id); }
+
+  function damageOf(spell, g) {
+    const mult = spell.el === COUNTER[g.el] ? 2 : 1;
+    return { mult, dmg: Math.round(spell.power * mult) };
+  }
+
+  // 쏘면 맞는 도깨비들 (실제로 깎이는 양 포함)
+  function previewShot(s, idx) {
+    const sp = s.hand[idx];
+    return nearest(s).slice(0, sp.range).map((g) => {
+      const d = damageOf(sp, g);
+      return { id: g.id, mult: d.mult, dmg: d.dmg, kills: d.dmg >= g.hp };
+    });
+  }
+
+  // 합성 결과 미리보기
+  function previewMerge(s, i, j) {
+    const a = s.hand[i], b = s.hand[j], P = s.P;
+    const hi = a.power >= b.power ? a : b;
+    const base = { merged: Math.max(a.merged, b.merged) + 1 };
+    if (a.el === b.el) {
+      return { kind: 'boost', label: '강화', spell: Object.assign({ el: a.el, power: Math.round((a.power + b.power) * P.boostMult), range: Math.max(a.range, b.range) }, base) };
+    }
+    if (COUNTER[a.el] === b.el) {
+      return { kind: 'cancel', label: '상쇄', spell: Object.assign({ el: hi.el, power: Math.max(1, Math.round(Math.abs(a.power - b.power) * P.cancelMult + 1)), range: Math.max(a.range, b.range) }, base) };
+    }
+    return { kind: 'wide', label: '광범위', spell: Object.assign({ el: hi.el, power: Math.round((a.power + b.power) * P.wideMult), range: Math.min(P.rangeCap, Math.max(a.range, b.range) + P.rangeBonus) }, base) };
+  }
+
+  function endTurn(s, ev) {
+    s.turn++;
+    ev.leaked = 0;
+    for (const g of s.goblins) {
+      if (g.big && s.turn % 2 === 1) continue; // 큰 도깨비는 두 턴에 한 칸
+      g.pos -= 1;
+    }
+    const keep = [];
+    for (const g of s.goblins) {
+      if (g.pos <= 0) { s.hearts--; s.leaks++; ev.leaked++; } else keep.push(g);
+    }
+    s.goblins = keep;
+    spawnDue(s);
+    if (s.hearts <= 0) { s.hearts = 0; s.phase = 'lost'; }
+    else if (s.spawned >= s.P.goblins && s.goblins.length === 0) s.phase = 'won';
+    return ev;
+  }
+
+  function shoot(s, idx) {
+    const hits = previewShot(s, idx);
+    const ev = { type: 'shoot', idx, hits, kills: 0 };
+    for (const h of hits) {
+      const g = s.goblins.find((x) => x.id === h.id);
+      g.hp -= h.dmg;
+      if (g.hp <= 0) { s.kills++; ev.kills++; }
+    }
+    s.goblins = s.goblins.filter((g) => g.hp > 0);
+    s.hand[idx] = newSpell(s);
+    s.shots++;
+    return endTurn(s, ev);
+  }
+
+  function merge(s, i, j) {
+    const m = previewMerge(s, i, j);
+    const sp = m.spell; sp.id = s.nextId++;
+    s.hand[i] = sp;
+    s.hand[j] = newSpell(s);
+    s.merges++;
+    return endTurn(s, { type: 'merge', i, j, kind: m.kind, spell: sp });
+  }
+
+  // 판이 끝났을 때 받는 코인
+  function coinsFor(s) {
+    return Math.round((s.kills + (s.phase === 'won' ? s.P.winBonus : 0)) * s.map.coinMult);
+  }
+
+  // ----- 저장 데이터(해금) : 순수 함수 -----
+  function defaultSave() { return { coins: 0, spells: START_POOL.slice(), maps: ['field'], best: 0 }; }
+  function buy(save, kind, id) {
+    const cost = kind === 'spell' ? SPELL_COST[id] : (MAPS[id] || {}).cost;
+    const list = kind === 'spell' ? save.spells : save.maps;
+    if (cost === undefined || list.includes(id) || save.coins < cost) return false;
+    save.coins -= cost; list.push(id); return true;
+  }
+
+  return { ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
+});

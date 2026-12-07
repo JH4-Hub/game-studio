@@ -1,0 +1,161 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "spellPower": {
+      "value": 3,
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "tune": true,
+      "desc": "새 주문 기본 위력"
+    },
+    "spellSpread": {
+      "value": 2,
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "tune": false,
+      "desc": "새 주문 위력에 더해지는 무작위(0~값)"
+    },
+    "goblinHpBase": {
+      "value": 4,
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "tune": true,
+      "desc": "첫 도깨비 체력"
+    },
+    "goblinHpGrowth": {
+      "value": 0.4,
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "tune": true,
+      "desc": "도깨비마다 늘어나는 체력"
+    },
+    "bigHpMult": {
+      "value": 2.5,
+      "min": 1.5,
+      "max": 4,
+      "step": 0.1,
+      "tune": true,
+      "desc": "큰 도깨비 체력 배수"
+    },
+    "spawnGap": {
+      "value": 1.5,
+      "min": 0.8,
+      "max": 3,
+      "step": 0.1,
+      "tune": true,
+      "desc": "도깨비가 나오는 간격(턴)"
+    },
+    "boostMult": {
+      "value": 0.75,
+      "min": 0.6,
+      "max": 1.2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "같은 원소 합성(강화) 위력 배수"
+    },
+    "wideMult": {
+      "value": 0.6,
+      "min": 0.4,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "다른 원소 합성(광범위) 위력 배수"
+    },
+    "cancelMult": {
+      "value": 0.3,
+      "min": 0.1,
+      "max": 0.6,
+      "step": 0.05,
+      "tune": false,
+      "desc": "역상성 합성(상쇄) 위력 감소 계수"
+    },
+    "rangeBonus": {
+      "value": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "tune": false,
+      "desc": "광범위 합성의 범위 증가"
+    },
+    "winBonus": {
+      "value": 15,
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "tune": false,
+      "desc": "승리 보너스 코인"
+    }
+  },
+  "fixed": {
+    "hearts": 5,
+    "handSize": 5,
+    "goblins": 24,
+    "trackLen": 8,
+    "bigEvery": 6,
+    "rangeCap": 5
+  },
+  "targets": {
+    "clearRate": {
+      "min": 0.5,
+      "max": 0.7,
+      "why": "잘하는 봇 기준 50~70% 클리어 → 사람은 몇 판 안에 깰 수 있는 정도"
+    },
+    "avgTurns": {
+      "min": 30,
+      "max": 48,
+      "why": "한 판 1~3분: 너무 길지 않게"
+    },
+    "mergeRate": {
+      "min": 0.2,
+      "max": 0.5,
+      "why": "턴의 20~50%는 합성: '합칠까 쏠까' 고민이 실제로 일어나게"
+    },
+    "perfectRate": {
+      "min": 0,
+      "max": 0.3,
+      "why": "하트 하나도 안 닳고 이기는 판은 30% 이하: 긴장감 유지"
+    }
+  },
+  "sim": {
+    "runs": 1500,
+    "seed": 7
+  },
+  "lastRun": {
+    "date": "2026-12-07",
+    "loss": 0,
+    "metrics": {
+      "clearRate": 0.6886666666666666,
+      "avgTurns": 47.838,
+      "mergeRate": 0.48336747634377136,
+      "perfectRate": 0.086,
+      "avgHeartsLeftOnWin": 2.7318489835430784,
+      "avgKills": 20.506
+    },
+    "changes": [
+      {
+        "param": "goblinHpGrowth",
+        "from": 0.5,
+        "to": 0.4
+      },
+      {
+        "param": "bigHpMult",
+        "from": 2.2,
+        "to": 2.5
+      },
+      {
+        "param": "spawnGap",
+        "from": 1.6,
+        "to": 1.5
+      },
+      {
+        "param": "boostMult",
+        "from": 0.9,
+        "to": 0.75
+      }
+    ]
+  }
+}
