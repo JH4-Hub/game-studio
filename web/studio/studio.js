@@ -65,6 +65,7 @@
   // 자동 새로고침: AI가 일하는 중엔 10초, 평소엔 30초마다. 앱으로 돌아올 때도 바로.
   let loadTimer = null, firstLoad = true, live = false;
   const fresh = new Set();
+  const pending = new Map(); // 버튼 누른 카드: 서버에 '작업중'이 붙기 전까지도 작업 중으로 보여 줌
   function scheduleLoad() { clearTimeout(loadTimer); loadTimer = setTimeout(load, live ? 10000 : 30000); }
   async function load() {
     clearTimeout(loadTimer);
@@ -77,6 +78,12 @@
       const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
       const before = new Set(issues.filter((c) => c.state === 'open' && !c.working).map((c) => c.number));
       issues = list.filter((i) => !i.pull_request && i.labels.some((l) => (l.name || l).startsWith('단계:'))).map(toCard);
+      for (const c of issues) {
+        const p = pending.get(c.number);
+        if (!p) continue;
+        if (c.working || c.stage !== p.stage || Date.now() - p.at > 180000) pending.delete(c.number);
+        else c.working = true;
+      }
       const arrived = issues.filter((c) => c.state === 'open' && !c.working && !before.has(c.number));
       if (!firstLoad && arrived.length) {
         arrived.forEach((c) => fresh.add(c.number));
@@ -182,7 +189,7 @@
         ${c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
       <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
       <p class="one">${esc(oneLine(c))}</p>
-      ${c.stage === '아이디어' || c.stage === '보관' ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
+      ${withButtons && (c.stage === '아이디어' || c.stage === '보관') ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${play}${similar}${balanceTable(c.meta)}
       <details data-body><summary>기획 내용 보기</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
@@ -231,7 +238,9 @@
     const box = det.querySelector('.md');
     try {
       const list = commentsCache[n] || (commentsCache[n] = await gh(`/repos/${repo()}/issues/${n}/comments?per_page=100`));
-      box.innerHTML = list.slice(-8).map((c) => `<div class="cmt"><div class="who">${c.body.startsWith('/') ? '🙋 나' : '🤖 AI'} · ${new Date(c.created_at).toLocaleString('ko-KR')}</div>${md(c.body)}</div>`).join('') || '아직 기록이 없어요.';
+      const p = pending.get(Number(n));
+      const starting = p ? `<div class="cmt"><div class="who">🤖 AI · 방금</div><span class="spin"></span> ${p.d} 받았어요. 작업 준비 중이에요 (보통 10~30초)</div>` : '';
+      box.innerHTML = starting + list.slice(-8).map((c) => `<div class="cmt"><div class="who">${c.body.startsWith('/') ? '🙋 나' : '🤖 AI'} · ${new Date(c.created_at).toLocaleString('ko-KR')}</div>${md(c.body)}</div>`).join('') || (starting ? '' : '아직 기록이 없어요.');
     } catch (e) { box.textContent = e.message; }
   }
 
@@ -251,10 +260,12 @@
   function closePlayer() { $('player').hidden = true; $('pFrame').src = 'about:blank'; document.body.style.overflow = ''; playing = null; }
 
   let toastTimer;
-  function toast(text) {
+  function toast(text, onTap) {
     let el = document.getElementById('toast');
     if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
     el.textContent = text; el.classList.add('show');
+    el.onclick = () => { el.classList.remove('show'); if (onTap) onTap(); };
+    el.style.cursor = onTap ? 'pointer' : '';
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
   }
 
@@ -295,11 +306,11 @@
           setTimeout(render, 350);
           toast(wasIdea ? '🗑 기각했어요 · 대신할 새 아이디어를 뒤에서 만들고 있어요' : '🗑 기각했어요 · 보관함으로 옮겼어요');
         } else {
-          if (card) card.working = true;
-          box.classList.add('sent');
-          box.querySelector('.row').outerHTML = `<div class="state"><span class="spin"></span> ${d === '승인' ? '✅ 승인' : '⏸ 보류'} 보냄 · AI가 곧 시작해요</div>`;
-          toast(d === '승인' ? '✅ 승인했어요 · “작업 중” 탭에서 지켜볼 수 있어요' : '⏸ 보류했어요 · 피드백대로 고치기 시작해요');
-          setTimeout(render, 2500);
+          // 바로 '작업 중'으로 옮김
+          if (card) { card.working = true; pending.set(card.number, { stage: card.stage, at: Date.now(), d }); }
+          box.classList.add('gone');
+          setTimeout(render, 350);
+          toast(d === '승인' ? '✅ 승인 · AI가 작업을 시작해요 (눌러서 보기)' : '⏸ 보류 · 피드백대로 고치기 시작해요 (눌러서 보기)', () => show('working'));
         }
         live = true; setTimeout(load, 5000);
       } catch (e) {
