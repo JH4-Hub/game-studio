@@ -107,6 +107,7 @@ jobs:
         run: |
           git config user.name "ai-studio[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"   # AI 단계가 바꿔 둔 주소 되돌리기
           mkdir -p web/ideas
           if [ -f .studio/rank.json ] && node -e "const r=JSON.parse(require('fs').readFileSync('.studio/rank.json','utf8'));if(!Array.isArray(r.ranks))process.exit(1)"; then
             cp .studio/rank.json web/ideas/rank.json
@@ -114,6 +115,8 @@ jobs:
           git add web/ideas
           if ! git diff --cached --quiet; then
             git commit -q -m "아이디어 예상 화면 그림·추천 순위"
-            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+            pushed=0
+            for i in 1 2 3; do if git pull -q --rebase origin main && git push -q origin HEAD:main; then pushed=1; break; fi; sleep $((i * 5)); done
+            [ "$pushed" = 1 ] || { echo "❌ push 실패"; exit 1; }
             gh workflow run deploy.yml
           fi

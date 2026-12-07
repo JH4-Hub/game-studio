@@ -85,6 +85,7 @@ jobs:
           echo "kw=$kw" >> "$GITHUB_ENV"
           slug="$(node tools/stage.mjs find "$ISSUE")"
           if [ -z "$slug" ]; then
+            git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
             git add studio/taste.md && git commit -q -m "취향 메모: 기각 #$ISSUE" && git pull -q --rebase origin main && git push -q origin HEAD:main
           fi
 

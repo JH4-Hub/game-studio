@@ -4,6 +4,8 @@
 # - 워크플로 파일(.github/)은 자동 실행 권한으로 고칠 수 없어서, 바뀌었으면 되돌리고 요약에 남김
 # - 테스트를 통과해야 반영
 set -euo pipefail
+# AI 단계가 git 주소를 자기 임시 열쇠로 바꿔 두고 끝나면서 열쇠가 만료됨 → 원래 주소로 되돌림
+[ -n "${GITHUB_ACTIONS:-}" ] && git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 ISSUE="$1"
 
 if [ -n "$(git status --porcelain -- .github)" ]; then
@@ -33,8 +35,10 @@ done
 git add -A
 if git diff --cached --quiet; then echo "바뀐 파일 없음"; exit 0; fi
 git commit -q -m "[정비] #$ISSUE 수정 반영"
+pushed=0
 for i in 1 2 3; do
-  git pull -q --rebase origin main && git push -q origin HEAD:main && break
+  if git pull -q --rebase origin main && git push -q origin HEAD:main; then pushed=1; break; fi
   sleep $((i * 5))
 done
+[ "$pushed" = 1 ] || { echo "❌ 저장소에 올리지 못함 (push 실패)"; exit 1; }
 echo "✅ 정비 반영"
