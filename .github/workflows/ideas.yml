@@ -6,11 +6,10 @@ on:
       count:    { description: "아이디어 개수 (1~10)", default: "3" }
       keywords: { description: "꼭 넣을 키워드 (쉼표로 구분, 비워도 됨)", default: "" }
       exclude:  { description: "빼고 싶은 것 (비워도 됨)", default: "" }
-  # 매일 새벽 3시·6시(한국 시간)에 아이디어 2개씩 — 대표가 Claude를 안 쓰는 시간에 미리 채움.
-  # 끄려면 schedule 아래 줄들 앞에 # 을 붙이세요.
+  # 4시간마다(한국 시간 1·5·9·13·17·21시) 아이디어 5개. 판단 대기가 10개면 쉬고, 10개를 넘지 않게만 만듦.
+  # 끄려면 schedule 아래 줄 앞에 # 을 붙이세요.
   schedule:
-    - cron: "0 18 * * *"
-    - cron: "0 21 * * *"
+    - cron: "0 */4 * * *"
 permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: ideas, cancel-in-progress: false }
 jobs:
@@ -18,18 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      COUNT: ${{ inputs.count || '2' }}
+      COUNT: ${{ inputs.count || '5' }}
       KEYWORDS: ${{ inputs.keywords }}
       EXCLUDE: ${{ inputs.exclude }}
     steps:
       - uses: actions/checkout@v5
       - run: tools/labels.sh
-      - name: 판단 안 한 아이디어가 많으면 매일 요청은 쉬기 (AI 비용 절약)
+      - name: 판단 대기가 10개면 쉬기, 아니면 10개까지만 채우기 (AI 사용량 절약)
         id: gate
         run: |
           n=$(gh issue list --label "단계:아이디어" --state open --limit 100 --json number --jq length)
-          echo "열린 아이디어: $n개"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$n" -ge 6 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          echo "판단 대기: $n개"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            room=$((10 - n))
+            if [ "$room" -le 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            [ "$room" -lt "$COUNT" ] && echo "COUNT=$room" >> "$GITHUB_ENV"
+          fi
+          true
       - name: 요청 정리
         if: steps.gate.outputs.skip != '1'
         run: |
