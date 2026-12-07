@@ -48,7 +48,7 @@ jobs:
         run: gh issue comment "$ISSUE" --body "ℹ️ ${{ steps.r.outputs.say }}"
 
       - name: AI 담당 작업
-        if: steps.r.outputs.action == 'build'
+        if: steps.r.outputs.role != ''
         continue-on-error: true   # 결과는 다음 단계(점검)가 판단: 요약 파일 + 테스트 통과해야 반영
         uses: anthropics/claude-code-action@v1
         with:
@@ -91,11 +91,29 @@ jobs:
       - name: 점검하고 사이트에 반영
         id: ship
         if: steps.r.outputs.action != 'none'
+        env:
+          ACTION: ${{ steps.r.outputs.action }}
         run: |
-          if [ "${{ steps.r.outputs.action }}" = "reject-idea" ] && [ -z "$(node tools/stage.mjs find "$ISSUE")" ]; then exit 0; fi
-          if [ "${{ steps.r.outputs.action }}" = "build" ] && [ ! -s .studio/summary.md ]; then
-            echo "❌ AI가 작업을 끝내지 못함 (요약 파일 없음)"; exit 1
+          if [ "$ACTION" = "build" ] || [ "$ACTION" = "fix" ] || [ "$ACTION" = "replan" ]; then
+            [ -s .studio/summary.md ] || { echo "❌ AI가 작업을 끝내지 못함 (요약 파일 없음)"; exit 1; }
           fi
+          case "$ACTION" in
+            replan)
+              # 정비 계획 다시 세우기: 코드는 안 바꾸고 이슈 본문만 새 계획으로
+              [ -s .studio/fix/plan.md ] || { echo "❌ 새 계획 파일이 없음"; exit 1; }
+              gh issue view "$ISSUE" --json body --jq .body | grep -o '<!-- sig: [^>]*-->' > /tmp/sig || true
+              cat .studio/fix/plan.md /tmp/sig > /tmp/newbody.md
+              gh issue edit "$ISSUE" --body-file /tmp/newbody.md
+              exit 0 ;;
+            fix)
+              tools/ship-fix.sh "$ISSUE"
+              gh workflow run deploy.yml
+              exit 0 ;;
+            close)
+              exit 0 ;;
+          esac
+          slug="$(node tools/stage.mjs find "$ISSUE")"
+          if { [ "$ACTION" = "reject-idea" ] || [ "$ACTION" = "archive" ]; } && [ -z "$slug" ] && [ ! -s .studio/slug ]; then exit 0; fi
           tools/ship.sh "$ISSUE" "${{ steps.r.outputs.next }}" "대표 ${{ steps.r.outputs.decision }}"
           echo "slug=$(cat .studio/slug)" >> "$GITHUB_OUTPUT"
           gh workflow run deploy.yml
@@ -117,14 +135,17 @@ jobs:
               밸런스)   echo "⚖️ **봇 밸런스를 맞췄어요.** 직접 해 보시고 괜찮으면 승인, 고칠 점은 보류 + 피드백." ;;
               아이디어) echo "👀 **맛보기 미리보기를 만들었어요.** 해 보시고 다시 판단해 주세요." ;;
               완성)     echo "🎉 **완성!** 갤러리에 공개했어요." ;;
-              보관)     echo "📦 보관했어요." ;;
+              보관)     echo "📦 보관했어요(닫았어요)." ;;
+              정비)     echo "🔧 **수정 계획을 다시 세웠어요.** 위 본문(기획 내용)을 보고 승인 / 보류 / 기각을 골라 주세요." ;;
+              해결)     echo "✅ **고쳐서 반영했어요.**" ;;
             esac
             [ -n "$SLUG" ] && [ "$NEXT" != "보관" ] && echo "▶ 해 보기: $SITE/games/$SLUG/  (반영까지 1~2분)"
             echo
             [ -f .studio/summary.md ] && cat .studio/summary.md
           } > .studio/result.md
           [ "$ACTION" = "reject-idea" ] || gh issue comment "$ISSUE" --body-file .studio/result.md
-          if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ]; then gh issue close "$ISSUE" || true; fi
+          if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ] || [ "$NEXT" = "해결" ]; then gh issue close "$ISSUE" || true; fi
+          if [ "$NEXT" = "정비" ] && [ "${{ steps.r.outputs.stage }}" = "해결" ]; then gh issue reopen "$ISSUE" || true; fi
           if [ "$ACTION" = "reject-idea" ]; then
             gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '${{ github.event.issue.title }}' 와 비슷한 것"
           fi

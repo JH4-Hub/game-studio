@@ -27,6 +27,9 @@ test('단계 × 판단 → 할 일 (정훈 님이 정한 흐름)', () => {
   assert.equal(r('/승인', '밸런스').next, '완성');
   assert.equal(r('/기각', '밸런스').next, '보관');
   assert.equal(r('/보류', '완성').next, '밸런스');
+  assert.equal(r('/승인', '정비').action, 'fix');      // 정비: 승인 → 고치고 반영
+  assert.equal(r('/보류 다른 방법', '정비').action, 'replan');
+  assert.equal(r('/기각', '정비').action, 'close');
 });
 
 test('밸런스 도구: 장난감 게임의 수치를 목표로 맞춤', () => {

@@ -5,20 +5,23 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DEMO = new URLSearchParams(location.search).has('demo');
-  const STAGES = ['아이디어', '체험', '밸런스', '완성', '보관'];
-  const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 완성: '🎉', 보관: '📦' };
+  const STAGES = ['정비', '아이디어', '체험', '밸런스', '완성', '해결', '보관'];
+  const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 완성: '🎉', 보관: '📦', 정비: '🔧', 해결: '✅' };
   const BUTTON_HELP = {
     아이디어: '승인: 제작 시작 · 보류: 고쳐서 맛보기 미리보기 · 기각: 보관하고 새 아이디어',
     체험: '승인: 봇 밸런스 단계로 · 보류: 피드백 반영한 새 체험판 · 기각: 보관',
     밸런스: '승인: 완성·공개 · 보류: 목표 고쳐서 봇 다시 · 기각: 보관',
     완성: '보류: 다시 손보기 · 기각: 갤러리에서 내리기',
     보관: '보류: 다시 꺼내 새 체험판',
+    정비: '승인: 계획대로 고치고 반영 · 보류: 계획 다시 세우기 · 기각: 고치지 않고 닫기',
+    해결: '보류: 다시 열어 계획 다시 세우기',
   };
   const QUICK = {
     아이디어: ['너무 흔해', '재미없어 보여', '조작이 복잡해', '더 단순하게', '좀 더 독특하게'],
     체험: ['조작이 헷갈려', '더 화려하게', '소리 줄여', '규칙 설명 부족', '목표가 안 보여'],
     밸런스: ['더 쉽게', '더 어렵게', '한 판 짧게', '후반이 너무 셈', '초반이 지루해'],
     완성: ['더 쉽게', '더 어렵게'], 보관: ['다시 만들어 줘'],
+    정비: ['더 간단한 방법으로', '원인을 다시 확인해 줘', '그냥 다시 시도해 줘'], 해결: ['또 고장났어'],
   };
   const KEYWORDS = ['증강', '해금', '로그라이트', '덱빌딩', '주사위', '퍼즐', '한 손 조작', '1분 한 판', '방치',
     '합성', '물리', '수집', '레벨업', '보스전', '무한 모드', '타워 디펜스', '리듬', '카드', '2인 대결', '하루 한 판'];
@@ -57,7 +60,7 @@
     const st = names.find((n) => n.startsWith('단계:'));
     const meta = registry.games.find((g) => String(g.issue) === String(it.number));
     return {
-      number: it.number, title: it.title.replace(/^\[아이디어\]\s*/, ''), body: it.body || '', state: it.state,
+      number: it.number, raw: it.title, title: it.title.replace(/^\[(아이디어|정비)\]\s*/, ''), body: it.body || '', state: it.state,
       stage: st ? st.slice(3) : '아이디어', working: names.includes('작업중'), meta,
       updated: it.updated_at,
     };
@@ -195,9 +198,9 @@
       <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
       ${c.state === 'open' && ranks[c.number] ? `<div class="rank">${['🥇', '🥈', '🥉'][ranks[c.number].rank - 1] || '🏅'} 추천 ${ranks[c.number].rank}위 · ${esc(ranks[c.number].reason)}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
-      ${withButtons && (c.stage === '아이디어' || c.stage === '보관') ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
+      ${withButtons && (c.stage === '아이디어' || (c.stage === '보관' && /^\[아이디어\]/.test(c.raw))) ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${play}${similar}${balanceTable(c.meta)}
-      <details data-body><summary>기획 내용 보기</summary><div class="md">${md(c.body)}</div></details>
+      <details data-body${c.stage === '정비' ? ' open' : ''}><summary>${c.stage === '정비' || c.stage === '해결' ? '수정 계획 보기' : '기획 내용 보기'}</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
       ${buttons}
     </div>`;
@@ -219,7 +222,7 @@
   }
   function renderInner() {
     const open = issues.filter((c) => c.state === 'open');
-    const rankOf = (c) => (ranks[c.number] ? ranks[c.number].rank : 999);
+    const rankOf = (c) => (c.stage === '정비' ? -1 : ranks[c.number] ? ranks[c.number].rank : 999);
     const todo = open.filter((c) => !c.working).sort((a, b) => rankOf(a) - rankOf(b));
     const working = open.filter((c) => c.working);
     $('nTodo').textContent = todo.length || '';
@@ -232,9 +235,9 @@
       : '<p class="empty">지금 작업 중인 게임이 없어요.</p>';
     $('tab-all').innerHTML = STAGES.map((s) => {
       const g = issues.filter((c) => c.stage === s);
-      const cards = g.map((c) => card(c, s === '보관' || s === '완성')).join('') || '<p class="dim small">없음</p>';
-      if (s === '보관') return `<details class="group"><summary><h2 style="display:inline">${STAGE_ICON[s]} 보관 (${g.length})</h2></summary>
-        <p class="hint">기각한 것들이에요. 글 몇 줄짜리라 용량은 거의 없고, AI가 같은 아이디어를 다시 내지 않게 기록으로만 남겨요. 마음이 바뀌면 보류로 다시 꺼낼 수 있어요.</p>${cards}</details>`;
+      const cards = g.map((c) => card(c, s === '보관' || s === '완성' || s === '해결')).join('') || '<p class="dim small">없음</p>';
+      if (s === '보관' || s === '해결') return `<details class="group"><summary><h2 style="display:inline">${STAGE_ICON[s]} ${s} (${g.length})</h2></summary>
+        <p class="hint">${s === '해결' ? '고쳐서 닫은 정비 기록이에요.' : '기각한 것들이에요.'} 글 몇 줄짜리라 용량은 거의 없고, AI가 같은 아이디어를 다시 내지 않게 기록으로만 남겨요. 마음이 바뀌면 보류로 다시 꺼낼 수 있어요.</p>${cards}</details>`;
       return `<div class="group"><h2>${STAGE_ICON[s]} ${s} (${g.length})</h2>${cards}</div>`;
     }).join('');
     document.querySelectorAll('#tab-working details[data-comments]').forEach((d) => { d.open = true; loadComments(d); });
@@ -398,6 +401,8 @@
         body: '## 한 줄\n쓰러지기 직전 접시만 골라 돌리는 한 손 방치 게임\n## 규칙 3줄\n1. 막대 위 접시가 점점 느려져요\n2. 탭하면 그 접시가 다시 빨라져요\n3. 하나라도 떨어지면 끝, 시간이 갈수록 접시가 늘어요\n## 쓴 키워드\n한 손 조작, 1분 한 판\n## 닮은 기존 게임 / 다른 점\n여러 개를 동시에 관리하는 저글링류. 다른 점: 해금되는 접시마다 속도 곡선이 달라 우선순위 판단이 핵심' },
       { number: 5, title: '[아이디어] 증강 벽돌 — 벽돌을 깰 때마다 증강 3개 중 1개를 고르는 블록 깨기', state: 'open', labels: [{ name: '단계:아이디어' }, { name: '작업중' }],
         body: '## 한 줄\n층마다 증강을 골라 공을 키우는 블록 깨기' },
+      { number: 6, title: '[정비] 체험판 테스트 실패', state: 'open', labels: L('단계:정비'),
+        body: '## 한 줄\n반딧불 항아리 규칙 코드가 Node에서 안 불러져서 테스트가 실패했어요. 불러오는 부분만 고치면 돼요.\n## 원인 (분류: 게임)\nlogic.js 가 브라우저 전용 window 를 바로 써서 봇 시뮬레이터가 못 읽음\n## 이렇게 고칠게요\n1. logic.js 맨 위를 브라우저·Node 둘 다 되는 형태로 바꿈\n2. 테스트 다시 실행\n## 바꿀 파일\n- web/games/firefly-jar/logic.js — 불러오는 부분 5줄\n## 위험도: 낮음 (게임 폴더 하나만 바뀜)' },
       { number: 2, title: '색 섞기 정원', body: '## 한 줄\n물감을 섞어 꽃 색을 맞추는 퍼즐', state: 'closed', labels: L('단계:보관') },
     ]);
   }

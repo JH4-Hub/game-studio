@@ -1,0 +1,64 @@
+# 정비 담당: 아이디어·스튜디오·배포 작업이 실패하면 원인을 찾아 "수정 계획" 카드를 올림
+# 대표가 앱에서 승인하면 스튜디오 작업이 계획대로 고치고, 테스트 통과 시 반영
+name: 정비
+on:
+  workflow_run:
+    workflows: [아이디어, 스튜디오, 배포]
+    types: [completed]
+permissions: { contents: read, issues: write, actions: read, id-token: write }
+concurrency: { group: doctor, cancel-in-progress: false }
+jobs:
+  diagnose:
+    # 실패했을 때만, 그리고 정비 작업 자신의 실패로 무한히 돌지 않게
+    if: github.event.workflow_run.conclusion == 'failure' && !startsWith(github.event.workflow_run.display_title, '[정비]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      WF: ${{ github.event.workflow_run.name }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      TITLE: ${{ github.event.workflow_run.display_title }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: tools/labels.sh
+      - name: 실패 기록 모으기 + 같은 문제 중복 확인
+        id: c
+        run: |
+          mkdir -p .studio/fix
+          gh run view "$RUN_ID" --log-failed > /tmp/full.log 2>&1 || true
+          tail -n 400 /tmp/full.log | cut -c1-400 > .studio/fail.log
+          printf '작업: %s\n제목: %s\n실패한 실행: %s\n' "$WF" "$TITLE" "$RUN_URL" > .studio/failinfo.md
+          # 같은 문제 표식: 작업 이름 + 첫 오류 줄(숫자·시간 제거)
+          err="$(grep -m1 -E '##\[error\]|❌|Error:' .studio/fail.log | sed -E 's/^[0-9T:.Z-]+ //; s/[0-9]+//g' | cut -c1-200 || true)"
+          sig="$(printf '%s|%s' "$WF" "$err" | sha1sum | cut -c1-12)"
+          echo "sig=$sig" >> "$GITHUB_OUTPUT"
+          dup="$(gh issue list --label "단계:정비" --state open --limit 50 --json number,body --jq ".[] | select(.body | contains(\"sig: $sig\")) | .number" | head -1)"
+          if [ -n "$dup" ]; then
+            gh issue comment "$dup" --body "🔁 같은 문제가 또 발생했어요: [$WF 실행]($RUN_URL)"
+            echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          open=$(gh issue list --label "단계:정비" --state open --limit 50 --json number --jq length)
+          if [ "$open" -ge 3 ]; then echo "열린 정비 건이 3개 이상 → 새로 만들지 않음"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: 원인 진단 (AI)
+        if: steps.c.outputs.skip != '1'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            너는 AI 게임 스튜디오의 정비 담당이다. CLAUDE.md 와 studio/roles/doctor.md 를 읽고 그대로 일하라.
+            실패 정보는 .studio/failinfo.md, 실패 로그는 .studio/fail.log 에 있다. 계획은 .studio/fix/plan.md 에 쓴다.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Write"
+            --disallowedTools "Bash"
+      - name: 수정 계획 카드 올리기
+        if: steps.c.outputs.skip != '1'
+        run: |
+          if [ ! -s .studio/fix/plan.md ]; then
+            printf '# %s 작업 실패 (자동 진단 실패)\n## 한 줄\nAI가 원인을 정리하지 못했어요. 로그를 확인해야 해요.\n' "$WF" > .studio/fix/plan.md
+          fi
+          title="$(head -1 .studio/fix/plan.md | sed 's/^#\s*//')"
+          { tail -n +2 .studio/fix/plan.md; echo; echo "실패한 실행: $RUN_URL"; echo "<!-- sig: ${{ steps.c.outputs.sig }} -->"; } > /tmp/body.md
+          gh issue create --title "[정비] $title" --label "단계:정비" --body-file /tmp/body.md

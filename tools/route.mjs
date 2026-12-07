@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const STAGES = ['아이디어', '체험', '밸런스', '완성', '보관'];
+export const STAGES = ['아이디어', '체험', '밸런스', '완성', '보관', '정비', '해결'];
 
 // [단계][판단] = { role, mode, next, action, say }
 const TABLE = {
@@ -28,6 +28,16 @@ const TABLE = {
     승인: { role: '', mode: '', next: '완성', action: 'none', say: '이미 완성된 게임이에요.' },
     보류: { role: 'balancer', mode: '완성 보류', next: '밸런스', action: 'build', say: '밸런스 단계로 돌아가 피드백대로 다시 손봐요.' },
     기각: { role: '', mode: '', next: '보관', action: 'archive', say: '갤러리에서 내리고 보관해요.' },
+  },
+  정비: {
+    승인: { role: 'fixer', mode: '정비 승인', next: '해결', action: 'fix', say: '승인하신 계획대로 고쳐요. 테스트를 통과해야만 반영해요.' },
+    보류: { role: 'doctor', mode: '정비 보류', next: '정비', action: 'replan', say: '피드백대로 원인과 수정 계획을 다시 세워요.' },
+    기각: { role: '', mode: '', next: '보관', action: 'close', say: '이 정비 건은 고치지 않고 닫을게요.' },
+  },
+  해결: {
+    승인: { role: '', mode: '', next: '해결', action: 'none', say: '이미 해결된 정비 건이에요.' },
+    보류: { role: 'doctor', mode: '정비 보류', next: '정비', action: 'replan', say: '다시 열어서 원인과 수정 계획을 다시 세워요.' },
+    기각: { role: '', mode: '', next: '해결', action: 'none', say: '이미 해결된 정비 건이에요.' },
   },
   보관: {
     승인: { role: '', mode: '', next: '보관', action: 'none', say: '보관된 게임이에요. 다시 살리려면 "/보류 다시 만들어 줘"라고 남겨 주세요.' },
