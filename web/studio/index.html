@@ -56,6 +56,18 @@
     </div>
   </section>
 </main>
+<div id="player" hidden>
+  <div class="ph"><b id="pTitle"></b><button class="btn ghost small" id="pClose">✕ 닫기</button></div>
+  <iframe id="pFrame" title="게임 미리보기"></iframe>
+  <div class="pb" id="pBar">
+    <input id="pFb" placeholder="해 보고 느낀 점 (선택)">
+    <div class="row">
+      <button class="btn ok" data-pd="승인">✅ 승인</button>
+      <button class="btn hold" data-pd="보류">⏸ 보류</button>
+      <button class="btn no" data-pd="기각">🗑 기각</button>
+    </div>
+  </div>
+</div>
 <script src="studio.js"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@ jobs:
             --model claude-sonnet-5-5
             --max-turns 40
             --allowedTools "Read,Write,Glob,Grep"
+            --disallowedTools "Bash"
       - name: 아이디어를 이슈로 올리기
         if: steps.gate.outputs.skip != '1'
         run: |

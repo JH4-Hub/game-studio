@@ -147,7 +147,9 @@
   }
 
   function card(c, withButtons) {
-    const play = c.meta ? `<a class="play" href="../games/${esc(c.meta.slug)}/" target="_blank" rel="noopener">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</a>` : '';
+    const play = c.meta
+      ? `<button class="play wideplay" data-play="${esc(c.meta.slug)}">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</button>`
+      : (c.stage === '아이디어' && withButtons ? '<p class="hint">💡 아직 맛보기 화면이 없어요. 보류를 누르면 AI가 바로 해 볼 수 있는 맛보기를 만들어요.</p>' : '');
     const similar = c.meta && c.meta.similarTo ? `<p class="hint">닮은 게임: ${esc(c.meta.similarTo)}<br>다른 점: ${esc(c.meta.difference)}</p>` : '';
     const buttons = withButtons ? `
       <div class="chips">${(QUICK[c.stage] || []).map((q) => `<button class="chip" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -184,7 +186,10 @@
       : '<p class="empty">지금 작업 중인 게임이 없어요.</p>';
     $('tab-all').innerHTML = STAGES.map((s) => {
       const g = issues.filter((c) => c.stage === s);
-      return `<div class="group"><h2>${STAGE_ICON[s]} ${s} (${g.length})</h2>${g.map((c) => card(c, s === '보관' || s === '완성')).join('') || '<p class="dim small">없음</p>'}</div>`;
+      const cards = g.map((c) => card(c, s === '보관' || s === '완성')).join('') || '<p class="dim small">없음</p>';
+      if (s === '보관') return `<details class="group"><summary><h2 style="display:inline">${STAGE_ICON[s]} 보관 (${g.length})</h2></summary>
+        <p class="hint">기각한 것들이에요. 글 몇 줄짜리라 용량은 거의 없고, AI가 같은 아이디어를 다시 내지 않게 기록으로만 남겨요. 마음이 바뀌면 보류로 다시 꺼낼 수 있어요.</p>${cards}</details>`;
+      return `<div class="group"><h2>${STAGE_ICON[s]} ${s} (${g.length})</h2>${cards}</div>`;
     }).join('');
     document.querySelectorAll('#tab-working details[data-comments]').forEach((d) => { d.open = true; loadComments(d); });
   }
@@ -198,6 +203,21 @@
     } catch (e) { box.textContent = e.message; }
   }
 
+  // 게임을 앱 안에서 바로 해 보고, 그 화면에서 바로 판단
+  let playing = null;
+  function openPlayer(box, slug) {
+    playing = box.dataset.n;
+    const c = issues.find((x) => String(x.number) === playing) || {};
+    $('pTitle').textContent = (c.meta && c.meta.title) || c.title || slug;
+    $('pFrame').src = `../games/${slug}/?t=${Date.now()}`;
+    $('pFb').value = box.querySelector('textarea') ? box.querySelector('textarea').value : '';
+    const canDecide = !!box.querySelector('button[data-d]');
+    $('pBar').hidden = !canDecide;
+    ['승인', '보류', '기각'].forEach((d) => { const b = document.querySelector(`[data-pd="${d}"]`); b.hidden = !box.querySelector(`button[data-d="${d}"]`); });
+    $('player').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function closePlayer() { $('player').hidden = true; $('pFrame').src = 'about:blank'; document.body.style.overflow = ''; playing = null; }
+
   let toastTimer;
   function toast(text) {
     let el = document.getElementById('toast');
@@ -210,6 +230,14 @@
   document.addEventListener('click', async (ev) => {
     const t = ev.target;
     if (t.matches('#tabs button')) return show(t.dataset.tab);
+    if (t.closest('[data-play]')) return openPlayer(t.closest('.game'), t.closest('[data-play]').dataset.play);
+    if (t.matches('#pClose')) return closePlayer();
+    if (t.matches('[data-pd]')) {
+      const box = document.querySelector(`.game[data-n="${playing}"]`);
+      const btn = box && box.querySelector(`button[data-d="${t.dataset.pd}"]`);
+      if (btn) { box.querySelector('textarea').value = $('pFb').value; closePlayer(); btn.click(); }
+      return;
+    }
     if (t.matches('[data-quick]')) {
       const ta = t.closest('.game').querySelector('textarea');
       ta.value = (ta.value ? ta.value.trim() + '\n' : '') + t.dataset.quick;
