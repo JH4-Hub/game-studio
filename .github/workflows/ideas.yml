@@ -6,9 +6,9 @@ on:
       count:    { description: "아이디어 개수 (1~10)", default: "3" }
       keywords: { description: "꼭 넣을 키워드 (쉼표로 구분, 비워도 됨)", default: "" }
       exclude:  { description: "빼고 싶은 것 (비워도 됨)", default: "" }
-  # 정기적으로 받고 싶으면 아래 두 줄의 # 을 지우세요 (매주 월·목 09:00 한국 시간)
-  # schedule:
-  #   - cron: "0 0 * * 1,4"
+  # 매일 아침 8시(한국 시간)에 아이디어 2개. 끄려면 아래 두 줄 앞에 # 을 붙이세요.
+  schedule:
+    - cron: "0 23 * * *"
 permissions: { contents: read, issues: write, id-token: write }
 concurrency: { group: ideas, cancel-in-progress: false }
 jobs:
@@ -16,19 +16,27 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      COUNT: ${{ inputs.count || '3' }}
+      COUNT: ${{ inputs.count || '2' }}
       KEYWORDS: ${{ inputs.keywords }}
       EXCLUDE: ${{ inputs.exclude }}
     steps:
       - uses: actions/checkout@v5
       - run: tools/labels.sh
+      - name: 판단 안 한 아이디어가 많으면 매일 요청은 쉬기 (AI 비용 절약)
+        id: gate
+        run: |
+          n=$(gh issue list --label "단계:아이디어" --state open --limit 100 --json number --jq length)
+          echo "열린 아이디어: $n개"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$n" -ge 6 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - name: 요청 정리
+        if: steps.gate.outputs.skip != '1'
         run: |
           mkdir -p .studio
           n="$COUNT"; [[ "$n" =~ ^[0-9]+$ ]] || n=3; [ "$n" -lt 1 ] && n=1; [ "$n" -gt 10 ] && n=10
           printf '개수: %s\n꼭 넣을 키워드: %s\n뺄 것: %s\n' "$n" "${KEYWORDS:-(없음 — 자유롭게)}" "${EXCLUDE:-(없음)}" > .studio/request.md
           cat .studio/request.md
       - name: 기획 담당
+        if: steps.gate.outputs.skip != '1'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

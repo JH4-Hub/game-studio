@@ -71,7 +71,34 @@
       $('conn').innerHTML = (DEMO ? '<span class="demo">체험용 데모 화면이에요. 버튼을 눌러도 실제로는 아무것도 안 바뀌어요.</span>' : '')
         + `${esc(repo())} · ${store.token || DEMO ? '버튼 사용 가능' : '읽기 전용 (설정에서 토큰을 넣으면 버튼 사용 가능)'}`;
       render();
+      loadRuns();
     } catch (e) { $('conn').textContent = '⚠️ ' + e.message; }
+  }
+
+  // 지금 돌고 있는 AI 작업 / 최근 실패를 맨 위에 표시
+  const RUN_NAME = { 아이디어: '💡 아이디어 만드는 중', 스튜디오: '🛠 게임 작업 중', 배포: '🚀 사이트에 반영 중' };
+  let runsTimer = null;
+  async function loadRuns() {
+    let html = '', live = false;
+    try {
+      const { workflow_runs: runs } = await gh(`/repos/${repo()}/actions/runs?per_page=20`);
+      const lastOf = {};
+      for (const r of runs) {
+        if (r.status !== 'completed') {
+          live = true;
+          const min = Math.max(0, Math.round((Date.now() - new Date(r.created_at)) / 60000));
+          html += `<div class="run live"><span><span class="spin"></span> ${esc(RUN_NAME[r.name] || r.name)} · ${min}분째</span><a href="${esc(r.html_url)}" target="_blank" rel="noopener">자세히</a></div>`;
+        } else if (!lastOf[r.name]) {
+          lastOf[r.name] = r;
+          const recent = Date.now() - new Date(r.updated_at) < 24 * 3600 * 1000;
+          if (r.conclusion === 'failure' && recent)
+            html += `<div class="run bad"><span>⚠️ ${esc(r.name)} 작업이 실패했어요 (${new Date(r.updated_at).toLocaleString('ko-KR')})</span><a href="${esc(r.html_url)}" target="_blank" rel="noopener">로그</a></div>`;
+        }
+      }
+    } catch (e) { /* 토큰이 없으면 표시만 생략 */ }
+    $('runs').innerHTML = html;
+    clearTimeout(runsTimer);
+    runsTimer = setTimeout(() => (live ? load() : loadRuns()), live ? 15000 : 60000);
   }
 
   // ---------- 화면 ----------
@@ -229,7 +256,8 @@
         method: 'POST',
         body: { ref: 'main', inputs: { count: String(count), keywords: [...picked].join(','), exclude: $('exclude').value.trim() } },
       });
-      $('reqMsg').textContent = `아이디어 ${count}개를 요청했어요. 3~5분 뒤 “할 일” 탭에 올라와요.`;
+      $('reqMsg').textContent = `아이디어 ${count}개를 요청했어요. 맨 위에 “아이디어 만드는 중” 표시가 뜨고, 끝나면 “할 일” 탭에 올라와요.`;
+      setTimeout(loadRuns, 5000);
     } catch (e) { $('reqMsg').textContent = '⚠️ ' + e.message; }
     $('sendReq').disabled = false;
   };
@@ -256,6 +284,8 @@
   }
   function demoApi(path, opts) {
     if (opts.method === 'POST') return new Promise((r) => setTimeout(() => r(null), 400));
+    if (path.includes('/actions/runs')) return Promise.resolve({ workflow_runs: [
+      { name: '아이디어', status: 'in_progress', created_at: new Date(Date.now() - 120000).toISOString(), html_url: '#' }] });
     if (path.includes('/comments')) return Promise.resolve([
       { body: '🎬 **승인** 접수 (체험 단계). 봇을 만들어 수천 판 돌리고, 목표에 맞게 수치를 자동으로 조절해요.', created_at: '2026-12-07T06:10:00Z' },
       { body: '⚖️ [1/2] 봇 완성 — 1,500판 0.04초. 첫 결과: 클리어 0%, 9~10층에서 몰살', created_at: '2026-12-07T06:14:00Z' },
