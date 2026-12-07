@@ -37,7 +37,7 @@ jobs:
         run: node tools/route.mjs | tee -a "$GITHUB_OUTPUT"
 
       - name: 접수 알림
-        if: steps.r.outputs.action != 'none'
+        if: steps.r.outputs.action != 'none' && steps.r.outputs.action != 'reject-idea'
         run: |
           gh issue edit "$ISSUE" --add-label 작업중
           gh issue comment "$ISSUE" --body "🎬 **${{ steps.r.outputs.decision }}** 접수 (${{ steps.r.outputs.stage }} 단계). ${{ steps.r.outputs.say }}
@@ -49,6 +49,7 @@ jobs:
 
       - name: AI 담당 작업
         if: steps.r.outputs.action == 'build'
+        continue-on-error: true   # 결과는 다음 단계(점검)가 판단: 요약 파일 + 테스트 통과해야 반영
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -58,6 +59,7 @@ jobs:
             지금 상황: "${{ steps.r.outputs.mode }}". 대표의 판단과 피드백은 .studio/feedback.md 에 있다.
             기존 게임 폴더가 있으면 그것을 고친다: node tools/stage.mjs find ${{ github.event.issue.number }}
             새 게임이면 meta.json 의 issue 를 ${{ github.event.issue.number }} 로 쓴다. 커밋·푸시는 하지 않는다.
+            셸 명령은 한 번에 하나만, 허용된 형태 그대로 쓴다 (cd, &&, |, ; 금지): node ..., gh issue comment ..., ls ..., mkdir ...
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 120
@@ -90,6 +92,9 @@ jobs:
         if: steps.r.outputs.action != 'none'
         run: |
           if [ "${{ steps.r.outputs.action }}" = "reject-idea" ] && [ -z "$(node tools/stage.mjs find "$ISSUE")" ]; then exit 0; fi
+          if [ "${{ steps.r.outputs.action }}" = "build" ] && [ ! -s .studio/summary.md ]; then
+            echo "❌ AI가 작업을 끝내지 못함 (요약 파일 없음)"; exit 1
+          fi
           tools/ship.sh "$ISSUE" "${{ steps.r.outputs.next }}" "대표 ${{ steps.r.outputs.decision }}"
           echo "slug=$(cat .studio/slug)" >> "$GITHUB_OUTPUT"
           gh workflow run deploy.yml
@@ -114,8 +119,8 @@ jobs:
             echo
             [ -f .studio/summary.md ] && cat .studio/summary.md
           } > .studio/result.md
-          gh issue comment "$ISSUE" --body-file .studio/result.md
-          if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ]; then gh issue close "$ISSUE"; fi
+          [ "$ACTION" = "reject-idea" ] || gh issue comment "$ISSUE" --body-file .studio/result.md
+          if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ]; then gh issue close "$ISSUE" || true; fi
           if [ "$ACTION" = "reject-idea" ]; then
             gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '${{ github.event.issue.title }}' 와 비슷한 것"
           fi
