@@ -77,7 +77,8 @@
       if (!repo()) { $('conn').textContent = '설정 탭에서 저장소를 연결해 주세요.'; show('settings'); return; }
       const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
       const before = new Set(issues.filter((c) => c.state === 'open' && !c.working).map((c) => c.number));
-      issues = list.filter((i) => !i.pull_request && i.labels.some((l) => (l.name || l).startsWith('단계:'))).map(toCard);
+      // 단계 라벨이 빠진 아이디어도 놓치지 않게 (제목이 [아이디어] 로 시작하면 아이디어로 봄)
+      issues = list.filter((i) => !i.pull_request && (i.labels.some((l) => (l.name || l).startsWith('단계:')) || /^\[아이디어\]/.test(i.title))).map(toCard);
       for (const c of issues) {
         const p = pending.get(c.number);
         if (!p) continue;

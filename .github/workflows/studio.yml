@@ -107,7 +107,10 @@ jobs:
           SLUG: ${{ steps.ship.outputs.slug }}
           ACTION: ${{ steps.r.outputs.action }}
         run: |
-          gh issue edit "$ISSUE" --remove-label "단계:${{ steps.r.outputs.stage }}" --remove-label 작업중 --add-label "단계:$NEXT" || true
+          # 같은 라벨을 빼고 넣으면 GitHub가 빼 버리므로, 단계가 바뀔 때만 뺀다
+          gh issue edit "$ISSUE" --remove-label 작업중 || true
+          if [ "${{ steps.r.outputs.stage }}" != "$NEXT" ]; then gh issue edit "$ISSUE" --remove-label "단계:${{ steps.r.outputs.stage }}" || true; fi
+          gh issue edit "$ISSUE" --add-label "단계:$NEXT" || true
           {
             case "$NEXT" in
               체험)     echo "🎮 **체험판이 준비됐어요.** 해 보시고 승인 / 보류(+피드백) / 기각을 골라 주세요." ;;
