@@ -7,7 +7,8 @@
 한 장으로: 팔레트(공통 키트의 `pal-이름` 중 하나 + 포인트 색), 모양 느낌(둥글게/각지게/손그림), 주인공·적·배경·아이콘 규칙, 글자 크기(본문 16px 이상, 숫자 HUD 20px 이상).
 
 ## 2. 공통 키트 사용 (직접 다시 만들지 말 것)
-- `index.html`: `<link rel="stylesheet" href="../../shared/kit.css">`, `<script src="../../shared/juice.js"></script>`, `<body class="kit pal-이름">`, 화면은 `<main class="stage">`.
+- `index.html`: `<link rel="stylesheet" href="../../shared/kit.css">`, `<script src="../../shared/juice.js"></script>`, `<body class="kit pal-이름">`, 화면은 `<main class="stage">` + `<script src="../../shared/layout.js"></script>`, 안은 `.zone-play` / `.zone-side` 두 구역 (가로 16:9에선 좌우로 배치됨).
+- `node tools/shot.mjs` 가 찍는 `-land.png`(가로 960×540)도 반드시 Read 로 보고, 잘리거나 한쪽이 텅 비면 고친다.
 - 버튼 `.btn` (최소 52px), 정보 상자 `.card`, 게이지 `.bar`, 시작·결과 화면 `.overlay`, 맛보기면 `.preview-ribbon`.
 - 연출: 맞을 때 `Juice.shake()` + `Juice.sfx('hit')`, 점수 `Juice.pop('+10', x, y)`, 큰 성공 `Juice.burst()` + `Juice.sfx('win')`, 버튼 `Juice.sfx('tap')`.
   **모든 주요 행동에 소리 + 눈에 보이는 반응 1개 이상.**

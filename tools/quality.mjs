@@ -111,6 +111,39 @@ const dl = await desk.evaluate(() => {
 });
 add('desktop', '컴퓨터 화면에서도 가운데에 반듯하게', !dl.overflowX && dl.centered && dErr.length === 0, [dl.overflowX && '가로 넘침', !dl.centered && '한쪽으로 쏠림', dErr[0]].filter(Boolean).join(', '));
 
+// ②-2 가로 16:9 (웹게임 포털 창 크기: 작은 창 821×462, 큰 창 1280×720)
+{
+  const notes = []; let ok = true;
+  for (const [w, h] of [[821, 462], [1280, 720]]) {
+    const pg = await browser.newPage({ viewport: { width: w, height: h } });
+    const err = watch(pg);
+    await pg.goto(url, { waitUntil: 'load' });
+    await pg.waitForTimeout(700);
+    await poke(pg, 6, w, h);
+    await pg.waitForTimeout(400);
+    const r = await pg.evaluate(() => {
+      const land = document.documentElement.classList.contains('land');
+      const sc = +(document.documentElement.dataset.scale || 1);
+      const st = document.querySelector('.stage, body > main');
+      const b = st ? st.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      const inside = b.left >= -2 && b.top >= -2 && b.right <= innerWidth + 2 && b.bottom <= innerHeight + 2;
+      let cut = 0;
+      for (const z of document.querySelectorAll('.zone-play, .zone-side')) if (z.scrollHeight > z.clientHeight + 4) cut++;
+      let minFont = 99;
+      for (const el of document.querySelectorAll('.stage *, body > main *')) {
+        const cs = getComputedStyle(el), rr = el.getBoundingClientRect();
+        if (!rr.width || cs.visibility === 'hidden' || cs.display === 'none') continue;
+        if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) minFont = Math.min(minFont, parseFloat(cs.fontSize) * sc);
+      }
+      return { land, inside, cut, minFont: Math.round(minFont * 10) / 10, scrollY: document.documentElement.scrollHeight > innerHeight + 2 };
+    });
+    const bad = [!r.land && '가로 배치 없음 (shared/layout.js)', !r.inside && '화면 밖으로 나감', r.cut && `잘린 구역 ${r.cut}곳`, r.minFont < 10 && `글자 ${r.minFont}px로 너무 작음`, err[0]].filter(Boolean);
+    if (bad.length) { ok = false; notes.push(`${w}×${h}: ${bad.join(', ')}`); }
+    await pg.close();
+  }
+  add('landscape', '가로 16:9 화면(웹 포털)에서 꽉 차고 안 잘림', ok, notes.join(' / '));
+}
+
 // ③ 봇이 오래 플레이해도 멀쩡한가 (봇 연결된 게임만)
 if (/GameBot/.test(srcs)) {
   const bot = await browser.newPage({ viewport: { width: 360, height: 740 } });

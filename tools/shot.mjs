@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 화면 사진 + 자동 화면 검사 (AI 비용 0원)
-// 휴대폰 크기(360×740)로 게임을 실제로 띄워 사진 2장을 찍고, 흔한 화면 문제를 자동으로 찾는다.
+// 휴대폰 크기(360×740)로 게임을 실제로 띄워 사진 2장 + 가로 16:9 사진 1장을 찍고, 흔한 화면 문제를 자동으로 찾는다.
 //   node tools/shot.mjs <슬러그> [--save]
 //   → .studio/shots/<슬러그>-start.png, -play.png, checks.json
 //   --save 면 web/games/<슬러그>/shot.png (앱 카드용 사진)도 저장
@@ -59,6 +59,15 @@ for (let i = 0; i < 6; i++) {
 await page.waitForTimeout(800);
 await page.screenshot({ path: path.join(OUT, `${slug}-play.png`) });
 
+// 가로 16:9 사진 (웹 포털용 배치 확인)
+{
+  const land = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+  await land.goto(`${base}/games/${slug}/`, { waitUntil: 'load' });
+  await land.waitForTimeout(1200);
+  await land.screenshot({ path: path.join(OUT, `${slug}-land.png`) });
+  await land.close();
+}
+
 // 자동 화면 검사
 const layout = await page.evaluate(() => {
   const W = innerWidth, out = { overflowX: document.documentElement.scrollWidth > W + 1, offscreen: [], tinyText: 0, smallButtons: [] };
@@ -78,7 +87,7 @@ if (layout.tinyText) problems.push(`12px보다 작은 글자 ${layout.tinyText}�
 if (layout.smallButtons.length) problems.push('손가락으로 누르기 작은 버튼(40px 미만): ' + layout.smallButtons.join(', '));
 problems.push(...[...new Set(missing)].map((m) => '없는 파일을 불러옴: ' + m));
 problems.push(...[...new Set(errors)].slice(0, 8));
-const checks = { slug, ok: problems.length === 0, problems, shots: [`${slug}-start.png`, `${slug}-play.png`] };
+const checks = { slug, ok: problems.length === 0, problems, shots: [`${slug}-start.png`, `${slug}-play.png`, `${slug}-land.png`] };
 fs.writeFileSync(path.join(OUT, 'checks.json'), JSON.stringify(checks, null, 2));
 
 if (flag === '--save') {
@@ -87,4 +96,4 @@ if (flag === '--save') {
 await browser.close();
 server.close();
 console.log(checks.ok ? `✅ 화면 검사 통과 (${slug})` : `⚠️ 화면 문제 ${problems.length}개:\n- ` + problems.join('\n- '));
-console.log(`사진: .studio/shots/${slug}-start.png, .studio/shots/${slug}-play.png`);
+console.log(`사진: .studio/shots/${slug}-start.png, -play.png, -land.png (가로 16:9)`);

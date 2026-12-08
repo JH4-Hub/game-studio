@@ -79,8 +79,10 @@ for (const slug of slugs) {
     });
   }
 
-  if (has('sim.js') && fs.readFileSync(path.join(dir, 'game.js'), 'utf8').includes('GameBot')) {
+  // 밸런스 단계부터는 봇 플레이 다시보기가 필수 (대표가 앱에서 봇이 하는 걸 봄)
+  if (has('sim.js') && (['밸런스', '퀄리티', '완성'].includes(meta.stage) || fs.readFileSync(path.join(dir, 'game.js'), 'utf8').includes('GameBot'))) {
     test(`${slug}: 봇 플레이 다시보기 연결`, () => {
+      assert.match(fs.readFileSync(path.join(dir, 'game.js'), 'utf8'), /window\.GameBot\s*=/, 'game.js 에 window.GameBot 이 없음 (studio/roles/balancer.md 1-1)');
       const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
       assert.match(html, /<script src="sim\.js"><\/script>/, 'index.html 에 sim.js 없음');
       assert.match(html, /shared\/botplay\.js/, 'index.html 에 ../../shared/botplay.js 없음');

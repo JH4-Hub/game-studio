@@ -35,7 +35,7 @@ game-studio/
 ├─ tools/
 │  ├─ balance.mjs            ← 봇 자동 밸런스 (AI 비용 0원)
 │  ├─ route.mjs              ← 승인·보류·기각 + 지금 단계 → 다음 할 일
-│  ├─ quality.mjs            ← 품질 점검표: 휴대폰·컴퓨터 화면, 오류, 저장, 소리 끄기 등 11항목 (AI 비용 0원)
+│  ├─ quality.mjs            ← 품질 점검표: 휴대폰 세로·가로 16:9·컴퓨터 화면, 오류, 저장, 소리 끄기 등 12항목 (AI 비용 0원)
 │  ├─ shot.mjs               ← 게임 화면 사진 + 글자 크기·버튼 크기·화면 밖 검사 (AI 비용 0원)
 │  ├─ ship.sh                ← 점검(자기 폴더만 고쳤나, 테스트 통과했나) 후 사이트 반영
 │  └─ stage.mjs, registry.mjs, labels.sh
@@ -46,7 +46,7 @@ game-studio/
 ├─ web/                      ← 실제 사이트 (GitHub Pages)
 │  ├─ index.html             ← 갤러리
 │  ├─ studio/                ← 스튜디오 앱
-│  ├─ shared/                ← 모든 게임 공통 연출 키트 (색 테마, 버튼, 효과음, 터지는 효과)
+│  ├─ shared/                ← 모든 게임 공통 키트 (색 테마, 버튼, 효과음, 세로·가로 자동 배치, 봇 보기)
 │  └─ games/dice-tower/      ← 견본 게임 '주사위 탑' (밸런스 단계까지 완료된 예시)
 └─ tests/                    ← node --test tests/*.test.mjs
 ```

@@ -21,7 +21,7 @@
 |---|---|
 | `meta.json` | 제목, 한 줄 소개, 장르, 키워드, 닮은 게임/다른 점, 단계, 버전, 이슈 번호, 기록 (`studio/templates/meta.json` 형식) |
 | `game.md` | 한 장 기획서 (핵심 재미, 조작, 한 판 흐름, 화면 느낌, 밸런스 지표) |
-| `index.html` | 게임 화면 (모바일 우선, 폭 360px에서 안 깨짐, 규칙 보기 포함) |
+| `index.html` | 게임 화면 (휴대폰 세로 360px + 가로 16:9 둘 다 안 깨짐, 규칙 보기 포함) |
 | `logic.js` | **규칙만** (DOM 없음). 브라우저와 Node 둘 다에서 불러올 수 있는 형태. 난수는 씨앗 있는 난수 사용 |
 | `game.js` | 화면·입력·연출. 규칙은 logic.js 를 부른다 |
 | `balance.json` | 조절 가능한 수치(min/max/step/tune) + 목표 지표(targets) + 시뮬레이션 설정 |
@@ -33,7 +33,7 @@
 | `quality.json` | (퀄리티 단계) 무료 품질 점검표 결과 — `node tools/quality.mjs <슬러그> --save` |
 
 ## 공통 키트 (`web/shared/`, 읽기 전용)
-`kit.css`(팔레트 8종·버튼·카드·HUD·덮개) + `juice.js`(흔들림·튀는 숫자·파티클·효과음·저장) + `botplay.js`(주소에 `?bot` 이면 game.js 의 `window.GameBot` 으로 봇이 진짜 화면을 조작). 모든 게임은 이것으로 화면을 세운다.
+`kit.css`(팔레트 8종·버튼·카드·HUD·덮개) + `juice.js`(흔들림·튀는 숫자·파티클·효과음·저장) + `layout.js`(세로·가로 16:9 자동 배치 — `.stage` 안을 `.zone-play`/`.zone-side` 로 나눔) + `botplay.js`(주소에 `?bot` 이면 game.js 의 `window.GameBot` 으로 봇이 진짜 화면을 조작). 모든 게임은 이것으로 화면을 세운다.
 
 ## 부서
 📋 기획부(아이디어·순위) → 🛠 제작부(규칙·뼈대) → 🎨 디자인부(그림·연출·화면 검사) → 💬 피드백부(리뷰·개선안) → ⚖️ 밸런스부(봇) → ✨ 퀄리티부(다듬기) · 🔧 정비부(실패 진단). 자세히: `studio/departments.md`
