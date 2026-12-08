@@ -4,9 +4,17 @@
   const L = window.StripFoldLogic;
   const J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const COLORS = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166'];
+  let COLORS = L.SKINS[0].colors;
   const stage = $('stage');
   const BEST = 'best';
+  // 저장 데이터: 재화, 산 스킨, 쓰는 스킨, 오늘 기록(퀘스트 진행·완료), 날짜별 최고점
+  const today = L.dayKey();
+  const M = Object.assign({ coins: 0, owned: ['basic'], skin: 'basic', day: 0, acc: {}, done: [], dayBest: 0 }, J.load('meta', {}));
+  if (M.day !== today) { M.day = today; M.acc = { plays: 0, folds: 0, solved: 0, score: 0, clean: 0 }; M.done = []; M.dayBest = 0; }
+  const saveM = () => J.save('meta', M);
+  const applySkin = () => { COLORS = (L.SKINS.find((k) => k.id === M.skin) || L.SKINS[0]).colors; };
+  applySkin();
+  let tab = 'quest', lastGain = null;
   let s = null, busy = false, last = 0;
 
   function layout(n) {
@@ -113,21 +121,64 @@
     const best = Math.max(J.load(BEST, 0), s.score);
     J.save(BEST, best);
     const st = L.stars(s.score);
+    // 오늘 누적 → 퀘스트 보상 → 재화
+    const a = M.acc;
+    a.plays++; a.folds += s.folds; a.solved = Math.max(a.solved, s.solved); a.score = Math.max(a.score, s.score);
+    a.clean = Math.max(a.clean, s.cleanStreak); M.dayBest = Math.max(M.dayBest, s.score);
+    let gain = L.coinsFor(s.score), qtxt = '';
+    L.dailyQuests(M.day).forEach((q) => {
+      if (!M.done.includes(q.id) && L.questValue(q, s, a) >= q.goal) { M.done.push(q.id); gain += q.reward; qtxt += `<br>✅ ${q.text} +${q.reward}💎`; }
+    });
+    M.coins += gain; saveM();
     $('ctitle').textContent = '시간 끝!';
-    $('cbig').hidden = false; $('cbig').textContent = s.score + '점';
-    $('ctext').innerHTML = `${'★'.repeat(st)}${'☆'.repeat(3 - st)}<br>푼 띠 ${s.solved}개 · 잘못 접기 ${s.wrong}번<br>최고 ${best}점`;
-    $('start').textContent = '다시 도전';
+    $('cbig').textContent = s.score + '점';
+    $('ctext').innerHTML = `${'★'.repeat(st)}${'☆'.repeat(3 - st)}<br>푼 띠 ${s.solved}개 · 잘못 접기 ${s.wrong}번<br>최고 ${best}점 · 오늘 최고 ${M.dayBest}점<br>💎 +${gain}${qtxt}`;
     $('cover').hidden = false;
     J.sfx('lose');
   }
 
-  $('start').addEventListener('click', () => {
+  // ---- 로비 ----
+  const li = (cls, html) => `<div class="li ${cls || ''}">${html}</div>`;
+  function renderPanel() {
+    const p = $('panel'); $('coins').textContent = M.coins;
+    [...$('tabs').children].forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+    if (tab === 'quest') {
+      p.innerHTML = L.dailyQuests(M.day).map((q) => {
+        const v = Math.min(q.goal, L.questValue(q, { solved: 0, score: 0, cleanStreak: 0 }, M.acc)), ok = M.done.includes(q.id);
+        return li(ok ? 'done' : '', `<span>${ok ? '✅' : '🎯'}</span><span class="grow">${q.text}<div class="pbar"><i style="width:${ok ? 100 : v / q.goal * 100}%"></i></div><span class="sub">${ok ? '완료' : v + ' / ' + q.goal}</span></span><b>+${q.reward}💎</b>`);
+      }).join('') + `<div class="sub" style="text-align:center">퀘스트는 매일 새로 바뀌어요</div>`;
+    } else if (tab === 'rank') {
+      const rows = L.ranking(M.day, M.dayBest);
+      p.innerHTML = (M.dayBest ? '' : '<div class="sub" style="text-align:center">한 판 하면 내 이름이 올라가요</div>') +
+        rows.map((r) => li(r.me ? 'me' : '', `<span class="rk">${r.rank}</span><span class="grow">${r.name}</span><b>${r.score}</b>`)).join('') +
+        '<div class="sub" style="text-align:center">오늘의 순위 · 이 기기 안의 가상 경쟁자와 비교해요</div>';
+    } else {
+      p.innerHTML = L.SKINS.map((k) => {
+        const own = M.owned.includes(k.id), use = M.skin === k.id;
+        const sw = '<span class="sw">' + k.colors.map((c) => `<i style="background:${c}"></i>`).join('') + '</span>';
+        const btn = use ? '<b>사용 중</b>' : own ? `<button class="btn a2" data-use="${k.id}">쓰기</button>` : `<button class="btn a1" data-buy="${k.id}" ${M.coins < k.price ? 'disabled style="opacity:.5"' : ''}>${k.price}💎</button>`;
+        return li(use ? 'me' : '', `${sw}<span class="grow">${k.name}</span>${btn}`);
+      }).join('');
+    }
+  }
+  $('tabs').addEventListener('click', (e) => { const t = e.target.dataset && e.target.dataset.t; if (t) { tab = t; J.sfx('tap'); renderPanel(); } });
+  $('panel').addEventListener('click', (e) => {
+    const d = e.target.dataset || {};
+    if (d.buy) { const k = L.SKINS.find((x) => x.id === d.buy); if (k && !M.owned.includes(k.id) && M.coins >= k.price) { M.coins -= k.price; M.owned.push(k.id); M.skin = k.id; applySkin(); saveM(); J.sfx('coin'); renderPanel(); preview(); } }
+    else if (d.use && M.owned.includes(d.use)) { M.skin = d.use; applySkin(); saveM(); J.sfx('tap'); renderPanel(); preview(); }
+  });
+  function preview() { s = L.newRun(7); render(false); hud(); s = null; }
+  function openLobby() { $('cover').hidden = true; $('lobby').hidden = false; renderPanel(); preview(); }
+  $('tolobby').addEventListener('click', () => { J.sfx('tap'); openLobby(); });
+  $('again').addEventListener('click', () => begin());
+
+  function begin() {
     J.sfx('tap');
     s = L.newRun((Date.now() & 0xffffff) + 1); busy = false;
-    $('cover').hidden = true;
+    $('cover').hidden = true; $('lobby').hidden = true;
     render(true); hud(); last = performance.now(); requestAnimationFrame(frame);
     J.sfx('up');
-  });
-  // 시작 전 구경용 띠
-  s = L.newRun(7); render(false); hud(); s = null;
+  }
+  $('start').addEventListener('click', begin);
+  openLobby();
 })();

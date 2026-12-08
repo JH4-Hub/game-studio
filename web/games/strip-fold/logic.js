@@ -54,7 +54,7 @@
   }
 
   function newRun(seed) {
-    const s = { seed, rand: makeRng(seed), time: P.time, score: 0, solved: 0, wrong: 0, level: 1, over: false, folds: 0 };
+    const s = { seed, rand: makeRng(seed), time: P.time, score: 0, solved: 0, wrong: 0, level: 1, over: false, folds: 0, clean: 0, cleanStreak: 0 };
     nextLevel(s);
     return s;
   }
@@ -64,12 +64,12 @@
   function tryFold(s, i) {
     if (s.over) return { ok: false };
     const r = fold(s.strip, i);
-    if (!r) { s.wrong++; s.time = Math.max(0, s.time - P.penalty); if (s.time <= 0) s.over = true; return { ok: false }; }
+    if (!r) { s.wrong++; s.clean = 0; s.time = Math.max(0, s.time - P.penalty); if (s.time <= 0) s.over = true; return { ok: false }; }
     s.strip = r; s.folds++;
     if (!isSolved(r, s.cur.target)) return { ok: true, solved: false };
     const bonus = Math.max(0, Math.round((s.cur.par - s.levelTime) * P.speedPerSec));
     const gain = P.base + bonus;
-    s.score += gain; s.solved++; s.level++; s.time += P.bonusTime;
+    s.score += gain; s.solved++; s.clean++; s.cleanStreak = Math.max(s.cleanStreak, s.clean); s.level++; s.time += P.bonusTime;
     nextLevel(s);
     return { ok: true, solved: true, gain, bonus };
   }
@@ -80,5 +80,56 @@
   }
   function stars(score) { return P.stars.filter((x) => score >= x).length; }
 
-  return { P, makeRng, fold, validFolds, isSolved, makeLevel, newRun, tryFold, tick, stars };
+  // ---- 로비 · 일일 퀘스트 · 랭킹 · 스킨 (저장은 game.js, 계산은 여기) ----
+  // 스킨 = 띠 색 4개. 재화(💎)로 산다.
+  const SKINS = [
+    { id: 'basic', name: '기본 물감', price: 0, colors: ['#ef476f', '#118ab2', '#06d6a0', '#ffd166'] },
+    { id: 'candy', name: '사탕 가게', price: 60, colors: ['#ff6fb5', '#9b7bff', '#5ee0c8', '#ffe27a'] },
+    { id: 'dusk', name: '노을 유리', price: 120, colors: ['#ff7a45', '#7a4dff', '#2ec4b6', '#f9c74f'] },
+    { id: 'mono', name: '먹과 종이', price: 200, colors: ['#2d2a26', '#c8553d', '#6b8f71', '#e8d8a8'] },
+  ];
+  // 퀘스트 후보: kind = 한 판 안에서 세는 값(solved/wrong0/score/folds)
+  const QUEST_POOL = [
+    { id: 'solve5', text: '한 판에 띠 5개 풀기', kind: 'solved', goal: 5, reward: 20 },
+    { id: 'solve8', text: '한 판에 띠 8개 풀기', kind: 'solved', goal: 8, reward: 35 },
+    { id: 'score600', text: '한 판 600점 넘기기', kind: 'score', goal: 600, reward: 25 },
+    { id: 'score1000', text: '한 판 1000점 넘기기', kind: 'score', goal: 1000, reward: 40 },
+    { id: 'clean3', text: '실수 없이 띠 3개 풀기', kind: 'clean', goal: 3, reward: 25 },
+    { id: 'play3', text: '오늘 3판 하기', kind: 'plays', goal: 3, reward: 15 },
+    { id: 'folds30', text: '오늘 접기 30번 하기', kind: 'folds', goal: 30, reward: 20 },
+  ];
+  const dayKey = (d) => { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  // 오늘의 퀘스트 3개 (날짜 씨앗 → 누구나 같은 날 같은 퀘스트)
+  function dailyQuests(day) {
+    const r = makeRng(day), pool = QUEST_POOL.slice(), out = [];
+    while (out.length < 3) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    return out;
+  }
+  // 판 결과(run)와 오늘 누적(acc: {plays, folds})으로 퀘스트 진행도 계산
+  function questValue(q, run, acc) {
+    switch (q.kind) {
+      case 'solved': return Math.max(acc.solved || 0, run.solved);
+      case 'score': return Math.max(acc.score || 0, run.score);
+      case 'clean': return Math.max(acc.clean || 0, run.cleanStreak || 0);
+      case 'plays': return acc.plays;
+      case 'folds': return acc.folds;
+      default: return 0;
+    }
+  }
+  // 한 판 💎 = 점수/25 + 별×5 (최소 1)
+  function coinsFor(score) { return Math.max(1, Math.floor(score / 25) + stars(score) * 5); }
+  // 오늘의 가상 경쟁자 (씨앗 고정) — 내 기록과 섞어 순위표를 만든다
+  const RIVALS = ['띠돌이', '접이왕', '종이신', '모서리', '반반', '겹겹이', '새벽접기', '주름'];
+  function rivals(day) {
+    const r = makeRng(day * 31 + 7);
+    return RIVALS.map((name) => ({ name, score: 300 + Math.floor(r() * 1100 / 10) * 10, me: false }));
+  }
+  function ranking(day, myBest) {
+    const list = rivals(day);
+    if (myBest > 0) list.push({ name: '나', score: myBest, me: true });
+    list.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    return list.map((e, i) => Object.assign({ rank: i + 1 }, e));
+  }
+
+  return { SKINS, QUEST_POOL, dayKey, dailyQuests, questValue, coinsFor, rivals, ranking, P, makeRng, fold, validFolds, isSolved, makeLevel, newRun, tryFold, tick, stars };
 });

@@ -32,6 +32,19 @@
   .overlay .card p { margin:0; }
   .big { font-size:42px; font-weight:900; color:var(--a3); margin:6px 0; }
   .howto { font-size:14px; }
+  .lobbybar { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:800; }
+  .coins { color:var(--a3); }
+  .tabs { display:flex; gap:6px; margin:8px 0; }
+  .tabs button { flex:1; min-height:44px; border:0; border-radius:12px; background:#0004; color:var(--dim); font:inherit; font-weight:800; }
+  .tabs button.on { background:var(--a2); color:#fff; }
+  .list { text-align:left; display:flex; flex-direction:column; gap:8px; max-height:44vh; overflow:auto; }
+  .li { display:flex; align-items:center; gap:10px; background:#0003; border-radius:12px; padding:10px; font-size:14px; }
+  .li .grow { flex:1; } .li .sub { color:var(--dim); font-size:12px; }
+  .li.me { outline:2px solid var(--a3); } .li.done { opacity:.6; }
+  .li .btn { min-height:40px; padding:6px 12px; font-size:14px; }
+  .pbar { height:6px; background:#0005; border-radius:4px; margin-top:4px; overflow:hidden; } .pbar i { display:block; height:100%; background:var(--ok); }
+  .sw { display:flex; gap:2px; } .sw i { width:16px; height:28px; border-radius:4px; display:block; }
+  .rk { width:28px; text-align:center; font-weight:900; color:var(--a3); }
   @media (prefers-reduced-motion: reduce) { .hero { animation:none; } .foe { animation-duration:.01s; } }
 </style>
 </head>
@@ -53,10 +66,21 @@
 </main>
 <div class="overlay" id="cover"><div class="card">
   <img class="cover-hero" src="art/hero.svg" alt="">
-  <h2 id="ctitle">색띠 접기</h2>
-  <div class="big" id="cbig" hidden></div>
-  <p id="ctext">60초 동안 색 띠를 접어 목표 칸 수로 줄이세요.<br>빨리 풀면 보너스, 많이 풀면 별!</p>
-  <button class="btn wide" id="start" style="margin-top:14px">시작!</button>
+  <h2 id="ctitle">시간 끝!</h2>
+  <div class="big" id="cbig"></div>
+  <p id="ctext"></p>
+  <button class="btn wide" id="again" style="margin-top:14px">다시 도전</button>
+  <button class="btn a2 wide" id="tolobby" style="margin-top:8px">로비로</button>
+</div></div>
+<div class="overlay" id="lobby"><div class="card">
+  <div class="lobbybar"><span>색띠 접기</span><span class="coins">💎 <b id="coins">0</b></span></div>
+  <img class="cover-hero" src="art/hero.svg" alt="">
+  <p>60초 동안 색 띠를 접어 목표 칸 수로 줄이세요.<br>빨리 풀면 보너스, 많이 풀면 별!</p>
+  <button class="btn wide" id="start" style="margin:10px 0 4px">시작!</button>
+  <div class="tabs" id="tabs">
+    <button data-t="quest" class="on">퀘스트</button><button data-t="rank">랭킹</button><button data-t="skin">스킨</button>
+  </div>
+  <div class="list" id="panel"></div>
 </div></div>
 <script src="../../shared/juice.js"></script>
 <script src="logic.js"></script>
