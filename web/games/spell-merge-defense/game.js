@@ -9,7 +9,7 @@
     field:   { top: '#1d2f66', bot: '#4a6fb0', hill1: '#1f4a45', hill2: '#2a6a58', road: '#7a5c3a', roadEdge: '#5a4128', glow: '#ffd98a' },
     volcano: { top: '#3a0f1c', bot: '#a8402c', hill1: '#2e1418', hill2: '#4a1f1f', road: '#6a3a30', roadEdge: '#3f2019', glow: '#ff9a4a' },
   };
-  let P, s, save, sel = [], tgt = 0, mapId = 'field', busy = false;
+  let bossSeen = false, P, s, save, sel = [], tgt = 0, mapId = 'field', busy = false;
 
   function loadSave() {
     const d = L.defaultSave();
@@ -174,6 +174,8 @@
     const boss = s.goblins.find((g) => g.boss);
     if (boss && sel.length === 0) msg += `<br><span class="boss-note">👑 우두머리 ${boss.pos <= 1 ? '문 앞! ' + L.bossCountdown(s, boss) + '턴 뒤 하트 -1 (잡기 전엔 계속)' : '등장! 문 앞에서 2턴마다 하트를 때려요'}</span>`;
     $('info').innerHTML = msg;
+    $('bossWarn').hidden = !(s.phase === 'play' && L.bossIncoming(s));
+    if (!$('bookBox2').hidden) $('book2').innerHTML = bookHTML(s.hand.map((x) => x.el));
     $('shootBtn').disabled = busy || sel.length !== 1 || s.phase !== 'play';
     $('mergeBtn').disabled = busy || sel.length !== 2 || s.phase !== 'play';
     drawLane(hl);
@@ -198,24 +200,123 @@
     o.remove();
   }
 
-  function legendFx(name) {
-    const d = document.createElement('div'); d.className = 'legend-fx';
+  function warnSound() {
+    if (localStorage.getItem('kit:muted') === '1') return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + 0.02;
+      [0, 0.22, 0.44].forEach((d, k) => { // 삐-뽀 경고음
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = k % 2 ? 300 : 440;
+        g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.13, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.2);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.22);
+      });
+    } catch (e) { /* 소리 못 내도 진행 */ }
+  }
+
+  // ⭐ 전설 발동 원소 연출: 길 위(SVG)에 원소마다 다른 장면을 그린다 (번개=벼락, 불=바닥이 활활 …)
+  async function elementFx(id, spots) {
+    const svg = $('lane'), g = el('g', {}, svg), C = L.ELEMENTS[id].color;
+    const W0 = X0 - 4, W1 = X0 + s.len * CELL + 4, rnd = L.makeRng(7 + id.length);
+    const xs = spots.length ? spots.map((p) => p.x) : [cellX(3)];
+    const FY = LANE_Y + 26; // 길바닥
+    const parts = [];
+    if (id === 'thunder') {
+      xs.forEach((x) => {
+        let d = `M${x + 8} -10`; for (let k = 1; k <= 6; k++) d += ` L${x + (k % 2 ? -9 : 9)} ${-10 + k * (FY + 10) / 6}`;
+        const o = el('path', { d, fill: 'none', stroke: '#fff7b0', 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+        const o2 = el('path', { d, fill: 'none', stroke: C, 'stroke-width': 10, opacity: 0.4, 'stroke-linejoin': 'round' }, g);
+        parts.push((k) => { const v = k < 0.55 ? (Math.floor(k * 20) % 2 ? 1 : 0.35) : 1 - (k - 0.55) / 0.45; o.setAttribute('opacity', v); o2.setAttribute('opacity', v * 0.5); });
+        el('circle', { cx: x, cy: FY - 8, r: 4, fill: '#fff' }, g);
+      });
+    } else if (id === 'fire') {
+      for (let i = 0; i < 16; i++) {
+        const x = W0 + 10 + i * ((W1 - W0 - 20) / 15), h = 26 + rnd() * 22, f = el('g', { transform: `translate(${x} ${FY})` }, g);
+        el('path', { d: `M-9 0 Q-11 -${h * 0.5} 0 -${h} Q11 -${h * 0.5} 9 0Z`, fill: '#ff5a1f' }, f);
+        el('path', { d: `M-5 0 Q-6 -${h * 0.4} 0 -${h * 0.7} Q6 -${h * 0.4} 5 0Z`, fill: '#ffb02e' }, f);
+        el('path', { d: `M-2.5 0 Q-3 -${h * 0.25} 0 -${h * 0.4} Q3 -${h * 0.25} 2.5 0Z`, fill: '#fff1a8' }, f);
+        const ph = rnd() * 6;
+        parts.push((k) => { const grow = Math.min(1, k * 3) * (k > 0.8 ? (1 - k) * 5 : 1); f.setAttribute('transform', `translate(${x} ${FY}) scale(${0.8 + 0.2 * Math.sin(k * 40 + ph)} ${Math.max(0.01, grow) * (1 + 0.15 * Math.sin(k * 30 + ph))})`); });
+      }
+      const glow = el('rect', { x: W0, y: FY - 30, width: W1 - W0, height: 36, rx: 10, fill: '#ff7a2a' }, g);
+      parts.push((k) => glow.setAttribute('opacity', 0.35 * Math.sin(k * Math.PI)));
+    } else if (id === 'water') {
+      const w = el('path', { d: '', fill: '#4aa8ffcc', stroke: '#d7efff', 'stroke-width': 3 }, g);
+      parts.push((k) => {
+        const top = FY + 10 - Math.sin(Math.min(1, k * 1.3) * Math.PI / 2) * 70 * (k > 0.75 ? (1 - k) * 4 : 1);
+        let d = `M${W0} ${FY + 14} L${W0} ${top}`; for (let x = W0; x <= W1; x += 12) d += ` L${x} ${top + Math.sin(x / 14 + k * 18) * 6}`;
+        w.setAttribute('d', d + ` L${W1} ${FY + 14}Z`);
+      });
+    } else if (id === 'grass') {
+      xs.forEach((x, n) => [-10, 0, 10].forEach((dx, m) => {
+        const v = el('path', { d: `M${x + dx} ${FY} q${m % 2 ? 14 : -14} -22 ${dx / 2} -44 q${m % 2 ? -12 : 12} -18 ${dx} -34`, fill: 'none', stroke: m === 1 ? '#3fae5e' : '#5ed07a', 'stroke-width': 5, 'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': 100 }, g);
+        const lf = el('path', { d: 'M0 0 q8 -10 16 0 q-8 10 -16 0z', fill: '#9be8a8' }, g);
+        parts.push((k) => { const q = Math.min(1, k * 1.6); v.setAttribute('stroke-dashoffset', 100 - 100 * q); lf.setAttribute('transform', `translate(${x + dx - 8} ${FY - 78 * q})`); lf.setAttribute('opacity', q > 0.5 ? 1 : 0); });
+      }));
+    } else if (id === 'wind') {
+      for (let i = 0; i < 6; i++) {
+        const y = LANE_Y - 22 + i * 10, p = el('path', { d: `M0 ${y} q20 -12 40 0 t40 0 t40 0`, fill: 'none', stroke: i % 2 ? '#d8fffa' : C, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0.85 }, g);
+        parts.push((k) => { const q = Math.max(0, Math.min(1, k * 1.5 - i * 0.06)); p.setAttribute('transform', `translate(${W0 + (W1 - W0 + 120) * q - 120} 0)`); p.setAttribute('opacity', 0.9 * Math.sin(q * Math.PI)); });
+      }
+    } else if (id === 'light') {
+      xs.forEach((x) => {
+        const b = el('rect', { x: x - 3, y: 0, width: 6, height: FY, fill: '#fffbd0' }, g), h = el('circle', { cx: x, cy: FY - 6, r: 6, fill: '#fff' }, g);
+        parts.push((k) => { const wd = 4 + 26 * Math.sin(Math.min(1, k * 1.2) * Math.PI); b.setAttribute('x', x - wd / 2); b.setAttribute('width', wd); b.setAttribute('opacity', Math.min(1, (1 - k) * 2.2)); h.setAttribute('r', 6 + 28 * k); h.setAttribute('opacity', 1 - k); });
+      });
+    } else if (id === 'dark') {
+      xs.forEach((x) => {
+        const h = el('circle', { cx: x, cy: LANE_Y + 4, r: 2, fill: '#120826', stroke: C, 'stroke-width': 3 }, g);
+        const ring = el('circle', { cx: x, cy: LANE_Y + 4, r: 2, fill: 'none', stroke: '#c9a8ff', 'stroke-width': 2 }, g);
+        parts.push((k) => { const r = 30 * Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) * (k > 0.8 ? (1 - k) * 5 : 1); h.setAttribute('r', r); ring.setAttribute('r', r * 1.5); ring.setAttribute('opacity', 1 - k); });
+      });
+    } else if (id === 'earth') {
+      xs.forEach((x, n) => [-9, 9].forEach((dx, m) => {
+        const r = el('path', { d: 'M-12 8 L-8 -10 L4 -14 L13 -2 L9 9Z', fill: m ? '#8a6a44' : '#b58d5c', stroke: '#3b2a18', 'stroke-width': 2 }, g);
+        parts.push((k) => { const q = Math.min(1, k * 1.8), y = -30 + (FY - 8 + 30) * q * q; r.setAttribute('transform', `translate(${x + dx} ${y}) rotate(${q * 220 * (m ? 1 : -1)})`); r.setAttribute('opacity', k > 0.8 ? (1 - k) * 5 : 1); });
+      }));
+      const crack = el('path', { d: `M${W0} ${FY + 4} l30 -5 l20 8 l30 -8 l30 9 l30 -7 l40 8 l30 -8 l40 6 l30 -6`, fill: 'none', stroke: '#2a1a0c', 'stroke-width': 3 }, g);
+      parts.push((k) => crack.setAttribute('opacity', k > 0.5 ? 1 - (k - 0.5) * 2 : 0));
+      J.shake($('lane'));
+    } else if (id === 'ice') {
+      xs.forEach((x) => [-14, 0, 14].forEach((dx, m) => {
+        const hh = m === 1 ? 62 : 44, s2 = el('path', { d: `M${-7} 0 L0 -${hh} L7 0Z`, fill: '#d6f6ff', stroke: '#fff', 'stroke-width': 2 }, g);
+        parts.push((k) => { const q = Math.min(1, k * 3) * (k > 0.8 ? (1 - k) * 5 : 1); s2.setAttribute('transform', `translate(${x + dx} ${FY}) scale(1 ${Math.max(0.01, q)})`); });
+      }));
+      const fr = el('rect', { x: W0, y: FY - 4, width: W1 - W0, height: 14, rx: 6, fill: '#cfeeff' }, g);
+      parts.push((k) => fr.setAttribute('opacity', 0.6 * Math.sin(k * Math.PI)));
+    } else if (id === 'poison') {
+      for (let i = 0; i < 4; i++) {
+        const c = el('ellipse', { cx: W0 + 20 + i * ((W1 - W0 - 40) / 3), cy: LANE_Y + 6, rx: 10, ry: 6, fill: '#a6c93acc' }, g);
+        parts.push((k) => { const q = Math.min(1, k * 1.5); c.setAttribute('rx', 10 + 40 * q); c.setAttribute('ry', 6 + 18 * q); c.setAttribute('opacity', 0.75 * Math.sin(Math.min(1, k * 1.1) * Math.PI)); });
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = W0 + 8 + rnd() * (W1 - W0 - 16), b = el('circle', { cx: x, cy: FY, r: 3 + rnd() * 4, fill: '#d9f26a', stroke: '#6d8a10', 'stroke-width': 1.5 }, g), sp2 = 40 + rnd() * 50, dl = rnd() * 0.4;
+        parts.push((k) => { const q = Math.max(0, Math.min(1, (k - dl) * 1.6)); b.setAttribute('cy', FY - sp2 * q); b.setAttribute('opacity', Math.sin(q * Math.PI)); });
+      }
+    }
+    await J.tween(0, 1, 950, (k) => parts.forEach((f) => f(k)), 'linear');
+    g.remove();
+  }
+
+  function legendFx(name, id) {
+    const d = document.createElement('div'); d.className = 'legend-fx'; d.style.setProperty('--lc', L.ELEMENTS[id].color);
     d.innerHTML = `<div class="lbox"><small>⭐ 전설 주문 발동</small><b>${name}!</b></div>`;
     document.body.appendChild(d);
     J.sfx('win'); J.buzz(90); J.flash('#ffd16688'); J.shake($('lane'));
     for (let k = 0; k < 3; k++) setTimeout(() => J.burst(innerWidth * (0.25 + 0.25 * k), innerHeight * 0.45, '#ffd166', 40), k * 160);
-    setTimeout(() => d.remove(), 1500);
+    setTimeout(() => d.remove(), 1700);
   }
 
   async function doShoot() {
     const idx = sel[0], sp = s.hand[idx], E = L.ELEMENTS[sp.el], hits = L.previewShot(s, idx, tgt);
-    if (sp.grade >= L.MAX_GRADE) legendFx(E.name + ' 전설');
+    if (sp.grade >= L.MAX_GRADE) legendFx(E.name + ' 전설', sp.el);
     busy = true; $('shootBtn').disabled = $('mergeBtn').disabled = true;
     $('info').innerHTML = `<b>${E.name}</b> 발사!`;
     J.sfx('whoosh');
     const gobs = hits.map((h) => s.goblins.find((g) => g.id === h.id)).filter(Boolean);
     const spots = gobs.map((g) => ({ x: cellX(g.pos), y: LANE_Y + 4, h: hits.find((h) => h.id === g.id) }));
     await Promise.all(spots.map((p, i) => sleep(i * 60).then(() => fly(E.color, p.x, p.y))));
+    if (sp.grade >= L.MAX_GRADE) await elementFx(sp.el, spots);
     spots.forEach((p) => {
       const [sx, sy] = screenPos(p.x, p.y - 10);
       J.burst(sx, sy, E.color, p.h.kills ? 22 : 10);
@@ -272,6 +373,10 @@
 
   function afterTurn(ev, born) {
     sel = []; tgt = 0;
+    const bossNow = s.goblins.find((g) => g.boss && g.pos <= 1);
+    if (bossNow && !bossSeen) { bossSeen = true; J.shake($('lane')); J.sfx('lose'); J.buzz(60); J.pop('👑 우두머리가 문 앞에 왔다!', innerWidth / 2, innerHeight * 0.3, '#ff8a8a'); }
+    if (!bossNow) bossSeen = false;
+    if (s.phase === 'play' && L.bossIncoming(s)) { warnSound(); J.buzz([60, 40, 60]); J.flash('#ff2e4a44'); J.pop('👑 다음 턴 우두머리 등장!', innerWidth / 2, innerHeight * 0.28, '#ff8a8a'); }
     if (ev.bossHits) { J.shake($('lane')); J.sfx('lose'); J.buzz(80); J.flash('#ff2e4a66'); J.pop('👑 우두머리 공격! -' + ev.bossHits, innerWidth / 2, innerHeight * 0.3, '#ff8a8a'); }
     if (ev.leaked) { J.shake($('lane')); J.sfx('lose'); J.buzz(80); J.flash('#ff2e4a66'); }
     render(born);
@@ -301,6 +406,23 @@
     });
   }
 
+  function bookHTML(handEls) {
+    const pool = s && !$('game').hidden ? s.pool : save.spells;
+    return L.RECIPES.map((r) => {
+      const ok = save.found.includes(r.id) || (s && !$('game').hidden && s.recipes.includes(r.id)), A = L.ELEMENTS[r.a], B = L.ELEMENTS[r.b];
+      const have = handEls && handEls.includes(r.a) && handEls.includes(r.b);
+      return `<div class="rc ${ok ? 'on' : ''} ${have ? 'have' : ''}"><span class="fm"><i style="background:${A.color}">${icon(r.a, '')}</i>＋<i style="background:${B.color}">${icon(r.b, '')}</i></span><b>${ok ? r.name : '???'}</b><small>${have ? '🖐 지금 손에 있어요!' : ok ? '위력↑ 범위↑ 승급' : (pool.includes(r.a) && pool.includes(r.b) ? '아직 못 찾음' : '주문 해금 필요')}</small></div>`;
+    }).join('');
+  }
+  function toggleBook(tog, box, open) {
+    const on = open === undefined ? box.hidden : open;
+    box.hidden = !on; tog.setAttribute('aria-expanded', on);
+    tog.textContent = tog.textContent.replace(/[▾▴]$/, on ? '▴' : '▾').replace(on ? '보기' : '닫기', on ? '닫기' : '보기');
+    J.sfx('tap');
+  }
+  $('bookTog').onclick = () => toggleBook($('bookTog'), $('bookBox'));
+  $('bookTog2').onclick = () => { toggleBook($('bookTog2'), $('bookBox2')); if (!$('bookBox2').hidden) $('book2').innerHTML = bookHTML(s.hand.map((x) => x.el)); };
+
   function renderHome() {
     $('coins').textContent = save.coins;
     drawHomeArt();
@@ -310,10 +432,7 @@
       [save.topGrade >= L.MAX_GRADE, '전설 등급 주문 만들기'],
       [save.found.length >= L.RECIPES.length, `조합식 ${L.RECIPES.length}개 모두 찾기 (${save.found.length}/${L.RECIPES.length})`],
     ].map(([ok, tx]) => `<li class="${ok ? 'done' : ''}">${ok ? '✅' : '⬜'} ${tx}</li>`).join('');
-    $('book').innerHTML = L.RECIPES.map((r) => {
-      const ok = save.found.includes(r.id), A = L.ELEMENTS[r.a], B = L.ELEMENTS[r.b];
-      return `<div class="rc ${ok ? 'on' : ''}"><span class="fm"><i style="background:${A.color}">${icon(r.a, '')}</i>＋<i style="background:${B.color}">${icon(r.b, '')}</i></span><b>${ok ? r.name : '???'}</b><small>${ok ? '위력↑ 범위↑ 승급' : (save.spells.includes(r.a) && save.spells.includes(r.b) ? '아직 못 찾음' : '주문 해금 필요')}</small></div>`;
-    }).join('');
+    $('book').innerHTML = bookHTML();
     const maps = $('maps'); maps.innerHTML = '';
     Object.entries(L.MAPS).forEach(([id, m]) => {
       const b = document.createElement('button'), have = save.maps.includes(id);
@@ -360,7 +479,7 @@
   $('start').onclick = () => {
     J.sfx('up');
     s = L.newRun(P, (Math.random() * 2 ** 31) | 0, { pool: save.spells, map: mapId });
-    sel = []; tgt = 0; busy = false; show('game'); render([0, 1, 2, 3, 4]);
+    sel = []; tgt = 0; busy = false; bossSeen = false; if (!$('bookBox2').hidden) toggleBook($('bookTog2'), $('bookBox2'), false); show('game'); render([0, 1, 2, 3, 4]);
   };
   $('watchBot').onclick = () => { location.search = '?bot'; };
   $('again').onclick = () => { renderHome(); show('home'); };

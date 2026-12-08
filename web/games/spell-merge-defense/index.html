@@ -89,9 +89,13 @@
   .fm { display:flex; align-items:center; gap:4px; font-size:12px; } .fm i { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; } .fm svg { width:16px; height:16px; }
   .newbits { color:#ffd166; font-weight:800; line-height:1.7; margin-bottom:10px; }
   .snd { appearance:none; border:0; background:#0004; color:var(--ink); width:44px; height:44px; border-radius:50%; font-size:16px; cursor:pointer; }
-  .legend-fx { position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; pointer-events:none; background:radial-gradient(#ffd16655,#1a1040dd 75%); animation:dfade 1.5s ease both; }
+  .legend-fx { position:fixed; inset:0; z-index:9000; display:flex; align-items:flex-start; justify-content:center; padding-top:9vh; pointer-events:none; background:radial-gradient(transparent 35%,color-mix(in srgb, var(--lc,#ffd166) 30%, #1a1040cc) 100%); animation:dfade 1.7s ease both; }
   .legend-fx .lbox { text-align:center; padding:12px 24px; border-radius:20px; background:#2a1a05f0; border:2px solid #ffd166; box-shadow:0 0 36px #ffd166aa; animation:dpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   .legend-fx b { display:block; font-size:34px; color:#fff3c4; text-shadow:0 0 18px #ffb300,0 3px 0 #7a4a00; } .legend-fx small { color:#ffe9a8; font-weight:700; font-size:14px; }
+  .tog { background:#ffffff1c; box-shadow:none; color:var(--ink); font-size:14px; }
+  .bosswarn { text-align:center; font-weight:900; font-size:16px; padding:8px; border-radius:12px; background:#5a0f1ecc; border:2px solid #ff5d73; color:#ffd0d6; animation:bwarn .6s ease-in-out infinite alternate; }
+  @keyframes bwarn { to { background:#a01830; box-shadow:0 0 16px #ff5d73; } }
+  .rc.have { border:1px solid #ffd16688; }
   .boss-note { color:#ff8a8a; font-weight:800; }
   .kit .juice-pop.hitnum { font-size:20px; }
 </style>
@@ -133,9 +137,11 @@
     <ul class="goals" id="goals"></ul>
     <button class="btn wide" id="start">시작하기</button>
     <button class="btn wide ghost" id="watchBot" style="margin-top:8px;background:#ffffff1c;box-shadow:none">🤖 AI 봇이 하는 모습 보기</button>
-    <h3 style="margin:14px 0 2px;font-size:15px">📖 조합식 도감</h3>
-    <p style="margin:0;font-size:12.5px">다른 원소 둘을 합쳤을 때 이 조합이면 이름 있는 주문이 돼요. 위력·범위가 더 오르고 등급도 한 칸 더 올라요.</p>
-    <div class="book" id="book"></div>
+    <button class="btn wide tog" id="bookTog" aria-expanded="false" style="margin-top:12px">📖 조합식 도감 보기 ▾</button>
+    <div id="bookBox" hidden>
+      <p style="margin:6px 0 0;font-size:12.5px">다른 원소 둘을 합쳤을 때 이 조합이면 이름 있는 주문이 돼요. 위력·범위가 더 오르고 등급도 한 칸 더 올라요.</p>
+      <div class="book" id="book"></div>
+    </div>
     <div class="legend" id="legend"></div>
     <div class="shop" id="shop"></div>
   </section>
@@ -146,9 +152,12 @@
       <div class="pill">남은 도깨비<b id="left"></b></div>
       <div class="pill">턴<b id="turn"></b></div>
     </div>
+    <div class="bosswarn" id="bossWarn" hidden>👑 다음 턴 우두머리 등장!</div>
     <div class="card scene"><svg id="lane" viewBox="0 0 360 170" role="img" aria-label="도깨비가 오는 길"></svg></div>
     <div class="info" id="info">주문을 눌러 고르세요 (1장=쏘기, 2장=합성)</div>
     <div class="hand" id="hand"></div>
+    <button class="btn wide tog" id="bookTog2" aria-expanded="false">📖 조합식 보기 ▾</button>
+    <div id="bookBox2" class="card" hidden><div class="book" id="book2"></div></div>
     <div class="btns">
       <button class="btn" id="shootBtn" disabled><svg viewBox="0 0 32 32"><use href="#i-shoot"/></svg>쏘기</button>
       <button class="btn a2" id="mergeBtn" disabled><svg viewBox="0 0 32 32" style="color:#fff"><path d="M16 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/></svg>합성</button>
@@ -173,7 +182,8 @@
       <li><b>등급:</b> 일반→고급→희귀→영웅→전설. 같은 등급끼리 합치면 한 칸 승급, 올라갈 때마다 위력 +15%. 상쇄는 승급 없음.</li>
       <li>문에 닿은 도깨비마다 하트 1개. 하트 5개가 다 닳으면 끝. 큰 도깨비는 느리지만 단단해요.</li>
       <li><b>👑 우두머리 도깨비</b>(12번째·24번째): 문 앞에서 사라지지 않고 버티며 <b>2턴마다 하트 1개</b>를 때려요. 머리 위 숫자가 다음 공격까지 남은 턴! 꼭 잡아야 이겨요.</li>
-      <li><b>⭐ 전설 주문</b>을 쏘면 황금빛 큰 연출이 터져요.</li>
+      <li><b>⭐ 전설 주문</b>을 쏘면 원소마다 다른 큰 연출이 터져요 (번개는 벼락, 불은 바닥이 활활…).</li>
+      <li>우두머리는 나오기 <b>한 턴 전</b>에 경고 배너가 떠요. 게임 중에도 <b>📖 조합식 보기</b> 버튼으로 도감을 열고 닫을 수 있어요.</li>
       <li>이기거나 져도 처치한 만큼 코인을 받아, 새 주문(번개·대지·얼음·독)과 지도(화산 협곡)를 열 수 있어요.</li>
     </ul>
   </details>

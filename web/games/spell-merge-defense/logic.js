@@ -115,6 +115,12 @@
   // 우두머리가 문 앞에 있으면 다음 공격까지 남은 턴 (아직 오는 중이면 0)
   function bossCountdown(s, g) { return g.boss && g.pos <= 1 ? s.P.bossHitEvery - g.atk : 0; }
 
+  // 다음 턴이 끝날 때 우두머리가 나타나면 true (예고 배너용, 규칙은 안 바뀜)
+  function bossIncoming(s) {
+    const P = s.P, i = s.spawned;
+    return i < P.goblins && (i + 1) % P.bossEvery === 0 && s.turn < i * P.spawnGap && s.turn + 1 >= i * P.spawnGap;
+  }
+
   function damageOf(spell, g) {
     const mult = spell.el === COUNTER[g.el] ? 2 : 1;
     return { mult, dmg: Math.round(spell.power * mult) };
@@ -231,5 +237,5 @@
     save.coins -= cost; list.push(id); return true;
   }
 
-  return { GRADES, MAX_GRADE, RECIPES, findRecipe, applyResult, ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, bossCountdown, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
+  return { GRADES, MAX_GRADE, RECIPES, findRecipe, applyResult, ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, bossCountdown, bossIncoming, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
 });
