@@ -9,7 +9,7 @@ on:
   # 4시간마다(한국 시간 1·5·9·13·17·21시 17분쯤) 아이디어 5개. 정각은 GitHub가 붐벼서 17분에 실행. 판단 대기가 10개면 쉬고, 10개를 넘지 않게만 만듦.
   # 끄려면 schedule 아래 줄 앞에 # 을 붙이세요.
   schedule:
-    - cron: "17 */4 * * *"
+    - cron: "23 */4 * * *"
 permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: ideas, cancel-in-progress: false }
 jobs:
