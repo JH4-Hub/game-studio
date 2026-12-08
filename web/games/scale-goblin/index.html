@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>저울 도깨비</title>
+<meta name="description" content="떨어지는 숫자 추를 왼쪽·오른쪽 접시에 던져 저울을 평평하게 지키는 한 손 균형 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .stage { user-select:none; }
+  .scalebox { position:relative; border-radius:18px; background:url(art/bg-stars.svg) center/cover, linear-gradient(#0000,#0003); overflow:hidden; }
+  .hero { display:block; width:96px; height:auto; margin:0 auto 6px; filter:drop-shadow(0 4px 0 #0005); }
+  .best-ic { width:18px; height:18px; vertical-align:-3px; }
+  .scalebox svg { display:block; width:100%; height:auto; max-height:300px; }
+  .tapzone { position:absolute; top:0; bottom:0; width:50%; z-index:2; }
+  .tapzone.l { left:0; } .tapzone.r { right:0; }
+  .num { font:800 15px system-ui,sans-serif; fill:#1b1530; text-anchor:middle; }
+  .totals { display:flex; justify-content:space-between; font-weight:800; font-size:22px; }
+  .totals .diff { color:var(--dim); font-size:14px; align-self:center; }
+  .totals .diff.hot { color:var(--a1); }
+  .queue { display:flex; gap:8px; justify-content:center; align-items:center; color:var(--dim); font-size:13px; }
+  .qw { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:20px; color:#1b1530; background:var(--a3); box-shadow:0 3px 0 #0004; }
+  .qw.n1 { opacity:.7; transform:scale(.85); } .qw.n2 { opacity:.45; transform:scale(.7); }
+  .sides { display:flex; gap:10px; }
+  .sides .btn { flex:1; min-height:64px; font-size:19px; }
+  .banner { text-align:center; font-weight:900; font-size:26px; color:var(--ok); min-height:34px; }
+  html.land .scalebox svg { max-height:400px; }
+  html.land .howto { max-height:120px; overflow:auto; }
+</style>
+</head>
+<body class="kit pal-night">
+<main class="stage">
+ <div class="zone-play">
+  <div class="hud"><span class="big">⚖️ 저울 도깨비</span><span><img class="best-ic" src="art/icon-trophy.svg" alt=""> <span class="dim">최고</span> <b id="best">0</b></span></div>
+  <div class="scalebox" id="box">
+    <div class="tapzone l" id="tapL"></div><div class="tapzone r" id="tapR"></div>
+    <svg viewBox="0 0 300 280" id="svg" aria-label="저울"></svg>
+  </div>
+ </div>
+ <div class="zone-side">
+  <div class="hud"><span>점수 <b class="big" id="score">0</b></span><span class="dim" id="combo"></span></div>
+  <div class="totals"><span id="tl">0</span><span class="diff" id="diff"></span><span id="tr">0</span></div>
+  <div class="banner" id="banner"></div>
+  <div class="queue"><span>다음</span><div class="qw n1" id="q1"></div><div class="qw n2" id="q2"></div></div>
+  <div class="sides"><button class="btn a2" id="bl">◀ 왼쪽</button><button class="btn a1" id="br">오른쪽 ▶</button></div>
+  <details class="howto card">
+    <summary>규칙 보기</summary>
+    <p>① 숫자 추가 떨어져요. 화면 왼쪽을 탭하면 왼쪽 접시, 오른쪽을 탭하면 오른쪽 접시로 가요.<br>
+       ② 두 접시 무게 차이가 10을 넘으면 저울이 뒤집혀 끝!<br>
+       ③ 양쪽이 정확히 같아지면 <b>평형!</b> 접시가 비워지고 보너스. 못 놓고 바닥에 닿으면 무거운 쪽으로 떨어져요.</p>
+  </details>
+ </div>
+</main>
+<div class="overlay" id="startOv"><div class="card"><img class="hero" src="art/goblin.svg" alt=""><h2>⚖️ 저울 도깨비</h2>
+  <p>추를 좌우 접시에 던져 저울을 평평하게!<br>차이 10 넘으면 끝 · 똑같아지면 평형 보너스</p>
+  <button class="btn wide" id="startBtn">시작</button></div></div>
+<div class="overlay" id="endOv" hidden><div class="card"><h2 id="endT">저울이 뒤집혔어요</h2>
+  <p id="endP"></p><button class="btn wide" id="again">다시 하기</button></div></div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

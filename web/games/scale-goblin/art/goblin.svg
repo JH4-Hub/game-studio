@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" role="img" aria-label="저울 도깨비 (평온)">
+  <!-- 주인공: 저울 도깨비, 평온한 표정 -->
+  <ellipse cx="60" cy="104" rx="40" ry="5" fill="#0000004d"/>
+  <polygon points="22,48 2,30 20,60" fill="#6a994e"/>
+  <polygon points="98,48 118,30 100,60" fill="#6a994e"/>
+  <polygon points="10,44 4,34 14,50" fill="#4f7a37"/>
+  <polygon points="110,44 116,34 106,50" fill="#4f7a37"/>
+  <polygon points="56,36 60,20 64,36" fill="#4f7a37"/>
+  <path d="M18 104 Q12 42 60 36 Q108 42 102 104 Z" fill="#6a994e"/>
+  <path d="M18 104 Q16 80 22 66 Q24 98 60 100 Q96 98 98 66 Q104 80 102 104 Z" fill="#4f7a37" opacity=".45"/>
+  <ellipse cx="42" cy="54" rx="9" ry="4.5" fill="#d9f2b0" opacity=".55"/>
+  <circle cx="44" cy="70" r="11" fill="#fff"/>
+  <circle cx="76" cy="70" r="11" fill="#fff"/>
+  <circle cx="46" cy="72" r="5.5" fill="#1b1530"/>
+  <circle cx="78" cy="72" r="5.5" fill="#1b1530"/>
+  <circle cx="48" cy="70" r="1.8" fill="#fff"/>
+  <circle cx="80" cy="70" r="1.8" fill="#fff"/>
+  <ellipse cx="32" cy="88" rx="6" ry="3.5" fill="#ff8fa3" opacity=".5"/>
+  <ellipse cx="88" cy="88" rx="6" ry="3.5" fill="#ff8fa3" opacity=".5"/>
+  <path d="M48 88 Q60 97 72 88" stroke="#1b1530" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 26" role="img" aria-label="무거운 추 표시">
+  <!-- 무게 7 이상 추 위에 겹쳐 쓰는 줄무늬·볼트 (색은 game.js 가 무게별로 칠함) -->
+  <defs><clipPath id="wh-clip"><rect x="0" y="0" width="34" height="26" rx="7"/></clipPath></defs>
+  <g clip-path="url(#wh-clip)" stroke="#1b1530" stroke-width="3" opacity=".3">
+    <line x1="-4" y1="26" x2="26" y2="-4"/>
+    <line x1="6" y1="26" x2="36" y2="-4"/>
+    <line x1="16" y1="26" x2="46" y2="-4"/>
+    <line x1="26" y1="26" x2="56" y2="-4"/>
+  </g>
+  <circle cx="6" cy="6" r="1.8" fill="#e2e8f0"/>
+  <circle cx="28" cy="6" r="1.8" fill="#e2e8f0"/>
+  <circle cx="6" cy="20" r="1.8" fill="#e2e8f0"/>
+  <circle cx="28" cy="20" r="1.8" fill="#e2e8f0"/>
+</svg>

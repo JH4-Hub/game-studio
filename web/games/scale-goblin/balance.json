@@ -1,0 +1,17 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "startMaxWeight": { "value": 5, "min": 3, "max": 9, "step": 1, "tune": true, "desc": "처음 나오는 추의 최대 무게" },
+    "weightEvery": { "value": 8, "min": 3, "max": 20, "step": 1, "tune": true, "desc": "추 몇 개마다 최대 무게 +1" },
+    "startFall": { "value": 3.4, "min": 1.5, "max": 6, "step": 0.1, "tune": true, "desc": "처음 낙하 시간(초)" },
+    "speedUp": { "value": 0.03, "min": 0.005, "max": 0.1, "step": 0.005, "tune": true, "desc": "추 하나당 줄어드는 낙하 시간(초)" },
+    "minFall": { "value": 1.2, "min": 0.6, "max": 2.5, "step": 0.1, "tune": true, "desc": "가장 빠른 낙하 시간(초)" },
+    "balanceBonus": { "value": 5, "min": 1, "max": 20, "step": 1, "tune": false, "desc": "평형 보너스 (연속 횟수 곱)" }
+  },
+  "fixed": { "limit": 10 },
+  "targets": {
+    "avgPlaced": { "min": 40, "max": 90, "why": "잘하는 봇이 평균 40~90개 버팀 → 한 판 1~3분" },
+    "balancesPer20": { "min": 1, "max": 4, "why": "추 20개당 평형이 1~4번 나와 보너스가 자주 느껴지게" }
+  },
+  "sim": { "runs": 1000, "seed": 7 }
+}

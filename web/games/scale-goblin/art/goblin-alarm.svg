@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" role="img" aria-label="저울 도깨비 (놀람)">
+  <!-- 주인공: 저울이 곧 뒤집힐 때의 놀란 표정 (차이가 한계에 가까울 때) -->
+  <ellipse cx="60" cy="104" rx="40" ry="5" fill="#0000004d"/>
+  <polygon points="22,48 2,30 20,60" fill="#6a994e"/>
+  <polygon points="98,48 118,30 100,60" fill="#6a994e"/>
+  <polygon points="10,44 4,34 14,50" fill="#4f7a37"/>
+  <polygon points="110,44 116,34 106,50" fill="#4f7a37"/>
+  <polygon points="56,36 60,20 64,36" fill="#4f7a37"/>
+  <path d="M18 104 Q12 42 60 36 Q108 42 102 104 Z" fill="#6a994e"/>
+  <path d="M18 104 Q16 80 22 66 Q24 98 60 100 Q96 98 98 66 Q104 80 102 104 Z" fill="#4f7a37" opacity=".45"/>
+  <ellipse cx="42" cy="54" rx="9" ry="4.5" fill="#d9f2b0" opacity=".55"/>
+  <circle cx="43" cy="68" r="13" fill="#fff"/>
+  <circle cx="77" cy="68" r="13" fill="#fff"/>
+  <circle cx="43" cy="70" r="4.5" fill="#1b1530"/>
+  <circle cx="77" cy="70" r="4.5" fill="#1b1530"/>
+  <path d="M30 50 Q40 40 52 47" stroke="#1b1530" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M90 50 Q80 40 68 47" stroke="#1b1530" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="92" rx="8" ry="7" fill="#1b1530"/>
+  <path d="M101 50 Q106 59 101 64 Q96 59 101 50Z" fill="#5ce1c6"/>
+</svg>
