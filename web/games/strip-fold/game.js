@@ -14,6 +14,7 @@
   const saveM = () => J.save('meta', M);
   const applySkin = () => { COLORS = (L.SKINS.find((k) => k.id === M.skin) || L.SKINS[0]).colors; };
   applySkin();
+  const MARK = ['●', '▲', '■']; // 색을 못 알아봐도 구분되게 모양도 새김
   let tab = 'quest', lastGain = null;
   let s = null, busy = false, last = 0;
 
@@ -24,7 +25,7 @@
   }
   function cellEl(c, left, cw) {
     const e = document.createElement('div');
-    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; if (c === L.WILD) { e.classList.add('wild'); e.textContent = '✦'; } else e.style.background = COLORS[c];
+    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; e.style.background = COLORS[c]; e.textContent = MARK[c];
     return e;
   }
   // playable=false 는 시작 전 구경용 띠 (접기 선 버튼을 만들지 않는다)
@@ -41,8 +42,8 @@
         stage.appendChild(b);
       }
     }
-    $('target').textContent = s.cur.target;
-    $('tag').textContent = (s.cur.boss ? '👑 보스 띠! 점수 2배·+8초' : s.cur.wilds ? '✦ 무지개 칸은 어떤 색과도 겹쳐요' : '') ;
+    const gs = $('goal'); gs.style.background = COLORS[s.cur.goal]; gs.textContent = MARK[s.cur.goal];
+    $('tag').textContent = s.cur.boss ? '👑 보스 띠! 점수 2배·+8초' : '';
     $('combo').textContent = s.combo ? '🔥 콤보 ×' + (1 + L.P.comboStep * Math.min(s.combo, L.P.comboMax)).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') : '';
   }
 
@@ -63,14 +64,7 @@
     if (!s || s.over || busy) return;
     const n = s.strip.length;
     const res = L.tryFold(s, i);
-    if (!res.ok) {
-      J.sfx('error'); J.shake(stage); J.buzz(60);
-      const { cw, x0 } = layout(n);
-      foe(x0 + i * cw);
-      popAt('-' + L.P.penalty + '초', '#ff6b6b', btn);
-      hud(); if (s.over) return end();
-      return;
-    }
+    if (!res.ok) return;
     // 접는 모션: 짧은 쪽을 선을 축으로 3D 회전
     busy = true;
     J.sfx('whoosh');
@@ -95,7 +89,8 @@
       } else {
         J.sfx('tap');
       }
-      busy = false; render(true); hud();
+      if (res.failed) { J.sfx('error'); J.shake(stage); J.buzz(60); popAt('목표 색이 아니에요 -' + L.P.penalty + '초', '#ff6b6b'); foe(stage.clientWidth / 2); }
+      busy = false; render(true); hud(); if (s.over) end();
     }, res.solved ? 520 : 540);
   }
 
@@ -172,6 +167,7 @@
   function preview() { s = L.newRun(7); render(false); hud(); s = null; }
   function openLobby() { $('cover').hidden = true; $('lobby').hidden = false; renderPanel(); preview(); }
   $('tolobby').addEventListener('click', () => { J.sfx('tap'); openLobby(); });
+  $('undo').addEventListener('click', () => { if (!s || s.over || busy) return; if (L.reset(s)) { J.sfx('tap'); popAt('처음 띠로 -' + L.P.penalty + '초', '#ff9f43'); render(true); hud(); if (s.over) end(); } });
   $('again').addEventListener('click', () => begin());
 
   function begin() {
