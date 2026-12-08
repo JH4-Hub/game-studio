@@ -14,8 +14,10 @@
     dark:    { name: '어둠', ch: '암', color: '#9a78e0' },
     thunder: { name: '번개', ch: '번', color: '#ffa726' },
     earth:   { name: '대지', ch: '땅', color: '#b58d5c' },
+    ice:     { name: '얼음', ch: '얼', color: '#a8e6ff' },
+    poison:  { name: '독',   ch: '독', color: '#c3e04a' },
   };
-  const COUNTER = { fire: 'water', water: 'fire', grass: 'wind', wind: 'grass', light: 'dark', dark: 'light', thunder: 'earth', earth: 'thunder' };
+  const COUNTER = { fire: 'water', water: 'fire', grass: 'wind', wind: 'grass', light: 'dark', dark: 'light', thunder: 'earth', earth: 'thunder', ice: 'poison', poison: 'ice' };
   // 등급: 같은 등급끼리 합성하면 승급, 조합식에 맞으면 한 번 더 승급
   const GRADES = [
     { name: '일반', color: '#ffffff' }, { name: '고급', color: '#8af0a0' }, { name: '희귀', color: '#6ab8ff' },
@@ -32,6 +34,21 @@
     { id: 'sunshine', name: '햇살', a: 'light', b: 'grass' },
     { id: 'thunderrain', name: '뇌우', a: 'thunder', b: 'water' },
     { id: 'lava', name: '용암', a: 'earth', b: 'fire' },
+    { id: 'blackflame', name: '흑염', a: 'dark', b: 'fire' },
+    { id: 'flare', name: '섬광불', a: 'light', b: 'fire' },
+    { id: 'thorn', name: '가시덤불', a: 'dark', b: 'grass' },
+    { id: 'rainbow', name: '무지개', a: 'light', b: 'water' },
+    { id: 'frostwind', name: '서리바람', a: 'ice', b: 'wind' },
+    { id: 'blizzard', name: '눈보라', a: 'ice', b: 'water' },
+    { id: 'steam', name: '증기', a: 'ice', b: 'fire' },
+    { id: 'aurora', name: '오로라', a: 'ice', b: 'light' },
+    { id: 'miasma', name: '독안개', a: 'poison', b: 'wind' },
+    { id: 'toxicweed', name: '독초', a: 'poison', b: 'grass' },
+    { id: 'plague', name: '역병', a: 'poison', b: 'dark' },
+    { id: 'sandstorm', name: '모래폭풍', a: 'earth', b: 'wind' },
+    { id: 'mud', name: '진흙', a: 'earth', b: 'water' },
+    { id: 'crystal', name: '수정', a: 'light', b: 'earth' },
+    { id: 'stormbolt', name: '벼락폭풍', a: 'thunder', b: 'wind' },
   ];
   function findRecipe(x, y) { return RECIPES.find((r) => (r.a === x && r.b === y) || (r.a === y && r.b === x)) || null; }
 
@@ -42,7 +59,7 @@
     field:   { name: '풀밭 길',   lenAdd: 0,  hpMult: 1,    coinMult: 1,   cost: 0 },
     volcano: { name: '화산 협곡', lenAdd: -2, hpMult: 1.15, coinMult: 1.8, cost: 60 },
   };
-  const SPELL_COST = { thunder: 30, earth: 30 };
+  const SPELL_COST = { thunder: 30, earth: 30, ice: 40, poison: 40 };
 
   const GOBLIN_NAMES = ['콩도깨비', '털도깨비', '뿔도깨비', '방망이 도깨비', '그림자 도깨비'];
 
@@ -74,7 +91,7 @@
     const map = MAPS[opts.map] || MAPS.field;
     const s = {
       P, seed, rand: makeRng(seed), pool: (opts.pool || START_POOL).slice(), mapId: opts.map || 'field', map,
-      len: P.trackLen + map.lenAdd, hearts: P.hearts, turn: 0, spawned: 0, kills: 0, merges: 0, recipes: [], topGrade: 0, shots: 0, leaks: 0,
+      len: P.trackLen + map.lenAdd, hearts: P.hearts, turn: 0, spawned: 0, kills: 0, merges: 0, recipes: [], topGrade: 0, shots: 0, leaks: 0, bossHits: 0,
       goblins: [], hand: [], nextId: 1, phase: 'play',
     };
     for (let i = 0; i < P.handSize; i++) s.hand.push(newSpell(s));
@@ -85,15 +102,18 @@
   function spawnDue(s) {
     const P = s.P;
     while (s.spawned < P.goblins && s.turn >= s.spawned * P.spawnGap) {
-      const i = s.spawned, big = (i + 1) % P.bigEvery === 0;
-      const hp = Math.round((P.goblinHpBase + P.goblinHpGrowth * i) * s.map.hpMult * (big ? P.bigHpMult : 1));
-      s.goblins.push({ id: i + 1, el: pick(s, s.pool), hp, maxHp: hp, pos: s.len, big, name: big ? '큰 도깨비' : GOBLIN_NAMES[i % GOBLIN_NAMES.length] });
+      const i = s.spawned, boss = (i + 1) % P.bossEvery === 0, big = !boss && (i + 1) % P.bigEvery === 0;
+      const hp = Math.round((P.goblinHpBase + P.goblinHpGrowth * i) * s.map.hpMult * (boss ? P.bossHpMult : big ? P.bigHpMult : 1));
+      s.goblins.push({ id: i + 1, el: pick(s, s.pool), hp, maxHp: hp, pos: s.len, big, boss, atk: 0, name: boss ? '우두머리 도깨비' : big ? '큰 도깨비' : GOBLIN_NAMES[i % GOBLIN_NAMES.length] });
       s.spawned++;
     }
   }
 
   // 문에서 가까운 순
   function nearest(s) { return s.goblins.slice().sort((a, b) => a.pos - b.pos || a.id - b.id); }
+
+  // 우두머리가 문 앞에 있으면 다음 공격까지 남은 턴 (아직 오는 중이면 0)
+  function bossCountdown(s, g) { return g.boss && g.pos <= 1 ? s.P.bossHitEvery - g.atk : 0; }
 
   function damageOf(spell, g) {
     const mult = spell.el === COUNTER[g.el] ? 2 : 1;
@@ -136,10 +156,16 @@
 
   function endTurn(s, ev) {
     s.turn++;
-    ev.leaked = 0;
+    ev.leaked = 0; ev.bossHits = 0;
     for (const g of s.goblins) {
-      if (g.big && s.turn % 2 === 1) continue; // 큰 도깨비는 두 턴에 한 칸
+      if (g.boss && g.pos <= 1) { // 우두머리는 문 앞에서 멈춰 서서 N턴마다 하트를 때린다 (잡기 전엔 안 사라짐)
+        g.pos = 1; g.atk++;
+        if (g.atk >= s.P.bossHitEvery) { g.atk = 0; s.hearts--; s.bossHits++; ev.bossHits++; }
+        continue;
+      }
+      if ((g.big || g.boss) && s.turn % 2 === 1) continue; // 큰 도깨비·우두머리는 두 턴에 한 칸
       g.pos -= 1;
+      if (g.boss && g.pos < 1) g.pos = 1;
     }
     const keep = [];
     for (const g of s.goblins) {
@@ -205,5 +231,5 @@
     save.coins -= cost; list.push(id); return true;
   }
 
-  return { GRADES, MAX_GRADE, RECIPES, findRecipe, applyResult, ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
+  return { GRADES, MAX_GRADE, RECIPES, findRecipe, applyResult, ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, bossCountdown, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
 });

@@ -34,15 +34,23 @@
       "desc": "도깨비마다 늘어나는 체력"
     },
     "bigHpMult": {
-      "value": 2.5,
+      "value": 3.2,
       "min": 1.5,
       "max": 4,
       "step": 0.1,
       "tune": true,
       "desc": "큰 도깨비 체력 배수"
     },
+    "bossHpMult": {
+      "value": 3.3,
+      "min": 2,
+      "max": 6,
+      "step": 0.1,
+      "tune": true,
+      "desc": "우두머리 도깨비 체력 배수"
+    },
     "spawnGap": {
-      "value": 1.5,
+      "value": 1.2,
       "min": 0.8,
       "max": 3,
       "step": 0.1,
@@ -82,7 +90,7 @@
       "desc": "조합식 합성 위력 추가 배수"
     },
     "gradeBonus": {
-      "value": 0.15,
+      "value": 0.3,
       "min": 0,
       "max": 0.4,
       "step": 0.05,
@@ -112,6 +120,8 @@
     "goblins": 24,
     "trackLen": 8,
     "bigEvery": 6,
+    "bossEvery": 12,
+    "bossHitEvery": 2,
     "rangeCap": 5
   },
   "targets": {
@@ -141,36 +151,36 @@
     "seed": 7
   },
   "lastRun": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "loss": 0,
     "metrics": {
-      "clearRate": 0.6886666666666666,
-      "avgTurns": 47.838,
-      "mergeRate": 0.48336747634377136,
-      "perfectRate": 0.086,
-      "avgHeartsLeftOnWin": 2.7318489835430784,
-      "avgKills": 20.506
+      "clearRate": 0.6346666666666667,
+      "avgTurns": 42.15533333333333,
+      "mergeRate": 0.5861338225293755,
+      "perfectRate": 0.22533333333333333,
+      "avgHeartsLeftOnWin": 3.6365546218487395,
+      "avgKills": 21.152
     },
     "changes": [
       {
-        "param": "goblinHpGrowth",
-        "from": 0.5,
-        "to": 0.4
+        "param": "bigHpMult",
+        "from": 2.5,
+        "to": 3.2
       },
       {
-        "param": "bigHpMult",
-        "from": 2.2,
-        "to": 2.5
+        "param": "bossHpMult",
+        "from": 3.5,
+        "to": 3.3
       },
       {
         "param": "spawnGap",
-        "from": 1.6,
-        "to": 1.5
+        "from": 1.5,
+        "to": 1.2
       },
       {
-        "param": "boostMult",
-        "from": 0.9,
-        "to": 0.75
+        "param": "gradeBonus",
+        "from": 0.15,
+        "to": 0.3
       }
     ]
   }

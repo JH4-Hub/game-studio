@@ -7,7 +7,7 @@
 <meta name="description" content="손의 주문 5장을 쏘거나 합성해서 몰려오는 도깨비 24마리를 막는 한 판 2분 디펜스">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .kit { --fire:#ff6b4a; --water:#4aa8ff; --grass:#5ed07a; --wind:#7fe3d6; --light:#ffe066; --dark:#9a78e0; --thunder:#ffa726; --earth:#b58d5c; }
+  .kit { --fire:#ff6b4a; --water:#4aa8ff; --grass:#5ed07a; --wind:#7fe3d6; --light:#ffe066; --dark:#9a78e0; --thunder:#ffa726; --earth:#b58d5c; --ice:#a8e6ff; --poison:#c3e04a; }
   .stage { padding-top:10px; gap:10px; }
   .top { display:flex; justify-content:space-between; align-items:center; }
   .top h1 { margin:0; font-size:19px; letter-spacing:-.5px; display:flex; align-items:center; gap:6px; }
@@ -89,6 +89,11 @@
   .fm { display:flex; align-items:center; gap:4px; font-size:12px; } .fm i { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; } .fm svg { width:16px; height:16px; }
   .newbits { color:#ffd166; font-weight:800; line-height:1.7; margin-bottom:10px; }
   .snd { appearance:none; border:0; background:#0004; color:var(--ink); width:44px; height:44px; border-radius:50%; font-size:16px; cursor:pointer; }
+  .legend-fx { position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; pointer-events:none; background:radial-gradient(#ffd16655,#1a1040dd 75%); animation:dfade 1.5s ease both; }
+  .legend-fx .lbox { text-align:center; padding:12px 24px; border-radius:20px; background:#2a1a05f0; border:2px solid #ffd166; box-shadow:0 0 36px #ffd166aa; animation:dpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .legend-fx b { display:block; font-size:34px; color:#fff3c4; text-shadow:0 0 18px #ffb300,0 3px 0 #7a4a00; } .legend-fx small { color:#ffe9a8; font-weight:700; font-size:14px; }
+  .boss-note { color:#ff8a8a; font-weight:800; }
+  .kit .juice-pop.hitnum { font-size:20px; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -103,6 +108,8 @@
     <symbol id="i-dark" viewBox="0 0 32 32"><path d="M22 3a13 13 0 1 0 7 20A11 11 0 0 1 22 3z" fill="#fff"/><circle cx="24" cy="9" r="1.8" fill="#fff"/></symbol>
     <symbol id="i-thunder" viewBox="0 0 32 32"><path d="M19 2L7 18h8l-3 12 13-17h-8z" fill="#fff"/></symbol>
     <symbol id="i-earth" viewBox="0 0 32 32"><path d="M3 27l8-15 5 7 4-6 9 14z" fill="#fff"/><path d="M11 12l-2 4 3-1z" fill="#d9c1a0"/></symbol>
+    <symbol id="i-ice" viewBox="0 0 32 32"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M16 3v26M5 9.5l22 13M27 9.5l-22 13"/><path d="M12 5l4 3 4-3M12 27l4-3 4 3" stroke-width="2.4"/></g></symbol>
+    <symbol id="i-poison" viewBox="0 0 32 32"><path d="M16 3C11 9 7 14 7 19a9 9 0 0 0 18 0c0-5-4-10-9-16z" fill="#fff"/><circle cx="13" cy="19" r="2.2" fill="#6d8a10"/><circle cx="19" cy="22" r="1.6" fill="#6d8a10"/><circle cx="18" cy="15" r="1.3" fill="#6d8a10"/></symbol>
     <symbol id="i-shoot" viewBox="0 0 32 32"><path d="M4 16h18M16 8l8 8-8 8" stroke="#1b1530" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-merge" viewBox="0 0 32 32"><path d="M16 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#1b1530"/><circle cx="26" cy="6" r="2" fill="#1b1530"/></symbol>
   </defs>
@@ -160,12 +167,14 @@
     <summary>규칙 보기</summary>
     <ul>
       <li><b>한 턴에 하나만:</b> 주문 1장을 <b>쏘기</b>(문에서 가까운 도깨비부터 <i>범위</i>마리에게 위력만큼 피해) 또는 주문 2장을 <b>합성</b>. 어느 쪽이든 한 턴이고, 끝나면 도깨비가 한 칸 다가와요.</li>
-      <li><b>상성:</b> 불↔물, 풀↔바람, 빛↔어둠, 번개↔대지. 도깨비 원소의 반대 주문은 <b>2배 피해</b>!</li>
+      <li><b>상성:</b> 불↔물, 풀↔바람, 빛↔어둠, 번개↔대지, 얼음↔독. 도깨비 원소의 반대 주문은 <b>2배 피해</b>!</li>
       <li><b>합성:</b> 같은 원소=강화(위력↑) · 다른 원소=광범위(범위 +2) · 반대 원소=상쇄(위력 뚝 ↓, 조심!)</li>
       <li><b>조합식:</b> 서로 다른 원소 중 도감의 짝(예: 불＋풀=산불)으로 합치면 위력·범위가 더 오르고 <b>등급이 두 칸</b> 올라요. 도감은 홈 화면에서 봐요.</li>
       <li><b>등급:</b> 일반→고급→희귀→영웅→전설. 같은 등급끼리 합치면 한 칸 승급, 올라갈 때마다 위력 +15%. 상쇄는 승급 없음.</li>
       <li>문에 닿은 도깨비마다 하트 1개. 하트 5개가 다 닳으면 끝. 큰 도깨비는 느리지만 단단해요.</li>
-      <li>이기거나 져도 처치한 만큼 코인을 받아, 새 주문(번개·대지)과 지도(화산 협곡)를 열 수 있어요.</li>
+      <li><b>👑 우두머리 도깨비</b>(12번째·24번째): 문 앞에서 사라지지 않고 버티며 <b>2턴마다 하트 1개</b>를 때려요. 머리 위 숫자가 다음 공격까지 남은 턴! 꼭 잡아야 이겨요.</li>
+      <li><b>⭐ 전설 주문</b>을 쏘면 황금빛 큰 연출이 터져요.</li>
+      <li>이기거나 져도 처치한 만큼 코인을 받아, 새 주문(번개·대지·얼음·독)과 지도(화산 협곡)를 열 수 있어요.</li>
     </ul>
   </details>
 </div>

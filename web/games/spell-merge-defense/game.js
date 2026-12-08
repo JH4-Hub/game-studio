@@ -82,8 +82,9 @@
   }
 
   function drawGoblin(svg, g, h) {
-    const E = L.ELEMENTS[g.el], x = cellX(g.pos), r = g.big ? 20 : 14, y = LANE_Y + 6 - (g.big ? 4 : 0);
+    const E = L.ELEMENTS[g.el], x = cellX(g.pos), r = g.boss ? 22 : g.big ? 20 : 14, y = LANE_Y + 6 - (g.boss ? 6 : g.big ? 4 : 0);
     const grp = el('g', { transform: `translate(${x} ${y})`, 'data-id': g.id }, svg);
+    if (g.boss) el('circle', { r: r + 9, fill: '#ff2e4a33', stroke: '#ff5d73', 'stroke-width': 2 }, grp);
     const body = el('g', { class: 'gob', style: `animation-delay:${-(g.id % 7) * 0.15}s` }, grp);
     if (tgt === g.id && h) el('circle', { r: r + 10, fill: 'none', stroke: '#ff5d73', 'stroke-width': 3 }, body);
     if (h) el('circle', { r: r + 7, fill: h.mult > 1 ? '#ffffff22' : '#ffd16622', stroke: h.mult > 1 ? '#fff' : '#ffd166', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, body);
@@ -104,6 +105,14 @@
     const bd = el('g', { transform: `translate(${r * 0.85} ${-r * 0.9})` }, body);
     el('circle', { r: 7, fill: E.color, stroke: '#fff', 'stroke-width': 1.5 }, bd);
     const us = el('use', { href: '#i-' + g.el, x: -5.5, y: -5.5, width: 11, height: 11 }, bd);
+    if (g.boss) { // 왕관(체력 막대 위) + 'BOSS' 이름표 + 다음 공격까지 남은 턴
+      const cb = -r - 20; // 왕관 밑선: 체력 막대(-r-17) 바로 위
+      el('path', { d: `M${-11} ${cb} l3 -9 l5 6 l3 -9 l3 9 l5 -6 l3 9z`, fill: '#ffd166', stroke: '#7a4a00', 'stroke-width': 1 }, grp);
+      // 이름표는 화면 밖으로 잘리지 않게 가로 위치를 360 폭 안으로 끌어온다 (폭 약 150px 기준)
+      const tx = Math.max(75 - x, Math.min(0, 285 - x));
+      const cd = L.bossCountdown(s, g), tag = el('text', { x: tx, y: -r - 60, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#ffb3bd', stroke: '#000c', 'stroke-width': 3, 'paint-order': 'stroke' }, grp);
+      tag.textContent = cd ? `👑 BOSS ⚔${cd}턴 뒤 공격` : '👑 BOSS';
+    }
     // 체력 막대 + 숫자
     el('rect', { x: -15, y: -r - 17, width: 30, height: 6, rx: 3, fill: '#000a' }, grp);
     el('rect', { x: -14, y: -r - 16, width: Math.max(2, 28 * g.hp / g.maxHp), height: 4, rx: 2, fill: g.hp / g.maxHp > 0.5 ? '#8af0a0' : '#ff8a8a' }, grp);
@@ -162,6 +171,8 @@
       const mini = (c) => `<span class="sp mini g${c.grade || 0}" style="--c:${L.ELEMENTS[c.el].color};--g:${L.GRADES[c.grade || 0].color}">${icon(c.el)}<span class="pw">${c.power}</span><small>범위 ${c.range}</small></span>`;
       msg = `<div class="mrow">${mini(s.hand[sel[0]])}<b>＋</b>${mini(s.hand[sel[1]])}<b>＝</b>${mini(sp)}<span class="mtxt">${m.recipe ? '✨ 조합식!<br>' : ''}<b>${m.label}</b><br><small class="gr" style="color:${L.GRADES[sp.grade || 0].color}">${L.GRADES[sp.grade || 0].name}</small>` + (m.kind === 'cancel' ? '<br><span class="down">약해져요! 반대 원소</span>' : '') + '</span></div>';
     }
+    const boss = s.goblins.find((g) => g.boss);
+    if (boss && sel.length === 0) msg += `<br><span class="boss-note">👑 우두머리 ${boss.pos <= 1 ? '문 앞! ' + L.bossCountdown(s, boss) + '턴 뒤 하트 -1 (잡기 전엔 계속)' : '등장! 문 앞에서 2턴마다 하트를 때려요'}</span>`;
     $('info').innerHTML = msg;
     $('shootBtn').disabled = busy || sel.length !== 1 || s.phase !== 'play';
     $('mergeBtn').disabled = busy || sel.length !== 2 || s.phase !== 'play';
@@ -187,8 +198,18 @@
     o.remove();
   }
 
+  function legendFx(name) {
+    const d = document.createElement('div'); d.className = 'legend-fx';
+    d.innerHTML = `<div class="lbox"><small>⭐ 전설 주문 발동</small><b>${name}!</b></div>`;
+    document.body.appendChild(d);
+    J.sfx('win'); J.buzz(90); J.flash('#ffd16688'); J.shake($('lane'));
+    for (let k = 0; k < 3; k++) setTimeout(() => J.burst(innerWidth * (0.25 + 0.25 * k), innerHeight * 0.45, '#ffd166', 40), k * 160);
+    setTimeout(() => d.remove(), 1500);
+  }
+
   async function doShoot() {
     const idx = sel[0], sp = s.hand[idx], E = L.ELEMENTS[sp.el], hits = L.previewShot(s, idx, tgt);
+    if (sp.grade >= L.MAX_GRADE) legendFx(E.name + ' 전설');
     busy = true; $('shootBtn').disabled = $('mergeBtn').disabled = true;
     $('info').innerHTML = `<b>${E.name}</b> 발사!`;
     J.sfx('whoosh');
@@ -199,6 +220,7 @@
       const [sx, sy] = screenPos(p.x, p.y - 10);
       J.burst(sx, sy, E.color, p.h.kills ? 22 : 10);
       J.pop('-' + p.h.dmg + (p.h.mult > 1 ? '!' : ''), sx, sy - 10, p.h.mult > 1 ? '#fff' : '#ffd166');
+      document.body.lastElementChild.classList.add('hitnum'); // 피해 숫자는 작게 (여러 개가 겹치지 않게)
     });
     if (hits.some((h) => h.mult > 1)) J.flash('#ffffff55');
     J.sfx(hits.some((h) => h.kills) ? 'coin' : 'hit'); J.buzz(20);
@@ -216,6 +238,7 @@
       J.sfx(m.kind === 'recipe' || m.spell.grade >= 3 ? 'win' : 'up'); J.flash(m.kind === 'wide' ? '#9be7ff55' : m.kind === 'recipe' ? '#ff9cf055' : '#ffe06655');
       J.burst(r.left + r.width / 2, r.top + 40, L.ELEMENTS[m.spell.el].color, 24);
       J.pop(m.label + '!', r.left + r.width / 2, r.top, m.kind === 'wide' ? '#9be7ff' : m.kind === 'recipe' ? '#ff9cf0' : '#ffe066');
+      if (m.spell.grade >= L.MAX_GRADE) J.pop('⭐ 전설 완성! 쏘면 큰 연출', r.left + r.width / 2, r.top - 52, '#ffd166');
       if (m.spell.grade >= 1) J.pop(L.GRADES[m.spell.grade].name + ' 등급', r.left + r.width / 2, r.top - 26, L.GRADES[m.spell.grade].color);
     }
     if (firstFind) discover(m.recipe);
@@ -249,6 +272,7 @@
 
   function afterTurn(ev, born) {
     sel = []; tgt = 0;
+    if (ev.bossHits) { J.shake($('lane')); J.sfx('lose'); J.buzz(80); J.flash('#ff2e4a66'); J.pop('👑 우두머리 공격! -' + ev.bossHits, innerWidth / 2, innerHeight * 0.3, '#ff8a8a'); }
     if (ev.leaked) { J.shake($('lane')); J.sfx('lose'); J.buzz(80); J.flash('#ff2e4a66'); }
     render(born);
     if (s.phase !== 'play') finish();
