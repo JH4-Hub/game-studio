@@ -33,7 +33,17 @@
     get token() { return localStorage.getItem('studio.token') || ''; },
   };
   let registry = { repo: '', games: [] };
-  let ranks = {};
+  let ranks = {}, auto = { log: [] };
+  // 저장소의 최신 파일 (사이트 반영을 기다리지 않음). 토큰이 없으면 사이트 파일
+  async function repoFile(path, fallback) {
+    try {
+      if (!store.token) throw 0;
+      const r = await gh(`/repos/${repo()}/contents/${path}?ref=main`);
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g, '')), (ch) => ch.charCodeAt(0))));
+    } catch (e) {
+      return fetch('../' + path.replace(/^web\//, ''), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : fallback)).catch(() => fallback);
+    }
+  }
   let issues = [];
   let tab = 'todo', todoFilter = '전체';
   let count = 3;
@@ -81,8 +91,9 @@
       const a = document.activeElement;
       if (!firstLoad && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) { scheduleLoad(); return; }
       registry = DEMO ? demoRegistry() : await fetch('../registry.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => registry);
-      const rk = DEMO ? { ranks: [{ issue: 4, rank: 1, score: 82, reason: '한 손·짧은 판 취향에 맞고 우선순위 판단이 핵심이라 신선함' }] }
-        : await fetch('../ideas/rank.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { ranks: [] })).catch(() => ({ ranks: [] }));
+      const rk = DEMO ? { ranks: [{ issue: 4, rank: 1, score: 82, reason: '한 손·짧은 판 취향에 맞고 우선순위 판단이 핵심이라 신선함', parts: { 취향: 26, 재미: 21, 시장성: 17, 독창성: 11, 간단함: 7 } }] }
+        : await repoFile('web/ideas/rank.json', { ranks: [] });
+      auto = DEMO ? demoAuto() : await repoFile('web/ideas/autopilot.json', { log: [] });
       ranks = Object.fromEntries((rk.ranks || []).map((r) => [String(r.issue), r]));
       if (!repo()) { $('conn').textContent = '설정 탭에서 저장소를 연결해 주세요.'; show('settings'); return; }
       const list = await gh(`/repos/${repo()}/issues?state=all&per_page=100&sort=updated`);
@@ -231,6 +242,22 @@
     return `<details class="fb"${q.score < 100 ? ' open' : ''}><summary>✨ 품질 점검표 ${q.pass}/${q.total} (${q.score}점 · ${esc(q.date)})</summary>${rows}</details>`;
   }
 
+  const PARTS_MAX = { 취향: 30, 재미: 25, 시장성: 20, 독창성: 15, 간단함: 10 };
+  const scoreTag = (n) => (n >= 75 ? '· 🤖 자동 개발 후보' : n >= 60 ? '· 대표 판단' : '· 정리 대상');
+
+  // 🤖 자동 개발 소식: 맨 위 한 줄 + 누르면 최근 기록
+  const AUTO_ICON = { 시작: '🚀', 진행: '🔁', 쉼: '😴', 멈춤: '✋', 끝: '🎁', 실패: '⚠️', 정리: '🧹' };
+  function autoBox(full) {
+    const log = (auto && auto.log) || [];
+    if (!log.length) return full ? '<p class="dim small">아직 자동 개발 소식이 없어요.</p>' : '';
+    const when = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const line = (e) => `<div class="al"><span>${AUTO_ICON[e.state] || '🤖'}</span><span><b>${esc(e.state)}</b> <span class="dim small">${when(e.at)}</span><br>${esc(e.msg)}</span></div>`;
+    if (full) return log.slice(0, 10).map(line).join('');
+    const last = log[0];
+    if (Date.now() - new Date(last.at) > 48 * 3600e3) return '';
+    return `<details class="autonews ${esc(last.state)}"><summary>${AUTO_ICON[last.state] || '🤖'} <b>자동 개발</b> · ${esc(last.msg)}</summary>${log.slice(1, 6).map(line).join('')}</details>`;
+  }
+
   function card(c, withButtons) {
     const play = c.meta
       ? `<button class="play wideplay" data-play="${esc(c.meta.slug)}">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</button>`
@@ -253,10 +280,10 @@
     return `<details class="card game" data-n="${c.number}">
       <summary class="sum"><span class="ico s-${esc(c.stage)}">${STAGE_ICON[c.stage] || '•'}</span>
         <span class="mid"><span class="t">${esc(c.meta ? c.meta.title : c.title)}</span>
-          <span class="sub2">${esc(c.stage)}${rk ? ` · ${medal} 추천 ${rk.rank}위` : ''}${c.meta && c.meta.version ? ' · v' + esc(c.meta.version) : ''}${badge ? ' · ' + badge : ''}</span></span>
+          <span class="sub2">${esc(c.stage)}${rk ? ` · ${medal} ${rk.rank}위 ${rk.score}점` : ''}${c.meta && c.meta.version ? ' · v' + esc(c.meta.version) : ''}${badge ? ' · ' + badge : ''}</span></span>
         <span class="chev">›</span></summary>
       <div class="body">
-      ${rk ? `<div class="rank">${medal} 추천 ${rk.rank}위 · ${esc(rk.reason)}</div>` : ''}
+      ${rk ? `<div class="rank">${medal} 추천 ${rk.rank}위 · <b>${rk.score}점</b> ${scoreTag(rk.score)}<br><span class="small">${esc(rk.reason)}</span>${rk.parts ? `<br><span class="small parts">${Object.entries(rk.parts).map(([k, v]) => `${esc(k)} ${v}/${PARTS_MAX[k] || '?'}`).join(' · ')}</span>` : ''}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
       ${withButtons && (c.stage === '아이디어' || (c.stage === '보관' && /^\[아이디어\]/.test(c.raw))) ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${c.meta && c.meta.hasShot ? `<img class="shot" loading="lazy" alt="게임 화면" src="${DEMO ? '../games/dice-tower/shot.png' : '../games/' + esc(c.meta.slug) + '/shot.png?v=' + esc(c.meta.version || '')}" onerror="this.remove()">` : ''}
@@ -300,11 +327,13 @@
     const chips = `<div class="chips filt"><button class="chip ${todoFilter === '전체' ? 'on' : ''}" data-filter="전체">전체 ${todo.length}</button>`
       + has.map((s) => `<button class="chip ${todoFilter === s ? 'on' : ''}" data-filter="${s}">${STAGE_ICON[s]} ${s} ${todo.filter((c) => c.stage === s).length}</button>`).join('') + '</div>';
     const shown = has.filter((s) => todoFilter === '전체' || todoFilter === s);
-    $('tab-todo').innerHTML = todo.length
+    const news = autoBox(false);
+    if ($('autoLog')) $('autoLog').innerHTML = autoBox(true);
+    $('tab-todo').innerHTML = news + (todo.length
       ? chips + shown.map((s) => `<h2 class="sec">${STAGE_ICON[s]} ${s} <span class="dim">${todo.filter((c) => c.stage === s).length}</span></h2>`
           + todo.filter((c) => c.stage === s).map((c) => card(c, true)).join('')).join('')
         + '<p class="hint center">제목을 누르면 해 보기·판단 버튼이 펼쳐져요.</p>'
-      : '<p class="empty">판단할 게 없어요.<br>“아이디어 요청” 탭에서 새 아이디어를 받아 보세요.</p>';
+      : '<p class="empty">판단할 게 없어요.<br>“아이디어 요청” 탭에서 새 아이디어를 받아 보세요.</p>');
     $('tab-working').innerHTML = working.length
       ? '<p class="sub">AI가 지금 만들고 있어요. 진행 기록이 자동으로 새로고침돼요.</p>' + working.map((c) => card(c, false)).join('')
       : '<p class="empty">지금 작업 중인 게임이 없어요.</p>';
@@ -482,6 +511,13 @@
 
 
   // ---------- 데모 (?demo) : 설정 전에 화면을 미리 보는 용도 ----------
+  function demoAuto() {
+    const t = (m) => new Date(Date.now() - m * 60000).toISOString();
+    return { log: [
+      { at: t(3), state: '쉼', msg: '75점 넘는 아이디어가 없어서 쉬었어요 (가장 높은 것: #9 68점). 새 아이디어가 쌓이면 내일 새벽 3시에 다시 골라요.' },
+      { at: t(4), state: '정리', msg: '60점 미만 아이디어 2개를 보관함으로 정리했어요 (#6 48점, #7 55점)' },
+    ] };
+  }
   function demoRegistry() {
     return { repo: 'demo/game-studio', games: [{ slug: 'dice-tower', title: '주사위 탑', issue: 1, stage: '밸런스',
       oneLine: '주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 5분짜리 턴제 게임', genre: '턴제',

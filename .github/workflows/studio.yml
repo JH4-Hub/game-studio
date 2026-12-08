@@ -73,6 +73,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions"   # 🤖 자동 개발은 봇이 시작함
           prompt: |
             너는 AI 게임 스튜디오 직원이다. CLAUDE.md, studio/roles/${{ steps.r.outputs.role }}.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
             맡은 이슈: #${{ env.ISSUE }} (gh issue view ${{ env.ISSUE }} --comments 로 읽기)
@@ -92,6 +93,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions"   # 🤖 자동 개발은 봇이 시작함
           prompt: |
             너는 AI 게임 스튜디오의 디자인부다. CLAUDE.md, studio/roles/designer.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
             맡은 이슈: #${{ env.ISSUE }}. 방금 제작부가 만든 게임 슬러그는 .studio/slug 에 있다.
@@ -109,6 +111,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions"   # 🤖 자동 개발은 봇이 시작함
           prompt: |
             너는 AI 게임 스튜디오의 피드백부다. CLAUDE.md, studio/roles/feedback.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
             맡은 이슈: #${{ env.ISSUE }}. 게임 슬러그는 .studio/slug 에 있다. 화면 사진은 .studio/shots/ 에 있다.
@@ -221,6 +224,7 @@ jobs:
         run: |
           gh issue edit "$ISSUE" --remove-label 작업중 || true
           gh issue edit "$ISSUE" --remove-label 자동개발 || true   # 자동 개발 중이었으면 멈추고 대표에게 넘김
+          [ "$AUTO" = 1 ] && tools/autonote.sh 실패 "#$ISSUE $TITLE — 만드는 중 오류가 나서 자동 개발을 멈췄어요. 정비부가 원인을 찾고 있어요." "$ISSUE" || true
           gh issue comment "$ISSUE" --body "❌ 작업이 중간에 실패했어요. 사이트에는 반영하지 않았어요. [로그 보기]($RUN_URL)
           같은 버튼을 다시 누르면 처음부터 다시 시도해요."
           # 정비 카드 자체의 작업 실패는 다시 정비로 보내지 않음 (무한 반복 방지)

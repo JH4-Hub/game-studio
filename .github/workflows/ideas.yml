@@ -83,7 +83,7 @@ jobs:
             fi
           done
 
-      # 판단 안 한 아이디어가 6개 이상이면 AI가 추천 순위를 매김 (짧은 글만 읽어서 사용량 적음)
+      # 판단 대기 아이디어 모두에 점수를 매김 (짧은 글만 읽어서 사용량 적음) → 60점 미만은 바로 정리
       - name: 순위 매길 아이디어 모으기
         id: pend
         if: always() && steps.gate.outputs.skip != '1'
@@ -94,7 +94,7 @@ jobs:
           echo "판단 대기: $n개"
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - name: 추천 순위 (AI)
-        if: always() && steps.pend.outputs.n >= 6
+        if: always() && steps.pend.outputs.n >= 1
         continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
@@ -108,6 +108,14 @@ jobs:
             --max-turns 10
             --allowedTools "Read,Write"
             --disallowedTools "Bash"
+      - name: 🧹 60점 미만 아이디어 정리
+        if: always() && steps.gate.outputs.skip != '1'
+        run: |
+          [ -f .studio/rank.json ] || exit 0
+          r=$(tools/prune-ideas.sh .studio/rank.json | tail -1); n="${r%%|*}"
+          echo "정리: $r"
+          [ "${n:-0}" -gt 0 ] && tools/autonote.sh 정리 "60점 미만 아이디어 ${n}개를 보관함으로 정리했어요 (${r#*|})"
+          true
       - name: 그림·순위를 사이트에 반영
         if: always() && steps.gate.outputs.skip != '1'
         run: |

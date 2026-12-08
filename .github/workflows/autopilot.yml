@@ -15,7 +15,7 @@ on:
   # 매일 한국 시간 새벽 3시 7분쯤. 끄려면 아래 줄 앞에 # 을 붙이세요.
   schedule:
     - cron: "7 18 * * *"
-permissions: { contents: read, issues: write, actions: write, id-token: write }
+permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: autopilot, cancel-in-progress: false }
 env:
   ROUNDS: 8
@@ -33,7 +33,10 @@ jobs:
         id: c
         run: |
           busy=$(gh issue list --label 자동개발 --state open --limit 5 --json number --jq '.[0].number // empty')
-          if [ -n "$busy" ]; then echo "이미 #$busy 자동 개발 중"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$busy" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            tools/autonote.sh 쉼 "이미 #$busy 를 자동 개발하는 중이라 새로 시작하지 않았어요 (하루 1개)" "$busy"; exit 0
+          fi
           mkdir -p .studio
           if [ -n "$ISSUE" ]; then
             [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "잘못된 이슈 번호"; exit 1; }
@@ -43,7 +46,7 @@ jobs:
             --jq '.[] | "## #\(.number) \(.title)\n\(.body)\n"' > .studio/pending.md
           n=$(grep -c '^## #' .studio/pending.md || true)
           echo "후보: $n개"
-          [ "$n" -gt 0 ] || { echo "후보 없음"; echo "skip=1" >> "$GITHUB_OUTPUT"; }
+          [ "$n" -gt 0 ] || { echo "skip=1" >> "$GITHUB_OUTPUT"; tools/autonote.sh 쉼 "판단 대기 아이디어가 없어서 쉬었어요. 아이디어 요청을 먼저 해 주세요."; }
       - name: 추천 순위 (AI)
         if: steps.c.outputs.skip != '1' && steps.c.outputs.pick == ''
         continue-on-error: true
@@ -60,6 +63,16 @@ jobs:
             --max-turns 10
             --allowedTools "Read,Write"
             --disallowedTools "Bash"
+      - name: 점수 저장 + 60점 미만 정리
+        if: steps.c.outputs.skip != '1' && steps.c.outputs.pick == ''
+        run: |
+          [ -f .studio/rank.json ] || exit 0
+          r=$(tools/prune-ideas.sh .studio/rank.json | tail -1); n="${r%%|*}"
+          echo "정리: $r"
+          # 점수를 앱에 보이게 저장 (소식과 같은 반영에 실림)
+          cp .studio/rank.json /tmp/rank.json
+          if [ "${n:-0}" -gt 0 ]; then RANK_FILE=/tmp/rank.json tools/autonote.sh 정리 "60점 미만 아이디어 ${n}개를 보관함으로 정리했어요 (${r#*|})"
+          else RANK_FILE=/tmp/rank.json tools/autonote.sh 진행 "아이디어 점수를 매겼어요"; fi
       - name: 1위 고르고 체험판 만들기 시작
         if: steps.c.outputs.skip != '1'
         env:
@@ -67,20 +80,28 @@ jobs:
         run: |
           num="$PICK"; reason="대표가 고른 아이디어"
           if [ -z "$num" ]; then
-            [ -f .studio/rank.json ] || { echo "❌ 순위를 못 매김"; exit 1; }
+            [ -f .studio/rank.json ] || { tools/autonote.sh 실패 "아이디어 점수를 매기지 못해 자동 개발을 시작하지 못했어요. 정비부가 원인을 찾아요."; exit 1; }
             open=$(gh issue list --label "단계:아이디어" --state open --limit 30 --json number --jq '[.[].number]')
             best=$(jq -c --argjson open "$open" '[.ranks[] | select((.issue|tonumber) as $n | $open | index($n)) | select(.score >= 75)] | sort_by(-.score) | .[0] // empty' .studio/rank.json)
-            [ -n "$best" ] || { echo "점수 75 이상인 아이디어가 없어서 오늘은 쉼"; exit 0; }
+            if [ -z "$best" ]; then
+              top=$(jq -r --argjson open "$open" '[.ranks[] | select((.issue|tonumber) as $n | $open | index($n))] | sort_by(-.score) | .[0] | "#\(.issue) \(.score)점"' .studio/rank.json)
+              tools/autonote.sh 쉼 "75점 넘는 아이디어가 없어서 쉬었어요 (가장 높은 것: ${top}). 새 아이디어가 쌓이면 내일 새벽 3시에 다시 골라요."
+              exit 0
+            fi
             num=$(jq -r .issue <<<"$best"); reason="추천 1위 ($(jq -r .score <<<"$best")점): $(jq -r .reason <<<"$best")"
           fi
           gh issue edit "$num" --add-label 자동개발
+          title=$(gh issue view "$num" --json title --jq .title | sed 's/^\[아이디어\] *//')
+          tools/autonote.sh 시작 "#$num ${title%% — *} — ${reason}. 체험판을 만든 뒤 8번 다듬어요." "$num"
           gh issue comment "$num" --body "🤖 자동 개발 시작 — ${reason}
           체험판을 만든 뒤 AI가 고른 개선안으로 ${ROUNDS}번 다듬고, 끝나면 대표님께 판단을 부탁드려요. 멈추려면 언제든 승인·보류·기각을 누르세요."
           gh workflow run studio.yml -f issue="$num" -f body="/승인 [auto:0]
           🤖 자동 개발: 추천 1위라서 체험판으로 올림"
-      - name: 실패하면 정비부 부르기
+      - name: 실패하면 알리고 정비부 부르기
         if: failure()
-        run: gh workflow run doctor.yml -f run_id="${{ github.run_id }}"
+        run: |
+          tools/autonote.sh 실패 "자동 개발을 시작하다 오류가 났어요. 정비부가 원인을 찾고 있어요." || true
+          gh workflow run doctor.yml -f run_id="${{ github.run_id }}"
 
   round:
     if: (inputs.round || '0') != '0'
@@ -98,12 +119,14 @@ jobs:
         run: |
           [[ "$ISSUE" =~ ^[0-9]+$ && "$ROUND" =~ ^[0-9]+$ && "$WAIT" =~ ^[0-9]+$ ]] || { echo "잘못된 입력"; exit 1; }
           still() { gh issue view "$ISSUE" --json state,labels --jq '.state == "OPEN" and ([.labels[].name] | index("자동개발") != null) and ([.labels[].name] | index("단계:체험") != null)'; }
-          [ "$(still)" = true ] || { echo "대표가 멈췄거나 단계가 바뀜"; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
+          why() { gh issue view "$ISSUE" --json state,labels,title --jq '(.title|sub("^\\[아이디어\\] *";"")|split(" — ")[0]) as $t | if .state != "OPEN" then "#\(env.ISSUE) \($t) — 카드가 닫혀서(기각·보관)" elif ([.labels[].name]|index("자동개발")) == null then "#\(env.ISSUE) \($t) — 대표님이 멈춤을 눌러서" else "#\(env.ISSUE) \($t) — 단계가 체험이 아니게 바뀌어서" end'; }
+          stopnote() { tools/autonote.sh 멈춤 "$(why) 자동 개발을 멈췄어요 (${ROUND}번째 다듬기 전). 할 일에서 판단해 주세요." "$ISSUE"; gh issue edit "$ISSUE" --remove-label 자동개발 >/dev/null 2>&1 || true; }
+          [ "$(still)" = true ] || { stopnote; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
           # 마지막 라운드가 끝났으면 쉬지 않고 바로 넘김
           if [ "$ROUND" -le "$ROUNDS" ]; then
             w=$WAIT; [ "$w" -gt 120 ] && w=120
             echo "${w}분 쉬는 중 (사이트에 새 버전이 올라가고, 다음 다듬기 전 숨 고르기)"; sleep $((w * 60))
-            [ "$(still)" = true ] || { echo "기다리는 사이 대표가 판단함"; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            [ "$(still)" = true ] || { stopnote; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
           fi
           git pull -q origin main || true
       - name: 다음 개선안 고르기 또는 마무리
@@ -121,10 +144,13 @@ jobs:
             gh issue edit "$ISSUE" --remove-label 자동개발
             gh issue comment "$ISSUE" --body "🤖 자동 개발 끝 — ${done}번 다듬었어요. 이제 직접 해 보고 승인·보류·기각을 눌러 주세요.
           (바뀐 내용은 위의 라운드 댓글들에 있어요)"
+            if [ "$ROUND" -le "$ROUNDS" ]; then end="피드백부가 더 고칠 중요한 점이 없다고 해서 ${done}번에서 끝냈어요"; else end="${done}번 다듬기를 마쳤어요"; fi
+            tools/autonote.sh 끝 "#$ISSUE ${end}. 할 일에서 해 보고 판단해 주세요." "$ISSUE"
             exit 0
           fi
           gh issue comment "$ISSUE" --body "🤖 자동 개발 ${ROUND}/${ROUNDS} — AI가 고른 개선:
           ${picks}"
+          tools/autonote.sh 진행 "#$ISSUE ${ROUND}/${ROUNDS}번째 다듬기: $(printf '%s' "$picks" | sed 's/^- //; s/ — .*//' | paste -sd ',' | sed 's/,/, /g')" "$ISSUE"
           gh workflow run studio.yml -f issue="$ISSUE" -f body="/보류 [auto:${ROUND}]
           선택한 개선:
           ${picks}"
@@ -132,4 +158,5 @@ jobs:
         if: failure()
         run: |
           gh issue edit "$ISSUE" --remove-label 자동개발 || true
+          tools/autonote.sh 실패 "#$ISSUE ${ROUND}번째 다듬기를 준비하다 오류가 나서 자동 개발을 멈췄어요. 정비부가 원인을 찾고 있어요." "$ISSUE" || true
           gh workflow run doctor.yml -f run_id="${{ github.run_id }}"
