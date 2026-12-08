@@ -8,12 +8,35 @@
 
   function makeRng(seed) { // mulberry32
     let a = seed >>> 0;
-    return function () {
+    const f = function () {
       a = (a + 0x6D2B79F5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    f.getState = () => a; f.setState = (v) => { a = v; };
+    return f;
+  }
+
+  // 무르기용: 판 상태를 통째로 복사해 두고 되돌린다 (난수 위치도 함께 → 되돌린 뒤 같은 밀기를 하면 같은 결과)
+  function snapshot(s) {
+    return { slots: s.slots.map((b) => b && { id: b.id, c: b.c }), nextId: s.nextId, moves: s.moves, pushes: s.pushes, score: s.score,
+      cleared: s.cleared, windIn: s.windIn, windWire: s.windWire, windWire2: s.windWire2, lastColor: s.lastColor, rng: s.rand.getState() };
+  }
+  function restore(s, snap) {
+    s.slots = snap.slots.map((b) => b && { id: b.id, c: b.c });
+    ['nextId', 'moves', 'pushes', 'score', 'cleared', 'windIn', 'windWire', 'windWire2', 'lastColor'].forEach((k) => { s[k] = snap[k]; });
+    s.rand.setState(snap.rng);
+  }
+
+  // 친구 도전 코드: 판 씨앗(+보낸 사람의 최소 밀기 기록) ↔ 글자 한 줄. 예) SP-1k2m3n-14
+  function encodeChallenge(seed, pushes) { return 'SP-' + (seed >>> 0).toString(36).toUpperCase() + (pushes > 0 ? '-' + pushes : ''); }
+  function decodeChallenge(text) {
+    const m = /^\s*SP-([0-9A-Za-z]{1,7})(?:-(\d{1,3}))?\s*$/.exec(String(text || ''));
+    if (!m) return null;
+    const seed = parseInt(m[1], 36);
+    if (!(seed >= 0 && seed < 4294967296)) return null;
+    return { seed, pushes: m[2] ? +m[2] : 0 };
   }
 
   function paramsFrom(balance) {
@@ -145,5 +168,5 @@
   // 바람 예고: 다음 밀기 뒤에 바람이 분다
   const windWarning = (s) => (s.windIn <= 1 ? windWires(s) : []);
 
-  return { windWires, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
+  return { snapshot, restore, encodeChallenge, decodeChallenge, windWires, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
 });

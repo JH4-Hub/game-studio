@@ -4,7 +4,7 @@
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
   const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff'];
-  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false;
+  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null;
   const GOAL = 2;
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -67,7 +67,9 @@
     $('moves').textContent = s.moves; $('score').textContent = s.score;
     $('windIn').textContent = T('windIn', s.windIn);
     $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best}`;
-    $('goal').textContent = daily ? T('dailyGoal', GOAL) : '';
+    $('goal').textContent = chal ? T('challengeGoal', GOAL, chal.pushes) : daily ? T('dailyGoal', GOAL) : '';
+    $('undo').textContent = T('undo', undoLeft); $('undo').disabled = !(undoLeft > 0 && undoSnap) || locked;
+    $('myCode').value = L.encodeChallenge(s.seed, chal ? chal.pushes : daily ? Juice.load('daily:' + today(), 0) : 0);
     const ww = L.windWarning(s);
     wireEls.forEach((w, k) => { w.classList.toggle('warn', ww.includes(k)); tags[k].hidden = !ww.includes(k); });
   }
@@ -107,8 +109,10 @@
     const id = +el.dataset.id, i = indexOfId(id);
     const rect = el.getBoundingClientRect();
     const pref = ev && ev.clientX < rect.left + rect.width / 2 ? -1 : 1;
+    const snap = L.snapshot(s);
     const r = L.push(s, i, pref);
     if (!r.ok) { Juice.sfx('error'); Juice.shake(el); return; }
+    undoSnap = snap;
     Juice.sfx(r.moved.length > 1 ? 'whoosh' : 'tap');
     if (r.cleared.length) {
       r.cleared.forEach((c) => c.ids.forEach((bid, k) => {
@@ -125,15 +129,25 @@
     }
     if (r.wind) { Juice.sfx('whoosh'); setTimeout(() => Juice.sfx('whoosh'), 120); Juice.flash('#9be0ff44'); }
     if (firstRun) { firstRun = false; Juice.save('seen', true); document.querySelectorAll('.finger').forEach((f) => f.remove()); $('firstHint').hidden = true; }
-    if (daily && !goalDone && s.cleared >= GOAL) {
+    if ((daily || chal) && !goalDone && s.cleared >= GOAL) {
       goalDone = true;
       const key = 'daily:' + today(), prev = Juice.load(key, 0), n = s.pushes;
       const rb = $('board').getBoundingClientRect();
-      if (!prev || n < prev) { Juice.save(key, n); Juice.pop(T('dailyNew', n), rb.left + rb.width / 2, rb.top + 140, '#ffd166'); }
+      if (chal) Juice.pop(T('challengeWin', n, chal.pushes), rb.left + rb.width / 2, rb.top + 140, '#ffd166');
+      else if (!prev || n < prev) { Juice.save(key, n); Juice.pop(T('dailyNew', n), rb.left + rb.width / 2, rb.top + 140, '#ffd166'); }
       else Juice.pop(T('dailyReached', n), rb.left + rb.width / 2, rb.top + 140, '#4ade80');
     }
     render();
     if (L.over(s)) finish();
+  }
+
+  function onUndo() {
+    if (locked || undoLeft <= 0 || !undoSnap || L.over(s)) return;
+    L.restore(s, undoSnap); undoSnap = null; undoLeft--; clearPreview();
+    document.querySelectorAll('.finger').forEach((f) => f.remove());
+    Juice.sfx('up'); const rb = $('board').getBoundingClientRect();
+    Juice.pop(T('undone'), rb.left + rb.width / 2, rb.top + 40, '#9be0ff');
+    render();
   }
 
   function finish() {
@@ -149,9 +163,11 @@
     }, 700);
   }
 
-  function start(isDaily) {
-    daily = isDaily === true; goalDone = false;
-    s = L.newRun(P, daily ? today() : (Math.random() * 2 ** 31) | 0);
+  // mode: true = 오늘의 배치, {seed,pushes} = 친구 도전, 그 외 = 새 판
+  function start(mode) {
+    daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false;
+    undoLeft = 1; undoSnap = null;
+    s = L.newRun(P, chal ? chal.seed : daily ? today() : (Math.random() * 2 ** 31) | 0);
     locked = false; $('end').classList.add('hide');
     buildBoard(); render(); showFinger();
     if (firstRun) $('howto').open = true;
@@ -166,6 +182,19 @@
     const tapStart = (isDaily) => () => { Juice.sfx('tap'); start(isDaily); };
     $('again').textContent = T('again'); $('again').onclick = tapStart(false); $('dailyBtn').onclick = tapStart(true); $('dailyAgain').onclick = tapStart(true);
     $('dailyBtn').textContent = T('dailyOn'); $('dailyAgain').textContent = T('againDaily'); $('firstHint').textContent = T('firstHint');
+    $('undo').onclick = onUndo;
+    $('chalTitle').textContent = T('challengeTitle'); $('copy').textContent = T('copy'); $('goBtn').textContent = T('go');
+    $('friendCode').placeholder = T('codePlaceholder');
+    $('copy').onclick = async () => {
+      const v = $('myCode').value;
+      try { await navigator.clipboard.writeText(v); } catch (e) { $('myCode').select(); try { document.execCommand('copy'); } catch (e2) { /* 직접 복사 */ } }
+      $('chalMsg').textContent = T('copied'); Juice.sfx('coin');
+    };
+    $('goBtn').onclick = () => {
+      const c = L.decodeChallenge($('friendCode').value);
+      if (!c) { $('chalMsg').textContent = T('badCode'); Juice.sfx('error'); return; }
+      $('chalMsg').textContent = ''; $('friendCode').value = ''; Juice.sfx('tap'); start(c);
+    };
     $('mute').onclick = () => { Juice.mute(); $('mute').textContent = localStorage.getItem('kit:muted') === '1' ? T('muteOn') : T('muteOff'); };
     $('mute').textContent = localStorage.getItem('kit:muted') === '1' ? T('muteOn') : T('muteOff');
   }
