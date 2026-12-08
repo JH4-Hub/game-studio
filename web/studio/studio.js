@@ -63,7 +63,7 @@
     const meta = registry.games.find((g) => String(g.issue) === String(it.number));
     return {
       number: it.number, raw: it.title, title: it.title.replace(/^\[(아이디어|정비)\]\s*/, ''), body: it.body || '', state: it.state,
-      stage: st ? st.slice(3) : '아이디어', working: names.includes('작업중'), meta,
+      stage: st ? st.slice(3) : '아이디어', working: names.includes('작업중') || names.includes('자동개발'), auto: names.includes('자동개발'), meta,
       updated: it.updated_at,
     };
   }
@@ -248,7 +248,7 @@
       <p class="hint">${esc(BUTTON_HELP[c.stage])}</p><p class="msg"></p>` : '';
     return `<div class="card game" data-n="${c.number}">
       <div class="head"><span class="pill s-${esc(c.stage)}">${STAGE_ICON[c.stage] || ''} ${esc(c.stage)}</span>
-        ${c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
+        ${c.auto ? '<span class="pill"><span class="spin"></span> 🤖 자동 개발 중</span>' : c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
       <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
       ${c.state === 'open' && ranks[c.number] ? `<div class="rank">${['🥇', '🥈', '🥉'][ranks[c.number].rank - 1] || '🏅'} 추천 ${ranks[c.number].rank}위 · ${esc(ranks[c.number].reason)}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
@@ -258,6 +258,7 @@
       <details data-body${c.stage === '정비' ? ' open' : ''}><summary>${c.stage === '정비' || c.stage === '해결' ? '수정 계획 보기' : '기획 내용 보기'}</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
       ${buttons}
+      ${c.auto && c.state === 'open' ? `<button class="btn ghost wide" data-stopauto="${c.number}">✋ 자동 개발 멈추고 지금 판단하기</button>` : ''}
     </div>`;
   }
 
@@ -338,6 +339,16 @@
 
   // ---------- 동작 ----------
   document.addEventListener('click', async (ev) => {
+    const stop = ev.target.closest && ev.target.closest('[data-stopauto]');
+    if (stop) {
+      stop.disabled = true;
+      try {
+        if (!DEMO) await gh(`/repos/${repo()}/issues/${stop.dataset.stopauto}/labels/${encodeURIComponent('자동개발')}`, { method: 'DELETE' });
+        toast('✋ 자동 개발을 멈췄어요. 지금 만들고 있는 버전이 끝나면 할 일에 올라와요.');
+        setTimeout(load, 1500);
+      } catch (e) { stop.disabled = false; toast('⚠️ ' + e.message); }
+      return;
+    }
     const t = ev.target;
     if (t.matches('#tabs button')) return show(t.dataset.tab);
     if (t.closest('[data-play]')) { const b = t.closest('[data-play]'); return openPlayer(t.closest('.game'), b.dataset.play, !!b.dataset.bot); }
@@ -423,6 +434,18 @@
     } catch (e) { $('reqMsg').textContent = '⚠️ ' + e.message; }
     $('sendReq').disabled = false;
     $('sendReq').textContent = '아이디어 요청 보내기';
+  };
+
+  // 🤖 자동 개발: 추천 1위 아이디어로 체험판 → 8번 다듬기 (매일 새벽 3시에도 자동)
+  $('autoGo').onclick = async () => {
+    if (!store.token && !DEMO) { $('autoMsg').textContent = '설정 탭에서 토큰을 먼저 넣어 주세요.'; return; }
+    $('autoGo').disabled = true;
+    try {
+      if (!DEMO) await gh(`/repos/${repo()}/actions/workflows/autopilot.yml/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { issue: '', round: '0', wait: '60' } } });
+      $('autoMsg').textContent = '시작했어요. 1~2분 뒤 추천 1위 아이디어가 “AI 작업 중” 탭에 “🤖 자동 개발 중”으로 보여요. 체험판이 나오고 약 1시간마다 한 번씩, 8번 다듬은 뒤 할 일에 올라와요.';
+      toast('🤖 자동 개발 시작'); live = true; setTimeout(load, 8000);
+    } catch (e) { $('autoMsg').textContent = '⚠️ ' + e.message; }
+    $('autoGo').disabled = false;
   };
 
   // 설정

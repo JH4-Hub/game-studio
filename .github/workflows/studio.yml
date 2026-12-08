@@ -4,19 +4,25 @@ name: 스튜디오
 on:
   issue_comment:
     types: [created]
+  # 🤖 자동 개발이 버튼 대신 부를 때 (autopilot.yml)
+  workflow_dispatch:
+    inputs:
+      issue: { description: "이슈 번호", required: true }
+      body:  { description: "판단 (/승인 … 또는 /보류 …)", required: true }
 permissions: { contents: write, issues: write, actions: write, id-token: write }
-concurrency: { group: "game-${{ github.event.issue.number }}", cancel-in-progress: false }
+concurrency: { group: "game-${{ github.event.issue.number || inputs.issue }}", cancel-in-progress: false }
 jobs:
   work:
     # 저장소 주인의 댓글만, 그리고 /승인 /보류 /기각 으로 시작할 때만 반응
     if: >-
+      github.event_name == 'workflow_dispatch' || (
       !github.event.issue.pull_request &&
       github.event.comment.user.login == github.repository_owner &&
-      (startsWith(github.event.comment.body, '/승인') || startsWith(github.event.comment.body, '/보류') || startsWith(github.event.comment.body, '/기각'))
+      (startsWith(github.event.comment.body, '/승인') || startsWith(github.event.comment.body, '/보류') || startsWith(github.event.comment.body, '/기각')))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      ISSUE: ${{ github.event.issue.number }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       SITE: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
     steps:
@@ -29,11 +35,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tools/labels.sh
 
+      - name: 입력 정리 (버튼 댓글이든 자동 개발이든 같은 모양으로)
+        env:
+          EV_BODY: ${{ github.event.comment.body || inputs.body }}
+        run: |
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "잘못된 이슈 번호"; exit 1; }
+          gh issue view "$ISSUE" --json title,body,labels > /tmp/issue.json
+          put() { local d="EOF_$(openssl rand -hex 8)"; printf '%s<<%s\n%s\n%s\n' "$1" "$d" "$2" "$d" >> "$GITHUB_ENV"; }
+          put BODY "$EV_BODY"
+          put TITLE "$(jq -r .title /tmp/issue.json)"
+          put ISSUE_BODY "$(jq -r .body /tmp/issue.json)"
+          put LABELS "$(jq -c '[.labels[].name]' /tmp/issue.json)"
+          jq -e '.labels[].name | select(. == "자동개발")' /tmp/issue.json >/dev/null && echo "AUTO=1" >> "$GITHUB_ENV" || echo "AUTO=0" >> "$GITHUB_ENV"
+
       - name: 판단 읽기
         id: r
-        env:
-          BODY: ${{ github.event.comment.body }}
-          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
         run: node tools/route.mjs | tee -a "$GITHUB_OUTPUT"
 
       - name: 접수 알림
@@ -59,10 +75,10 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             너는 AI 게임 스튜디오 직원이다. CLAUDE.md, studio/roles/${{ steps.r.outputs.role }}.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
-            맡은 이슈: #${{ github.event.issue.number }} (gh issue view ${{ github.event.issue.number }} --comments 로 읽기)
+            맡은 이슈: #${{ env.ISSUE }} (gh issue view ${{ env.ISSUE }} --comments 로 읽기)
             지금 상황: "${{ steps.r.outputs.mode }}". 대표의 판단과 피드백은 .studio/feedback.md 에 있다.
-            기존 게임 폴더가 있으면 그것을 고친다: node tools/stage.mjs find ${{ github.event.issue.number }}
-            새 게임이면 meta.json 의 issue 를 ${{ github.event.issue.number }} 로 쓴다. 커밋·푸시는 하지 않는다.
+            기존 게임 폴더가 있으면 그것을 고친다: node tools/stage.mjs find ${{ env.ISSUE }}
+            새 게임이면 meta.json 의 issue 를 ${{ env.ISSUE }} 로 쓴다. 커밋·푸시는 하지 않는다.
             커밋·푸시·PR·외부 접속 명령은 막혀 있다. 반영은 다음 단계가 점검 후 한다.
           claude_args: |
             --model claude-sonnet-5-5
@@ -78,7 +94,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             너는 AI 게임 스튜디오의 디자인부다. CLAUDE.md, studio/roles/designer.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
-            맡은 이슈: #${{ github.event.issue.number }}. 방금 제작부가 만든 게임 슬러그는 .studio/slug 에 있다.
+            맡은 이슈: #${{ env.ISSUE }}. 방금 제작부가 만든 게임 슬러그는 .studio/slug 에 있다.
             지금 상황: "${{ steps.r.outputs.mode }}". ${{ steps.r.outputs.mode == '아이디어 보류' && '맛보기라서 가볍게: 화면 검사 1번, 그림은 주인공·적만.' || '' }}
             커밋·푸시는 하지 않는다. 규칙 코드(logic.js)는 고치지 않는다.
           claude_args: |
@@ -95,7 +111,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             너는 AI 게임 스튜디오의 피드백부다. CLAUDE.md, studio/roles/feedback.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
-            맡은 이슈: #${{ github.event.issue.number }}. 게임 슬러그는 .studio/slug 에 있다. 화면 사진은 .studio/shots/ 에 있다.
+            맡은 이슈: #${{ env.ISSUE }}. 게임 슬러그는 .studio/slug 에 있다. 화면 사진은 .studio/shots/ 에 있다.
             코드는 고치지 않는다. feedback.json 과 .studio/summary.md 덧붙이기만 한다.
           claude_args: |
             --model claude-haiku-5-5
@@ -115,9 +131,6 @@ jobs:
 
       - name: 기각된 아이디어 정리
         if: steps.r.outputs.action == 'reject-idea'
-        env:
-          TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           fb="$(sed -n '3,$p' .studio/feedback.md | tr '\n' ' ' | sed 's/(피드백 없음)//')"
           python3 - "$TITLE" "$fb" <<'PY'
@@ -172,7 +185,6 @@ jobs:
           NEXT: ${{ steps.r.outputs.next }}
           SLUG: ${{ steps.ship.outputs.slug }}
           ACTION: ${{ steps.r.outputs.action }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
           # 같은 라벨을 빼고 넣으면 GitHub가 빼 버리므로, 단계가 바뀔 때만 뺀다
           gh issue edit "$ISSUE" --remove-label 작업중 || true
@@ -196,15 +208,20 @@ jobs:
           if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ] || [ "$NEXT" = "해결" ]; then gh issue close "$ISSUE" || true; fi
           if [ "$NEXT" = "정비" ] && [ "${{ steps.r.outputs.stage }}" = "해결" ]; then gh issue reopen "$ISSUE" || true; fi
           if [ "$ACTION" = "reject-idea" ]; then
-            gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '$ISSUE_TITLE' 와 비슷한 것"
+            gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '$TITLE' 와 비슷한 것"
+          fi
+          # 🤖 자동 개발 중이면 다음 라운드 예약 (본문의 [auto:N] = 방금 끝난 라운드)
+          if [ "$AUTO" = 1 ] && [ "$NEXT" = "체험" ]; then
+            n="$(printf '%s' "$BODY" | grep -o '\[auto:[0-9]*\]' | head -1 | tr -dc 0-9)"
+            [ -n "$n" ] && gh workflow run autopilot.yml -f issue="$ISSUE" -f round="$((n + 1))"
           fi
 
       - name: 실패 알림
         if: failure()
-        env: { ISSUE_TITLE: "${{ github.event.issue.title }}" }
         run: |
           gh issue edit "$ISSUE" --remove-label 작업중 || true
+          gh issue edit "$ISSUE" --remove-label 자동개발 || true   # 자동 개발 중이었으면 멈추고 대표에게 넘김
           gh issue comment "$ISSUE" --body "❌ 작업이 중간에 실패했어요. 사이트에는 반영하지 않았어요. [로그 보기]($RUN_URL)
           같은 버튼을 다시 누르면 처음부터 다시 시도해요."
           # 정비 카드 자체의 작업 실패는 다시 정비로 보내지 않음 (무한 반복 방지)
-          case "$ISSUE_TITLE" in "[정비]"*) ;; *) gh workflow run doctor.yml -f run_id="${{ github.run_id }}" || true ;; esac
+          case "$TITLE" in "[정비]"*) ;; *) gh workflow run doctor.yml -f run_id="${{ github.run_id }}" || true ;; esac

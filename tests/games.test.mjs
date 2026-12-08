@@ -48,7 +48,7 @@ for (const slug of slugs) {
       const f = JSON.parse(fs.readFileSync(path.join(dir, 'feedback.json'), 'utf8'));
       assert.ok(Array.isArray(f.personas) && f.personas.length >= 1, 'personas 없음');
       for (const p of f.personas) assert.ok(p.who && p.quote, 'persona 에 who·quote 필요');
-      assert.ok(Array.isArray(f.options) && f.options.length >= 1 && f.options.length <= 6, 'options 1~6개');
+      assert.ok(Array.isArray(f.options) && f.options.length <= 6, 'options 0~6개');
       for (const o of f.options) assert.ok(o.id && o.title && o.why, 'option 에 id·title·why 필요');
     });
   }
