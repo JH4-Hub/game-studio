@@ -5,7 +5,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const P = { time: 60, penalty: 3, bonusTime: 4, base: 100, speedPerSec: 10, parPerFold: 3, stars: [400, 800, 1300] };
+  const P = { time: 60, penalty: 3, bonusTime: 4, base: 100, speedPerSec: 10, parPerFold: 3, stars: [400, 800, 1300], bossEvery: 5, bossLen: 10, bossBase: 200, bossTime: 8, comboStep: 0.25, comboMax: 4, wildFrom: 4 };
+  const WILD = -1; // 무지개 칸: 어떤 색과도 겹쳐진다
+  const isBoss = (level) => level % P.bossEvery === 0;
 
   function makeRng(seed) { // mulberry32
     let a = seed >>> 0;
@@ -22,8 +24,14 @@
     const n = strip.length;
     if (i < 1 || i > n - 1) return null;
     const m = Math.min(i, n - i);
-    for (let k = 0; k < m; k++) if (strip[i - 1 - k] !== strip[i + k]) return null;
-    return i <= n - i ? strip.slice(i) : strip.slice(0, i);
+    for (let k = 0; k < m; k++) { const a = strip[i - 1 - k], b = strip[i + k]; if (a !== b && a !== WILD && b !== WILD) return null; }
+    const out = i <= n - i ? strip.slice(i) : strip.slice(0, i);
+    // 와일드(무지개) 칸은 겹친 칸의 색을 이어받는다
+    for (let k = 0; k < m; k++) {
+      const a = strip[i - 1 - k], b = strip[i + k];
+      if (i <= n - i ? a !== WILD && b === WILD : a === WILD && b !== WILD) out[i <= n - i ? k : i - 1 - k] = i <= n - i ? a : b;
+    }
+    return out;
   }
   // 접을 수 있는 선 목록
   function validFolds(strip) {
@@ -35,9 +43,10 @@
 
   // 풀 수 있는 띠 만들기: 목표 길이의 띠에서 거꾸로 펼친다
   function makeLevel(level, rand) {
+    const boss = isBoss(level);
     const colors = Math.min(2 + (level >= 3 ? 1 : 0) + (level >= 7 ? 1 : 0), 4);
-    const target = level < 2 ? 2 : (level < 6 ? 2 + Math.floor(rand() * 2) : 3);
-    const len = Math.min(5 + Math.floor(level / 2), 9);
+    const target = boss ? 2 : (level < 2 ? 2 : (level < 6 ? 2 + Math.floor(rand() * 2) : 3));
+    const len = boss ? P.bossLen : Math.min(5 + Math.floor(level / 2), 9);
     let strip = [];
     for (let i = 0; i < target; i++) {
       let c; do { c = Math.floor(rand() * colors); } while (i && c === strip[i - 1] && colors > 1);
@@ -50,11 +59,17 @@
       else strip = strip.concat(strip.slice(strip.length - k).reverse());
       steps++;
     }
-    return { strip, target, par: Math.max(1, steps) * P.parPerFold, colors };
+    // 무지개 칸: 풀이 순서는 그대로 유효하다(와일드는 아무 색과 겹침)
+    let wilds = 0;
+    if (level >= P.wildFrom) {
+      const want = boss ? 2 : 1 + (level >= 9 ? 1 : 0);
+      for (let g = 0; g < 30 && wilds < want; g++) { const k = Math.floor(rand() * strip.length); if (strip[k] !== WILD) { strip[k] = WILD; wilds++; } }
+    }
+    return { strip, target, par: Math.max(1, steps) * P.parPerFold, colors, boss, wilds };
   }
 
   function newRun(seed) {
-    const s = { seed, rand: makeRng(seed), time: P.time, score: 0, solved: 0, wrong: 0, level: 1, over: false, folds: 0, clean: 0, cleanStreak: 0 };
+    const s = { seed, rand: makeRng(seed), time: P.time, score: 0, solved: 0, wrong: 0, level: 1, over: false, folds: 0, clean: 0, cleanStreak: 0, combo: 0 };
     nextLevel(s);
     return s;
   }
@@ -64,14 +79,16 @@
   function tryFold(s, i) {
     if (s.over) return { ok: false };
     const r = fold(s.strip, i);
-    if (!r) { s.wrong++; s.clean = 0; s.time = Math.max(0, s.time - P.penalty); if (s.time <= 0) s.over = true; return { ok: false }; }
+    if (!r) { s.wrong++; s.clean = 0; s.combo = 0; s.time = Math.max(0, s.time - P.penalty); if (s.time <= 0) s.over = true; return { ok: false }; }
     s.strip = r; s.folds++;
     if (!isSolved(r, s.cur.target)) return { ok: true, solved: false };
     const bonus = Math.max(0, Math.round((s.cur.par - s.levelTime) * P.speedPerSec));
-    const gain = P.base + bonus;
-    s.score += gain; s.solved++; s.clean++; s.cleanStreak = Math.max(s.cleanStreak, s.clean); s.level++; s.time += P.bonusTime;
+    const boss = s.cur.boss, mult = 1 + P.comboStep * Math.min(s.combo, P.comboMax);
+    const gain = Math.round(((boss ? P.bossBase : P.base) + bonus) * mult);
+    s.score += gain; s.solved++; s.clean++; s.cleanStreak = Math.max(s.cleanStreak, s.clean); s.level++; s.time += boss ? P.bossTime : P.bonusTime;
+    s.combo++; s.bestCombo = Math.max(s.bestCombo || 0, s.combo);
     nextLevel(s);
-    return { ok: true, solved: true, gain, bonus };
+    return { ok: true, solved: true, gain, bonus, mult, boss };
   }
   function tick(s, dt) {
     if (s.over) return;
@@ -131,5 +148,5 @@
     return list.map((e, i) => Object.assign({ rank: i + 1 }, e));
   }
 
-  return { SKINS, QUEST_POOL, dayKey, dailyQuests, questValue, coinsFor, rivals, ranking, P, makeRng, fold, validFolds, isSolved, makeLevel, newRun, tryFold, tick, stars };
+  return { WILD, isBoss, SKINS, QUEST_POOL, dayKey, dailyQuests, questValue, coinsFor, rivals, ranking, P, makeRng, fold, validFolds, isSolved, makeLevel, newRun, tryFold, tick, stars };
 });

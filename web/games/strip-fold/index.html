@@ -27,6 +27,7 @@
   .line:active::before { background:var(--a3); width:4px; left:18px; }
   .foe { position:absolute; top:0; width:58px; height:58px; margin-left:-29px; pointer-events:none; animation:foe .9s ease forwards; }
   @keyframes foe { 0% { opacity:0; transform:translateY(-24px) scale(.6); } 20% { opacity:1; transform:translateY(0) scale(1.08); } 75% { opacity:1; } 100% { opacity:0; transform:translateY(-10px); } }
+  .cell.wild { background:conic-gradient(#ef476f,#ffd166,#06d6a0,#118ab2,#9b7bff,#ef476f); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; text-shadow:0 1px 3px #0008; }
   .hint { text-align:center; font-size:14px; color:var(--dim); margin:0; }
   .cover-hero { width:96px; height:96px; display:block; margin:0 auto 4px; }
   .overlay .card p { margin:0; }
@@ -56,13 +57,14 @@
   <div class="info"><span>⏱ <b id="time">60</b>초</span><span>푼 띠 <b id="solved">0</b></span><span>★ <b id="stars">0</b>/3</span></div>
   <section class="card">
     <div class="info" style="margin-bottom:6px"><span>목표: <b id="target"></b>칸 이하로 접기</span><span>⚡ 보너스 <b id="bonus">0</b></span></div>
+    <div class="info" style="margin-bottom:6px;min-height:18px"><span id="tag"></span><span id="combo" style="color:var(--a3);font-weight:800"></span></div>
     <div id="stage"></div>
     <p class="hint">점선을 탭하면 짧은 쪽이 접혀요 · 겹치는 칸은 같은 색이어야 해요</p>
   </section>
   <details class="howto card"><summary>규칙 보기</summary>
     <p>60초 안에 색 띠를 최대한 많이 접으세요. 칸 사이 점선을 탭하면 짧은 쪽이 접히며 반대편 위에 겹쳐요.
     겹치는 칸의 색이 다르면 접히지 않고 시간이 3초 줄어요. 띠를 목표 칸 수 이하로 만들면 클리어(+4초).
-    빨리 풀수록 보너스 점수! ★ 400 / 800 / 1300점.</p></details>
+    빨리 풀수록 보너스 점수! 실수 없이 연속으로 풀면 🔥콤보 배율(최대 ×2). ✦ 무지개 칸은 어떤 색과도 겹쳐요. 5번째마다 👑 보스 띠(긴 띠, 점수 2배, +8초). ★ 400 / 800 / 1300점.</p></details>
 </main>
 <div class="overlay" id="cover"><div class="card">
   <img class="cover-hero" src="art/hero.svg" alt="">

@@ -24,7 +24,7 @@
   }
   function cellEl(c, left, cw) {
     const e = document.createElement('div');
-    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; e.style.background = COLORS[c];
+    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; if (c === L.WILD) { e.classList.add('wild'); e.textContent = '✦'; } else e.style.background = COLORS[c];
     return e;
   }
   // playable=false 는 시작 전 구경용 띠 (접기 선 버튼을 만들지 않는다)
@@ -36,12 +36,14 @@
     if (playable) {
       for (let i = 1; i < n; i++) {
         const b = document.createElement('button');
-        b.className = 'line'; b.style.left = (x0 + i * cw) + 'px'; b.setAttribute('aria-label', i + '번째 선 접기');
+        b.className = 'line'; b.style.width = Math.min(40, cw) + 'px'; b.style.marginLeft = -Math.min(40, cw) / 2 + 'px'; b.style.left = (x0 + i * cw) + 'px'; b.setAttribute('aria-label', i + '번째 선 접기');
         b.addEventListener('click', () => onFold(i, b));
         stage.appendChild(b);
       }
     }
     $('target').textContent = s.cur.target;
+    $('tag').textContent = (s.cur.boss ? '👑 보스 띠! 점수 2배·+8초' : s.cur.wilds ? '✦ 무지개 칸은 어떤 색과도 겹쳐요' : '') ;
+    $('combo').textContent = s.combo ? '🔥 콤보 ×' + (1 + L.P.comboStep * Math.min(s.combo, L.P.comboMax)).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') : '';
   }
 
   // 화면 가운데 위쪽(또는 주어진 요소 위)에 글자 띄우기
@@ -89,7 +91,7 @@
         J.sfx('up');
         const r = stage.getBoundingClientRect();
         J.burst(r.left + r.width / 2, r.top + 94, COLORS[(s.solved - 1) % 4], 26);
-        popAt('+' + res.gain + (res.bonus ? ' ⚡' + res.bonus : ''), '#ffe066');
+        popAt((res.boss ? '👑 ' : '') + '+' + res.gain + (res.bonus ? ' ⚡' + res.bonus : '') + (res.mult > 1 ? ' 🔥×' + res.mult : ''), '#ffe066');
       } else {
         J.sfx('tap');
       }
@@ -132,7 +134,7 @@
     M.coins += gain; saveM();
     $('ctitle').textContent = '시간 끝!';
     $('cbig').textContent = s.score + '점';
-    $('ctext').innerHTML = `${'★'.repeat(st)}${'☆'.repeat(3 - st)}<br>푼 띠 ${s.solved}개 · 잘못 접기 ${s.wrong}번<br>최고 ${best}점 · 오늘 최고 ${M.dayBest}점<br>💎 +${gain}${qtxt}`;
+    $('ctext').innerHTML = `${'★'.repeat(st)}${'☆'.repeat(3 - st)}<br>푼 띠 ${s.solved}개 · 잘못 접기 ${s.wrong}번<br>최고 콤보 ${s.bestCombo || 0}<br>최고 ${best}점 · 오늘 최고 ${M.dayBest}점<br>💎 +${gain}${qtxt}`;
     $('cover').hidden = false;
     J.sfx('lose');
   }
