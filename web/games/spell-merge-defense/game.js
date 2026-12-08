@@ -16,8 +16,7 @@
     try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.spells)) return Object.assign(d, o); } catch (e) { /* 저장 없음 */ }
     return d;
   }
-  const BOT = /[?&]bot\b/.test(location.search); // 봇 보기 중엔 코인·해금을 저장하지 않음
-  function persist() { if (BOT) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 저장 못 해도 진행 */ } }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 저장 못 해도 진행 */ } }
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -481,40 +480,8 @@
     s = L.newRun(P, (Math.random() * 2 ** 31) | 0, { pool: save.spells, map: mapId });
     sel = []; tgt = 0; busy = false; bossSeen = false; if (!$('bookBox2').hidden) toggleBook($('bookTog2'), $('bookBox2'), false); show('game'); render([0, 1, 2, 3, 4]);
   };
-  $('watchBot').onclick = () => { location.search = '?bot'; };
   $('again').onclick = () => { renderHome(); show('home'); };
   $('snd').onclick = () => { $('snd').textContent = J.mute() ? '🔇' : '🔊'; };
-
-  // 🤖 봇 플레이 다시보기 (?bot): 밸런스 봇과 같은 판단으로 진짜 버튼을 누름
-  let plan = null, botNote = '';
-  window.GameBot = {
-    next() {
-      const B = window.SpellDefenseSim;
-      if (!B || !P) return 'wait';
-      if (!$('home').hidden) { botNote = '새 판 시작'; return $('start'); }
-      if (!s || busy) return 'wait';
-      if (s.phase !== 'play') {
-        botNote = s.phase === 'won' ? `🏆 봇이 ${s.turn}턴 만에 문을 지켰어요 (하트 ${s.hearts})` : `💥 봇이 ${s.turn}턴에 뚫렸어요 (처치 ${s.kills})`;
-        return null;
-      }
-      if (!plan || !sel.length) plan = B.choose(s, 3);
-      const want = plan.merge ? [plan.merge.i, plan.merge.j] : [plan.shoot];
-      const hand = document.querySelectorAll('#hand .sp');
-      const extra = sel.find((i) => !want.includes(i));
-      if (extra !== undefined) { botNote = '고른 걸 바꿔요'; return hand[extra]; }
-      const miss = want.find((i) => !sel.includes(i));
-      if (miss !== undefined) {
-        const sp = s.hand[miss];
-        botNote = plan.merge ? `멀리 있으니 합성해서 강하게 (${L.ELEMENTS[sp.el].name} ${sp.power})` : `가까운 도깨비에게 ${L.ELEMENTS[sp.el].name} ${sp.power} 쏘기`;
-        return hand[miss];
-      }
-      const btn = plan.merge ? $('mergeBtn') : $('shootBtn');
-      plan = null;
-      return btn;
-    },
-    say: () => botNote,
-    restart() { renderHome(); show('home'); },
-  };
 
   (async function init() {
     save = loadSave();
