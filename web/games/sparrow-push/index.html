@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>참새 밀치기</title>
+<meta name="description" content="전깃줄 위 참새를 밀어 같은 색끼리 모으는 2분 정렬 퍼즐">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  body { margin:0; background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 75%); color:var(--ink);
+         font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  .moon { position:absolute; right:14px; top:8px; width:34px; height:34px; border-radius:50%; background:#fff3c4; box-shadow:-9px 0 0 0 var(--bg2) inset; opacity:.8; pointer-events:none; }
+  h1 { margin:0; font-size:20px; letter-spacing:-.5px; }
+  .stat { text-align:center; line-height:1.15; }
+  .stat small { display:block; font-size:12px; color:var(--dim); font-weight:600; }
+  .stat b { font-size:22px; } .stat.mv b { color:var(--a3); font-size:30px; }
+  .board { position:relative; width:100%; height:320px; margin:2px 0; }
+  .wire { position:absolute; left:0; right:0; height:0; }
+  .wire::before { content:""; position:absolute; left:-14px; right:-14px; top:0; border-top:3px solid #0008; border-radius:3px; box-shadow:0 2px 0 #fff2; }
+  .wire.warn { animation:wob .5s infinite; }
+  .wire.warn::before { border-top-color:var(--a1); }
+  @keyframes wob { 25%{transform:translateY(-3px)} 75%{transform:translateY(3px)} }
+  .wtag { position:absolute; right:0; top:-66px; font-size:12px; font-weight:800; color:var(--a1); background:#0007; padding:2px 8px; border-radius:10px; pointer-events:none; white-space:nowrap; }
+  .pole { position:absolute; top:-14px; width:8px; bottom:-10px; background:#0006; border-radius:4px; }
+  .bird { position:absolute; width:20%; height:58px; margin-left:-10%; padding:0; border:0; background:none; cursor:pointer; touch-action:manipulation;
+          transition:left .22s cubic-bezier(.3,1.4,.5,1), top .22s cubic-bezier(.3,1.4,.5,1), transform .3s, opacity .5s; }
+  .bird img { width:100%; height:100%; display:block; overflow:visible; pointer-events:none; }
+  .bird:active img { transform:scale(.9); }
+  .legend { padding:10px 14px; }
+  .legend h3 { margin:0 0 8px; font-size:14px; color:var(--dim); }
+  .lg-row { display:flex; gap:6px; justify-content:space-between; }
+  .lg { width:52px; height:40px; display:block; }
+  .lg img { width:100%; height:100%; display:block; }
+  .bird.new { animation:pop-in .4s ease both; }
+  @keyframes pop-in { from{ transform:scale(0) translateY(-30px); opacity:0 } to{ transform:none; opacity:1 } }
+  .bird.fly { pointer-events:none; opacity:0; transform:translate(var(--dx,0px),-230px) rotate(var(--rot,20deg)) scale(.7); transition:transform .8s ease-in, opacity .8s ease-in; }
+  .hint { text-align:center; font-size:13px; color:var(--dim); margin:2px 0; }
+  .mute { position:absolute; left:6px; top:6px; z-index:5; min-height:36px; padding:0 10px; font-size:16px; background:#0005; color:#fff; border:0; border-radius:10px; cursor:pointer; }
+  .kit .overlay.hide { display:none; }
+  .kit details.howto { padding:10px 14px; } .kit details.howto p { margin:6px 0; }
+  html.land .board { height:300px; }
+  html.land .hint { font-size:13px; }
+  html.land details.howto { max-height:170px; overflow:auto; }
+</style>
+</head>
+<body class="kit pal-night">
+<main class="stage">
+ <div class="zone-play">
+  <div class="hud">
+    <h1 id="title"></h1>
+    <div class="stat mv"><small id="lMoves"></small><b id="moves"></b></div>
+    <div class="stat"><small id="lScore"></small><b id="score"></b></div>
+  </div>
+  <div class="hud"><span class="dim" id="windIn"></span><span class="dim" id="best"></span></div>
+  <div class="board" id="board"></div>
+  <p class="hint" id="hint"></p>
+ </div>
+ <div class="zone-side">
+  <details class="howto card" id="howto"><summary id="rulesTitle"></summary><div id="rules"></div></details>
+  <div class="card legend"><h3 id="legendTitle"></h3><div class="lg-row" id="legendBirds"></div></div>
+  <button class="btn ghost wide" id="mute"></button>
+ </div>
+</main>
+<div class="overlay hide" id="end">
+  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><button class="btn a1 wide" id="again"></button></div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

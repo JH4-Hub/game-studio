@@ -1,0 +1,136 @@
+// 참새 밀치기 — 게임 규칙 (화면 없음: 브라우저와 Node 시뮬레이터가 같은 코드를 씀)
+// 판 = 전깃줄 wires 줄 × 줄당 lineLen 칸. 칸은 한 줄로 이어 번호(0..)를 매김: 줄 끝 다음은 다음 줄 처음.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SparrowPushLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  function shuffle(rand, arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+
+  const wireOf = (s, i) => Math.floor(i / s.P.lineLen);
+  const wireSlots = (s, w) => s.slots.slice(w * s.P.lineLen, (w + 1) * s.P.lineLen);
+
+  // 줄이 정리됐나: 참새가 flockMin 마리 이상이고 모두 같은 색
+  function wireDone(s, w) {
+    const birds = wireSlots(s, w).filter(Boolean);
+    return birds.length >= s.P.flockMin && birds.every((b) => b.c === birds[0].c);
+  }
+  const doneWires = (s) => Array.from({ length: s.P.wires }, (_, w) => w).filter((w) => wireDone(s, w));
+
+  function newBird(s, c) { return { id: s.nextId++, c }; }
+
+  function newRun(P, seed) {
+    const s = { P, seed, rand: makeRng(seed), slots: [], nextId: 1, moves: P.startMoves, pushes: 0,
+      score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, lastColor: -1 };
+    const n = P.wires * P.lineLen;
+    // 정리된 판에서 시작해 scramble 번 거꾸로 섞는다 → 반드시 풀 수 있고, 어려움은 scramble 로 조절
+    for (let tries = 0; tries < 200; tries++) {
+      s.slots = Array(n).fill(null);
+      for (let w = 0; w < P.wires; w++) for (let k = 0; k < P.flockMin; k++) s.slots[w * P.lineLen + k] = newBird(s, w);
+      let steps = 0, guard = 0;
+      while (steps < P.scramble && guard++ < 500) {
+        const cand = []; s.slots.forEach((b, i) => { if (b && target(s, i, 1)) cand.push(i); });
+        const i = cand[Math.floor(s.rand() * cand.length)];
+        const t = target(s, i, s.rand() < 0.5 ? -1 : 1);
+        for (let k = t.to; k !== i; k -= t.dir) s.slots[k] = s.slots[k - t.dir];
+        s.slots[i] = null; steps++;
+      }
+      if (doneWires(s).length === 0) break;
+    }
+    s.windWire = Math.floor(s.rand() * P.wires);
+    return s;
+  }
+
+  // 탭한 칸 i 의 참새가 어느 빈 칸으로 밀리나. 양쪽이 같으면 pref(-1 왼쪽 / 1 오른쪽)
+  function target(s, i, pref) {
+    if (!s.slots[i]) return null;
+    let l = -1, r = -1;
+    for (let k = i - 1; k >= 0; k--) if (!s.slots[k]) { l = k; break; }
+    for (let k = i + 1; k < s.slots.length; k++) if (!s.slots[k]) { r = k; break; }
+    if (l < 0 && r < 0) return null;
+    let dir;
+    if (l < 0) dir = 1; else if (r < 0) dir = -1;
+    else if (i - l < r - i) dir = -1; else if (r - i < i - l) dir = 1; else dir = pref === -1 ? -1 : 1;
+    return { dir, to: dir === 1 ? r : l };
+  }
+
+  // 새 참새 보충: 이 줄들이 날아간 뒤 빈 곳에 새 색 참새 flockMin 마리가 앉는다
+  function refill(s) {
+    const used = new Set(s.slots.filter(Boolean).map((b) => b.c));
+    const pool = [];
+    for (let c = 0; c < s.P.colors; c++) if (!used.has(c) && c !== s.lastColor) pool.push(c);
+    if (!pool.length) for (let c = 0; c < s.P.colors; c++) if (!used.has(c)) pool.push(c);
+    const c = pool.length ? pool[Math.floor(s.rand() * pool.length)] : Math.floor(s.rand() * s.P.colors);
+    s.lastColor = c;
+    const empties = [];
+    s.slots.forEach((b, i) => { if (!b) empties.push(i); });
+    const placed = [];
+    for (let k = 0; k < s.P.flockMin && empties.length; k++) {
+      const j = Math.floor(s.rand() * empties.length);
+      const i = empties.splice(j, 1)[0];
+      s.slots[i] = newBird(s, c); placed.push(i);
+    }
+    return placed;
+  }
+
+  // 바람: 한 줄이 통째로 오른쪽으로 한 칸 돌아감
+  function blow(s, w) {
+    const L = s.P.lineLen, a = wireSlots(s, w);
+    const rot = [a[L - 1], ...a.slice(0, L - 1)];
+    rot.forEach((b, k) => { s.slots[w * L + k] = b; });
+  }
+
+  // 탭 처리. opts.noRefill: 봇이 미리 계산해 볼 때 (난수 안 씀)
+  function push(s, i, pref, opts) {
+    if (s.moves <= 0) return { ok: false };
+    const t = target(s, i, pref);
+    if (!t) return { ok: false };
+    const o = opts || {};
+    const moved = [];
+    for (let k = t.to; k !== i; k -= t.dir) { s.slots[k] = s.slots[k - t.dir]; moved.push({ id: s.slots[k].id, from: k - t.dir, to: k }); }
+    s.slots[i] = null;
+    s.moves--; s.pushes++;
+    const r = { ok: true, dir: t.dir, moved, cleared: [], placed: [], wind: null };
+    const done = doneWires(s);
+    if (done.length) {
+      r.cleared = done.map((w) => ({ wire: w, color: wireSlots(s, w).find(Boolean).c, ids: wireSlots(s, w).filter(Boolean).map((b) => b.id) }));
+      for (const w of done) for (let k = 0; k < s.P.lineLen; k++) s.slots[w * s.P.lineLen + k] = null;
+      s.cleared += done.length; s.score += done.length * s.P.clearScore * done.length; s.moves += done.length * s.P.clearBonus;
+      if (!o.noRefill) for (let k = 0; k < done.length; k++) { for (let tries = 0; tries < 8; tries++) { const p = refill(s); r.placed.push(...p); if (!doneWires(s).length) break; for (const i2 of p) s.slots[i2] = null; r.placed = r.placed.filter((x) => !p.includes(x)); } }
+    }
+    s.windIn--;
+    if (s.windIn <= 0) {
+      blow(s, s.windWire);
+      r.wind = { wire: s.windWire };
+      s.windIn = s.P.windEvery;
+      s.windWire = o.noRefill ? (s.windWire + 1) % s.P.wires : Math.floor(s.rand() * s.P.wires);
+    }
+    return r;
+  }
+
+  const over = (s) => s.moves <= 0;
+  // 바람 예고: 다음 밀기 뒤에 바람이 분다
+  const windWarning = (s) => (s.windIn <= 1 ? s.windWire : -1);
+
+  return { makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
+});
