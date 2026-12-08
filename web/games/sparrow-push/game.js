@@ -4,7 +4,7 @@
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
   const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff', '#ff9f43'];
-  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null, shareLine = '', runMax = 0, runMaxSnap = 0, bestPush = Juice.load('bestPush', 0);
+  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null, shareLine = '', runMax = 0, runMaxSnap = 0, bestPush = Juice.load('bestPush', 0), streakNow = false;
   const GOAL = 2;
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -71,6 +71,11 @@
     $('mission').textContent = s.mission ? T('mission' + s.mission.kind, Math.max(0, s.mission.until - s.pushes), s.P.missionBonus) : ''; $('mission').classList.toggle('urgent', !!s.mission && s.mission.until - s.pushes <= 1);
     $('undo').textContent = T('undo', undoLeft); $('undo').disabled = !(undoLeft > 0 && undoSnap) || locked;
     $('myCode').value = L.encodeChallenge(s.seed, chal ? chal.pushes : daily ? Juice.load('daily:' + today(), 0) : 0);
+    const sv = L.liveStreak(Juice.load('streak', 0), Juice.load('streakDay', 0), today());
+    $('streak').textContent = sv > 0 ? T('streak', sv) : T('streakNone');
+    const lc = !L.over(s) && s.moves <= 3 ? L.clearableWires(s) : [];
+    $('last3').textContent = lc.length ? T('lastThree') : '';
+    wireEls.forEach((w, k) => w.classList.toggle('last3', lc.includes(k)));
     const ww = L.windWarning(s);
     wireEls.forEach((w, k) => { w.classList.toggle('warn', ww.includes(k)); tags[k].hidden = !ww.includes(k); });
   }
@@ -169,6 +174,8 @@
     setTimeout(() => {
       $('endPush').textContent = T('endPush', runMax, bestPush, isBestPush && runMax > 0);
       $('shareMsg').textContent = '';
+      const sv = L.liveStreak(Juice.load('streak', 0), Juice.load('streakDay', 0), today());
+      $('endStreak').textContent = sv > 0 ? (daily && streakNow ? T('streakNew', sv) : T('streak', sv)) : T('streakNone');
       Juice.sfx(s.cleared ? 'win' : 'lose');
       $('endTitle').textContent = T('endTitle');
       $('endText').textContent = T('endText', s.cleared, s.score, best, isBest && s.score > 0);
@@ -180,6 +187,11 @@
   function start(mode) {
     daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false; runMax = 0; runMaxSnap = 0;
     undoLeft = 1; undoSnap = null;
+    if (daily) { // 오늘의 배치를 시작하면 연속 기록 갱신 (하루 빠지면 1부터, 벌은 없음)
+      const last = Juice.load('streakDay', 0), n = L.nextStreak(Juice.load('streak', 0), last, today());
+      streakNow = last !== today();
+      Juice.save('streak', n); Juice.save('streakDay', today());
+    } else streakNow = false;
     s = L.newRun(P, chal ? chal.seed : daily ? today() : (Math.random() * 2 ** 31) | 0);
     locked = false; $('end').classList.add('hide');
     buildBoard(); render(); showFinger();

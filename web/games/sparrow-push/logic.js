@@ -189,9 +189,37 @@
     return r;
   }
 
+  // 지금 한 번 밀면 정리되는 줄들 (남은 밀기가 적을 때 화면이 흰 테두리로 알려 줌). 상태는 건드리지 않고 복사본으로 계산
+  function clearableWires(s) {
+    const out = new Set();
+    s.slots.forEach((b, i) => {
+      if (!b || !target(s, i, 1)) return;
+      [-1, 1].forEach((pref) => {
+        const c = Object.assign({}, s, { slots: s.slots.map((x) => x && { id: x.id, c: x.c }) });
+        const r = push(c, i, pref, { noRefill: true });
+        if (r.ok) r.cleared.forEach((x) => out.add(x.wire));
+      });
+    });
+    return Array.from(out).sort((a, b) => a - b);
+  }
+
+  // 연속 기록: 오늘의 배치를 한 날짜(YYYYMMDD) 기준. 어제까지 이어졌으면 +1, 오늘 이미 했으면 그대로, 하루 이상 빠지면 1부터
+  function dayNum(d) { return Math.round(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 86400000); }
+  function nextStreak(prev, lastDay, today) {
+    if (!lastDay) return 1;
+    const gap = dayNum(today) - dayNum(lastDay);
+    if (gap === 0) return Math.max(prev, 1);
+    return gap === 1 ? prev + 1 : 1;
+  }
+  // 오늘 기준으로 보여 줄 연속 일수: 어제나 오늘 했으면 유지, 더 오래됐으면 0
+  function liveStreak(prev, lastDay, today) {
+    if (!lastDay) return 0;
+    return dayNum(today) - dayNum(lastDay) <= 1 ? prev : 0;
+  }
+
   const over = (s) => s.moves <= 0;
   // 바람 예고: 다음 밀기 뒤에 바람이 분다
   const windWarning = (s) => (s.windIn <= 1 ? windWires(s) : []);
 
-  return { snapshot, restore, encodeChallenge, decodeChallenge, windWires, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
+  return { snapshot, restore, encodeChallenge, decodeChallenge, windWires, clearableWires, nextStreak, liveStreak, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
 });

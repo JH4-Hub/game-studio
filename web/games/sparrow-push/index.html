@@ -18,6 +18,8 @@
   .board { position:relative; width:100%; height:320px; margin:2px 0; }
   .wire { position:absolute; left:0; right:0; height:0; }
   .wire::before { content:""; position:absolute; left:-14px; right:-14px; top:0; border-top:3px solid #0008; border-radius:3px; box-shadow:0 2px 0 #fff2; }
+  .wire.last3::before { border-top:4px solid #fff; box-shadow:0 0 8px 2px #fffc; }
+  .streak { color:#ffb36b; font-weight:800; }
   .wire.warn { animation:wob .5s infinite; }
   .wire.warn::before { border-top-color:var(--a1); }
   @keyframes wob { 25%{transform:translateY(-3px)} 75%{transform:translateY(3px)} }
@@ -46,7 +48,7 @@
   .mission { text-align:center; font-size:15px; font-weight:800; color:var(--a2); background:#0005; border-radius:10px; margin:2px 0; padding:4px 8px; min-height:20px; }
   .mission.urgent { color:var(--a1); }
   .goal { text-align:center; font-size:13px; color:var(--a3); margin:0; min-height:16px; }
-  .hint { text-align:center; font-size:13px; color:var(--dim); margin:2px 0; }
+  .hint { text-align:center; font-size:15px; color:#cfc8e6; margin:2px 0; }
   .mute { position:absolute; left:6px; top:6px; z-index:5; min-height:36px; padding:0 10px; font-size:16px; background:#0005; color:#fff; border:0; border-radius:10px; cursor:pointer; }
   .kit .overlay.hide { display:none; }
   .kit details.howto { padding:10px 14px; } .kit details.howto p { margin:6px 0; }
@@ -58,7 +60,7 @@
   html.land .chal { padding:6px 10px; } html.land .legend { padding:6px 10px; } html.land .legend h3 { margin-bottom:4px; }
   html.land .board { height:300px; }
   html.land .moon { right:auto; left:186px; top:2px; width:30px; height:30px; }
-  html.land .hint { font-size:13px; }
+  html.land .hint { font-size:14px; }
   html.land details.howto { max-height:150px; overflow:auto; }
   html.land details.howto p { font-size:13px; line-height:1.45; margin:4px 0; }
 </style>
@@ -72,6 +74,7 @@
     <div class="stat"><small id="lScore"></small><b id="score"></b></div>
   </div>
   <div class="hud"><span class="dim" id="windIn"></span><span class="dim" id="best"></span></div>
+  <div class="hud"><span class="streak" id="streak"></span><span class="dim" id="last3"></span></div>
   <div class="board" id="board"></div>
   <p class="first-hint" id="firstHint" hidden></p>
   <p class="mission" id="mission"></p>
@@ -91,7 +94,7 @@
  </div>
 </main>
 <div class="overlay hide" id="end">
-  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><p id="endPush"></p><button class="btn a3 wide" id="share"></button><p id="shareMsg" class="dim"></p><button class="btn a1 wide" id="again"></button><button class="btn a2 wide" id="dailyAgain"></button></div>
+  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><p id="endPush"></p><p id="endStreak" class="streak"></p><button class="btn a3 wide" id="share"></button><p id="shareMsg" class="dim"></p><button class="btn a1 wide" id="again"></button><button class="btn a2 wide" id="dailyAgain"></button></div>
 </div>
 <script src="../../shared/layout.js"></script>
 <script src="../../shared/juice.js"></script>
