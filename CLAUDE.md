@@ -26,6 +26,7 @@
 | `game.js` | 화면·입력·연출. 규칙은 logic.js 를 부른다 |
 | `balance.json` | 조절 가능한 수치(min/max/step/tune) + 목표 지표(targets) + 시뮬레이션 설정 |
 | `sim.js` | (밸런스 단계부터) 봇 자동 플레이. `simulate(params, {runs, seed})` → 숫자 지표 객체. 브라우저에서도 불러지게 (봇 플레이 다시보기) |
+| `text.js` | 화면에 보이는 모든 글자 (지금은 한국어만, 출시 때 영어 추가) — `T('키')` 로 부름 |
 | `devlog.md` | 버전마다 무엇을 왜 바꿨는지 |
 | `art.md`, `art/*.svg` | (디자인부) 아트 가이드와 그림 |
 | `shot.png` | (디자인부) 앱 카드에 붙는 실제 화면 사진 — `node tools/shot.mjs <슬러그> --save` |

@@ -4,6 +4,16 @@
 제작부는 **규칙(logic.js)과 동작하는 화면 뼈대**까지 책임진다. 그 다음 🎨 디자인부가 그림·연출·화면 검사를, 💬 피드백부가 리뷰·개선안을 맡는다.
 그래서 화면은 공통 키트(`web/shared/kit.css`, `juice.js`, `layout.js`)로 빠르게 세우고, 그림을 오래 다듬지 않는다.
 
+## 화면 글자는 한곳에 (나중에 영어 지원용)
+- 화면에 보이는 모든 글자(제목·버튼·안내·결과·규칙 설명)는 `text.js` 한 파일에 모은다. 지금은 한국어만 쓴다 (번역은 출시 단계에서).
+  ```js
+  // text.js
+  window.TEXT = { ko: { title: '주문 디펜스', start: '시작', win: '문을 지켰어요!', left: (n) => `남은 도깨비 ${n}` } };
+  window.T = (k, ...a) => { const v = window.TEXT.ko[k]; return typeof v === 'function' ? v(...a) : v; };
+  ```
+- game.js·index.html 에 한국어를 직접 쓰지 말고 `T('start')` 로 부른다 (index.html 의 글자는 game.js 가 시작할 때 채운다).
+- 기존 게임은 고칠 때 손대는 부분부터 옮긴다.
+
 ## 화면 배치: 세로·가로 둘 다 (필수)
 한 게임을 휴대폰 세로(토스·구글 플레이)와 가로 16:9(웹 포털 CrazyGames 등)에 모두 낸다.
 - `<script src="../../shared/layout.js"></script>` 를 넣고, `<main class="stage">` 안을 두 구역으로 나눈다:
