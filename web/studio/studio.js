@@ -35,7 +35,7 @@
   let registry = { repo: '', games: [] };
   let ranks = {};
   let issues = [];
-  let tab = 'todo';
+  let tab = 'todo', todoFilter = '전체';
   let count = 3;
   const picked = new Set();
   const commentsCache = {};
@@ -246,11 +246,17 @@
         ${c.stage !== '보관' ? '<button class="btn no" data-d="기각">🗑 기각</button>' : ''}
       </div>
       <p class="hint">${esc(BUTTON_HELP[c.stage])}</p><p class="msg"></p>` : '';
-    return `<div class="card game" data-n="${c.number}">
-      <div class="head"><span class="pill s-${esc(c.stage)}">${STAGE_ICON[c.stage] || ''} ${esc(c.stage)}</span>
-        ${c.auto ? '<span class="pill"><span class="spin"></span> 🤖 자동 개발 중</span>' : c.working ? '<span class="pill"><span class="spin"></span> AI 작업 중</span>' : ''}<span class="dim small">#${c.number}</span></div>
-      <div class="title">${esc(c.meta ? c.meta.title : c.title)}</div>
-      ${c.state === 'open' && ranks[c.number] ? `<div class="rank">${['🥇', '🥈', '🥉'][ranks[c.number].rank - 1] || '🏅'} 추천 ${ranks[c.number].rank}위 · ${esc(ranks[c.number].reason)}</div>` : ''}
+    const rk = c.state === 'open' && ranks[c.number];
+    const medal = rk ? (['🥇', '🥈', '🥉'][rk.rank - 1] || '🏅') : '';
+    const badge = c.auto ? '<span class="spin"></span> 🤖 자동 개발 중' : c.working ? '<span class="spin"></span> AI 작업 중' : '';
+    // 접힌 상태: 아이콘 + 제목 한 줄 (+ 추천 순위·작업 표시). 누르면 아래 내용이 펼쳐짐
+    return `<details class="card game" data-n="${c.number}">
+      <summary class="sum"><span class="ico s-${esc(c.stage)}">${STAGE_ICON[c.stage] || '•'}</span>
+        <span class="mid"><span class="t">${esc(c.meta ? c.meta.title : c.title)}</span>
+          <span class="sub2">${esc(c.stage)}${rk ? ` · ${medal} 추천 ${rk.rank}위` : ''}${c.meta && c.meta.version ? ' · v' + esc(c.meta.version) : ''}${badge ? ' · ' + badge : ''}</span></span>
+        <span class="chev">›</span></summary>
+      <div class="body">
+      ${rk ? `<div class="rank">${medal} 추천 ${rk.rank}위 · ${esc(rk.reason)}</div>` : ''}
       <p class="one">${esc(oneLine(c))}</p>
       ${withButtons && (c.stage === '아이디어' || (c.stage === '보관' && /^\[아이디어\]/.test(c.raw))) ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${c.meta && c.meta.hasShot ? `<img class="shot" loading="lazy" alt="게임 화면" src="${DEMO ? '../games/dice-tower/shot.png' : '../games/' + esc(c.meta.slug) + '/shot.png?v=' + esc(c.meta.version || '')}" onerror="this.remove()">` : ''}
@@ -259,7 +265,9 @@
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
       ${buttons}
       ${c.auto && c.state === 'open' ? `<button class="btn ghost wide" data-stopauto="${c.number}">✋ 자동 개발 멈추고 지금 판단하기</button>` : ''}
-    </div>`;
+      <p class="dim small">#${c.number}</p>
+      </div>
+    </details>`;
   }
 
   function render() {
@@ -285,8 +293,17 @@
     const working = open.filter((c) => c.working);
     $('nTodo').textContent = todo.length || '';
     $('nWorking').textContent = working.length || '';
+    // 할 일: 단계별로 나눠 보기 (위 칸으로 하나만 골라 볼 수도 있음)
+    const ORDER = ['정비', '퀄리티', '밸런스', '체험', '아이디어', '완성', '보관'];
+    const has = ORDER.filter((s) => todo.some((c) => c.stage === s));
+    if (todoFilter !== '전체' && !has.includes(todoFilter)) todoFilter = '전체';
+    const chips = `<div class="chips filt"><button class="chip ${todoFilter === '전체' ? 'on' : ''}" data-filter="전체">전체 ${todo.length}</button>`
+      + has.map((s) => `<button class="chip ${todoFilter === s ? 'on' : ''}" data-filter="${s}">${STAGE_ICON[s]} ${s} ${todo.filter((c) => c.stage === s).length}</button>`).join('') + '</div>';
+    const shown = has.filter((s) => todoFilter === '전체' || todoFilter === s);
     $('tab-todo').innerHTML = todo.length
-      ? `<p class="sub">해 보시고 판단해 주세요. 피드백은 선택이에요.</p>` + todo.map((c) => card(c, true)).join('')
+      ? chips + shown.map((s) => `<h2 class="sec">${STAGE_ICON[s]} ${s} <span class="dim">${todo.filter((c) => c.stage === s).length}</span></h2>`
+          + todo.filter((c) => c.stage === s).map((c) => card(c, true)).join('')).join('')
+        + '<p class="hint center">제목을 누르면 해 보기·판단 버튼이 펼쳐져요.</p>'
       : '<p class="empty">판단할 게 없어요.<br>“아이디어 요청” 탭에서 새 아이디어를 받아 보세요.</p>';
     $('tab-working').innerHTML = working.length
       ? '<p class="sub">AI가 지금 만들고 있어요. 진행 기록이 자동으로 새로고침돼요.</p>' + working.map((c) => card(c, false)).join('')
@@ -296,9 +313,9 @@
       const cards = g.map((c) => card(c, s === '보관' || s === '완성' || s === '해결')).join('') || '<p class="dim small">없음</p>';
       if (s === '보관' || s === '해결') return `<details class="group"><summary><h2 style="display:inline">${STAGE_ICON[s]} ${s} (${g.length})</h2></summary>
         <p class="hint">${s === '해결' ? '고쳐서 닫은 정비 기록이에요.' : '기각한 것들이에요.'} 글 몇 줄짜리라 용량은 거의 없고, AI가 같은 아이디어를 다시 내지 않게 기록으로만 남겨요. 마음이 바뀌면 보류로 다시 꺼낼 수 있어요.</p>${cards}</details>`;
-      return `<div class="group"><h2>${STAGE_ICON[s]} ${s} (${g.length})</h2>${cards}</div>`;
+      return `<div class="group"><h2 class="sec">${STAGE_ICON[s]} ${s} <span class="dim">${g.length}</span></h2>${cards}</div>`;
     }).join('');
-    document.querySelectorAll('#tab-working details[data-comments]').forEach((d) => { d.open = true; loadComments(d); });
+    document.querySelectorAll('#tab-working details.game[open] details[data-comments]').forEach((d) => { d.open = true; loadComments(d); });
   }
 
   async function loadComments(det) {
@@ -351,6 +368,7 @@
     }
     const t = ev.target;
     if (t.matches('#tabs button')) return show(t.dataset.tab);
+    if (t.matches('[data-filter]')) { todoFilter = t.dataset.filter; return render(); }
     if (t.closest('[data-play]')) { const b = t.closest('[data-play]'); return openPlayer(t.closest('.game'), b.dataset.play, !!b.dataset.bot); }
     if (t.matches('#pClose')) return closePlayer();
     if (t.matches('[data-pd]')) {
@@ -401,6 +419,10 @@
   });
   document.addEventListener('toggle', (ev) => {
     if (ev.target.matches && ev.target.matches('details[data-comments]') && ev.target.open) loadComments(ev.target);
+    // 작업 중 카드를 펼치면 진행 기록도 바로 펼침
+    if (ev.target.matches && ev.target.matches('#tab-working details.game') && ev.target.open) {
+      const d = ev.target.querySelector('details[data-comments]'); if (d && !d.open) d.open = true;
+    }
   }, true);
 
   // 아이디어 요청
