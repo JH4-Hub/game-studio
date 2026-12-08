@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="구겨진 종이 방해꾼">
+  <!-- 구겨진 종이: 겹침이 어긋나면 나타나 찌푸린다 -->
+  <path d="M22 24 L50 14 L72 20 L98 12 L104 44 L94 60 L106 84 L84 104 L62 96 L40 108 L18 92 L28 70 L16 50 Z" fill="#c5d3e0" stroke="#4b5b70" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 구김 선 -->
+  <path d="M50 14 L44 48 L62 96 M72 20 L84 60 L94 60 M28 70 L56 60 L84 104 M16 50 L44 48 L84 60" stroke="#6f8199" stroke-width="2" fill="none" stroke-linejoin="round"/>
+  <!-- 눈 (찌푸린 눈) -->
+  <ellipse cx="46" cy="56" rx="7" ry="5" fill="#1f2a3a"/>
+  <ellipse cx="74" cy="56" rx="7" ry="5" fill="#1f2a3a"/>
+  <circle cx="48" cy="55" r="1.8" fill="#fff"/>
+  <circle cx="76" cy="55" r="1.8" fill="#fff"/>
+  <path d="M34 44 L54 50 M86 44 L66 50" stroke="#1f2a3a" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 찌푸린 입 -->
+  <path d="M48 92 Q60 82 72 92" stroke="#1f2a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 하이라이트 -->
+  <path d="M30 24 L46 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+</svg>

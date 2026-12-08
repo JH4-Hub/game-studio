@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>색띠 접기</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { padding-top:34px; }
+  .hero { width:44px; height:44px; vertical-align:middle; margin-right:2px; animation:bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-3px); } }
+  header { display:flex; justify-content:space-between; align-items:center; }
+  h1 { font-size:22px; margin:0; display:flex; align-items:center; }
+  .score { color:var(--a3); font-weight:800; font-size:22px; }
+  .timebar { height:14px; background:#0005; border-radius:8px; overflow:hidden; position:relative; }
+  .timebar i { display:block; height:100%; width:100%; background:var(--ok); transform-origin:left; }
+  .timebar.low i { background:var(--a1); }
+  .info { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); }
+  .info b { color:var(--ink); }
+  #stage { position:relative; height:190px; perspective:700px; overflow:hidden; }
+  .cell { position:absolute; top:60px; height:68px; border-radius:10px; box-shadow:inset 0 -6px 0 #0003, 0 4px 0 #0004;
+          transition:left .3s ease, transform .5s cubic-bezier(.5,0,.3,1), opacity .2s; backface-visibility:visible; }
+  .cell::after { content:""; position:absolute; inset:0; border-radius:10px; background:linear-gradient(90deg,#fff3,#0000 40%,#0002); }
+  .grp { position:absolute; top:0; left:0; width:0; height:100%; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.5,0,.3,1); }
+  .line { position:absolute; top:44px; height:100px; width:40px; margin-left:-20px; background:none; border:0; padding:0; cursor:pointer; }
+  .line::before { content:""; position:absolute; left:19px; top:0; bottom:0; width:2px; background:repeating-linear-gradient(#fff 0 6px,#0000 6px 11px); opacity:.85; }
+  .line:active::before { background:var(--a3); width:4px; left:18px; }
+  .foe { position:absolute; top:0; width:58px; height:58px; margin-left:-29px; pointer-events:none; animation:foe .9s ease forwards; }
+  @keyframes foe { 0% { opacity:0; transform:translateY(-24px) scale(.6); } 20% { opacity:1; transform:translateY(0) scale(1.08); } 75% { opacity:1; } 100% { opacity:0; transform:translateY(-10px); } }
+  .hint { text-align:center; font-size:14px; color:var(--dim); margin:0; }
+  .cover-hero { width:96px; height:96px; display:block; margin:0 auto 4px; }
+  .overlay .card p { margin:0; }
+  .big { font-size:42px; font-weight:900; color:var(--a3); margin:6px 0; }
+  .howto { font-size:14px; }
+  @media (prefers-reduced-motion: reduce) { .hero { animation:none; } .foe { animation-duration:.01s; } }
+</style>
+</head>
+<body class="kit pal-ocean">
+<div class="preview-ribbon">🧪 맛보기 미리보기 — 핵심 재미만 먼저 느껴 보는 버전이에요</div>
+<main class="stage">
+  <header><h1><img class="hero" src="art/hero.svg" alt="">색띠 접기</h1><span class="score" id="score">0</span></header>
+  <div class="timebar" id="tbar"><i id="tfill"></i></div>
+  <div class="info"><span>⏱ <b id="time">60</b>초</span><span>푼 띠 <b id="solved">0</b></span><span>★ <b id="stars">0</b>/3</span></div>
+  <section class="card">
+    <div class="info" style="margin-bottom:6px"><span>목표: <b id="target"></b>칸 이하로 접기</span><span>⚡ 보너스 <b id="bonus">0</b></span></div>
+    <div id="stage"></div>
+    <p class="hint">점선을 탭하면 짧은 쪽이 접혀요 · 겹치는 칸은 같은 색이어야 해요</p>
+  </section>
+  <details class="howto card"><summary>규칙 보기</summary>
+    <p>60초 안에 색 띠를 최대한 많이 접으세요. 칸 사이 점선을 탭하면 짧은 쪽이 접히며 반대편 위에 겹쳐요.
+    겹치는 칸의 색이 다르면 접히지 않고 시간이 3초 줄어요. 띠를 목표 칸 수 이하로 만들면 클리어(+4초).
+    빨리 풀수록 보너스 점수! ★ 400 / 800 / 1300점.</p></details>
+</main>
+<div class="overlay" id="cover"><div class="card">
+  <img class="cover-hero" src="art/hero.svg" alt="">
+  <h2 id="ctitle">색띠 접기</h2>
+  <div class="big" id="cbig" hidden></div>
+  <p id="ctext">60초 동안 색 띠를 접어 목표 칸 수로 줄이세요.<br>빨리 풀면 보너스, 많이 풀면 별!</p>
+  <button class="btn wide" id="start" style="margin-top:14px">시작!</button>
+</div></div>
+<script src="../../shared/juice.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="띠돌이">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9ec"/>
+      <stop offset="1" stop-color="#f0d9a8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="110" rx="34" ry="6" fill="#000" opacity=".3"/>
+  <!-- 종이 띠 몸통 -->
+  <path d="M30 14 H90 Q98 14 98 22 V96 L86 108 H34 Q22 108 22 96 V22 Q22 14 30 14 Z" fill="url(#paper)" stroke="#7a5a2a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 접힌 자국 -->
+  <path d="M24 46 H96 M24 80 H96" stroke="#c9a46a" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+  <!-- 위쪽 색 칸 3개 -->
+  <rect x="30" y="22" width="16" height="12" rx="3" fill="#ef476f"/>
+  <rect x="52" y="22" width="16" height="12" rx="3" fill="#118ab2"/>
+  <rect x="74" y="22" width="16" height="12" rx="3" fill="#06d6a0"/>
+  <!-- 접힌 모서리 -->
+  <path d="M98 96 L86 96 L86 108 Z" fill="#e0bd7a" stroke="#7a5a2a" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 얼굴 -->
+  <ellipse cx="44" cy="64" rx="8" ry="10" fill="#2a2000"/>
+  <ellipse cx="76" cy="64" rx="8" ry="10" fill="#2a2000"/>
+  <circle cx="47" cy="60" r="3" fill="#fff"/>
+  <circle cx="79" cy="60" r="3" fill="#fff"/>
+  <circle cx="36" cy="78" r="6" fill="#ff8fa3" opacity=".65"/>
+  <circle cx="84" cy="78" r="6" fill="#ff8fa3" opacity=".65"/>
+  <path d="M50 76 Q60 88 70 76" stroke="#2a2000" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- 하이라이트 -->
+  <path d="M32 30 Q34 26 40 25" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+</svg>
