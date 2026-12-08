@@ -1,0 +1,120 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "oxygen": {
+      "value": 60,
+      "min": 40,
+      "max": 90,
+      "step": 5,
+      "tune": false,
+      "desc": "한 판 시간(산소, 초)"
+    },
+    "downSpeed": {
+      "value": 0.4,
+      "min": 0.2,
+      "max": 0.8,
+      "step": 0.05,
+      "tune": true,
+      "desc": "내려가는 속도(깊이/초)"
+    },
+    "upSpeed": {
+      "value": 0.6,
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "감겨 올라오는 속도"
+    },
+    "fishCount": {
+      "value": 16,
+      "min": 9,
+      "max": 40,
+      "step": 1,
+      "tune": true,
+      "desc": "물고기 총 마릿수"
+    },
+    "jellyCount": {
+      "value": 5,
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "tune": true,
+      "desc": "해파리 마릿수"
+    },
+    "jellySpeed": {
+      "value": 0.16,
+      "min": 0.05,
+      "max": 0.35,
+      "step": 0.01,
+      "tune": true,
+      "desc": "해파리 가로 속도"
+    },
+    "jellySize": {
+      "value": 0.06,
+      "min": 0.03,
+      "max": 0.09,
+      "step": 0.005,
+      "tune": true,
+      "desc": "해파리 크기(닿는 범위)"
+    },
+    "lineCap": {
+      "value": 5,
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "tune": false,
+      "desc": "줄에 달 수 있는 물고기 수"
+    },
+    "valueMult": {
+      "value": 1,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "tune": false,
+      "desc": "물고기 값 배수"
+    },
+    "comboBonus": {
+      "value": 0.15,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "tune": true,
+      "desc": "한 줄에 여러 마리 보너스(마리당)"
+    },
+    "cutCooldown": {
+      "value": 1.5,
+      "min": 0.3,
+      "max": 2.5,
+      "step": 0.1,
+      "tune": true,
+      "desc": "줄이 끊긴 뒤 다시 던지기까지(초)"
+    }
+  },
+  "fixed": {},
+  "targets": {
+    "avgScore": {
+      "min": 150,
+      "max": 320,
+      "why": "60초 동안 평균 150~320 골드: 첫 판엔 100 안팎, 익숙해지면 300 이상을 노릴 수 있게"
+    },
+    "cutRate": {
+      "min": 0.2,
+      "max": 0.45,
+      "why": "던진 줄 중 20~45%가 해파리에 끊김: 아슬아슬하되 매번 끊기지 않게"
+    },
+    "deepShare": {
+      "min": 0.3,
+      "max": 0.7,
+      "why": "수입의 30~70%가 깊은 물고기: 깊이 내려가는 욕심이 보상받게"
+    },
+    "avgCasts": {
+      "min": 8,
+      "max": 20,
+      "why": "한 판 8~20번 던지기: 호흡이 너무 느리거나 정신없지 않게"
+    }
+  },
+  "sim": {
+    "runs": 600,
+    "seed": 7
+  }
+}

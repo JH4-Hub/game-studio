@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>심해 낚싯줄</title>
+<meta name="description" content="꾹 눌러 낚싯줄을 내리고, 떼면 올라오며 걸린 것만 건지는 60초 심해 낚시">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:420px; }
+  .sea { position:relative; width:100%; aspect-ratio:4/5; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; touch-action:none; }
+  .sea canvas { display:block; width:100%; height:100%; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .top h1 { margin:0; font-size:19px; letter-spacing:-.5px; }
+  .gold { color:var(--a3); font-weight:900; font-size:22px; }
+  .o2 { position:relative; }
+  .o2 .bar > i { background:var(--a2); transition:none; }
+  .o2 .bar.low > i { background:var(--a1); }
+  .o2 small { display:flex; justify-content:space-between; color:var(--dim); font-size:12px; margin-bottom:3px; }
+  .hold { width:100%; min-height:84px; font-size:22px; border-radius:20px; touch-action:none; }
+  .hold.on { transform:translateY(3px); box-shadow:0 2px 0 #0004; filter:brightness(1.1); }
+  .status { text-align:center; min-height:1.4em; font-weight:800; color:var(--dim); }
+  .kit .overlay .card h2 { font-size:30px; }
+  .kit .overlay .big { font-size:36px; font-weight:900; color:var(--a3); margin:6px 0; }
+  html.land .stage { padding:12px 18px; }
+  html.land .zone-play .sea { height:100%; aspect-ratio:auto; flex:1; min-height:0; }
+  html.land .zone-side { gap:12px; }
+  html.land .hold { min-height:96px; }
+  html.land .howto p { font-size:13px; }
+  .kit .overlay { position:absolute; }
+  html.port .kit .overlay, html.port .overlay { position:fixed; }
+</style>
+</head>
+<body class="kit pal-ocean">
+<main class="stage">
+ <div class="zone-play">
+  <div class="top"><h1>🎣 심해 낚싯줄</h1><span class="gold" id="score">0 G</span></div>
+  <div class="sea" id="sea"><canvas id="cv"></canvas></div>
+ </div>
+ <div class="zone-side">
+  <div class="o2"><small><span>🫧 산소</span><b id="tm">60</b></small><div class="bar" id="o2bar"><i id="o2"></i></div></div>
+  <div class="status" id="status">꾹 눌러 내리고, 떼면 올라와요</div>
+  <button class="btn a2 hold" id="hold">꾹 눌러 내리기</button>
+  <details class="howto card">
+    <summary>규칙 보기</summary>
+    <p>① 누르는 동안 바늘이 내려가고, 떼면 자동으로 감겨 올라와요. 물고기는 <b>올라오는 길</b>에만 걸려요.<br>
+       ② 깊을수록 비싼 물고기! 하지만 🪼 해파리에 닿으면 줄이 끊겨 이번에 건진 것이 모두 사라져요.<br>
+       ③ 산소가 다 닳기 전까지 최대한 많은 골드를 모으세요. 한 번에 많이 매달수록 보너스!</p>
+  </details>
+ </div>
+</main>
+
+<div class="overlay" id="startBox"><div class="card">
+  <h2>🎣 심해 낚싯줄</h2>
+  <p>눌러서 내리고, 떼서 올려요.<br>해파리를 피해 욕심껏 깊이!</p>
+  <p id="best"></p>
+  <button class="btn wide" id="start">낚시 시작</button>
+</div></div>
+<div class="overlay" id="endBox" hidden><div class="card">
+  <h2>🫧 산소 끝!</h2>
+  <div class="big" id="endScore"></div>
+  <p id="endText"></p>
+  <button class="btn wide" id="again">다시 낚시</button>
+</div></div>
+
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
