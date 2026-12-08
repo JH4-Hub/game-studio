@@ -109,6 +109,7 @@ test('아이디어 예상 화면 그림은 안전한 SVG만', () => {
   if (!fs.existsSync(dir)) return;
   for (const f of fs.readdirSync(dir)) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (f === 'rank.json' || f === 'autopilot.json') { JSON.parse(src); continue; } // 추천 점수 · 자동 개발 소식
     assert.match(f, /^\d+\.svg$/);
     assert.doesNotMatch(src, /<script|on[a-z]+=|href="http|<foreignObject/i, f);
   }

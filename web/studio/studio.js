@@ -34,6 +34,7 @@
   };
   let registry = { repo: '', games: [] };
   let ranks = {}, auto = { log: [] };
+  const openCards = new Set(JSON.parse(sessionStorage.getItem('studio.open') || '[]'));
   // 저장소의 최신 파일 (사이트 반영을 기다리지 않음). 토큰이 없으면 사이트 파일
   async function repoFile(path, fallback) {
     try {
@@ -301,13 +302,15 @@
     const keep = {};
     document.querySelectorAll('.game').forEach((g) => {
       const ta = g.querySelector('textarea');
-      keep[g.closest('section').id + g.dataset.n] = { text: ta ? ta.value : '', open: [...g.querySelectorAll('details')].map((d) => d.open),
+      keep[g.closest('section').id + g.dataset.n] = { text: ta ? ta.value : '', card: g.open, open: [...g.querySelectorAll('details')].map((d) => d.open),
         opts: [...g.querySelectorAll('[data-opt]')].map((x) => x.checked) };
     });
     renderInner();
     document.querySelectorAll('.game').forEach((g) => {
       const k = keep[g.closest('section').id + g.dataset.n]; if (fresh.has(Number(g.dataset.n))) g.classList.add('fresh');
+      if (openCards.has(g.closest('section').id + g.dataset.n)) g.open = true; // 펼쳐 둔 카드는 새로고침해도 펼친 채로
       if (!k) return;
+      if (k.card) g.open = true;
       const ta = g.querySelector('textarea'); if (ta && k.text) ta.value = k.text;
       g.querySelectorAll('details').forEach((d, i) => { if (k.open[i] && !d.open) { d.open = true; } });
       g.querySelectorAll('[data-opt]').forEach((x, i) => { x.checked = !!(k.opts && k.opts[i]); });
@@ -446,6 +449,15 @@
       }
     }
   });
+  // 펼친 카드 기억 (자동 새로고침·앱 다시 열기 후에도 유지)
+  document.addEventListener('toggle', (ev) => {
+    const g = ev.target;
+    if (g.matches && g.matches('details.game') && g.closest('section')) {
+      const key = g.closest('section').id + g.dataset.n;
+      if (g.open) openCards.add(key); else openCards.delete(key);
+      sessionStorage.setItem('studio.open', JSON.stringify([...openCards]));
+    }
+  }, true);
   document.addEventListener('toggle', (ev) => {
     if (ev.target.matches && ev.target.matches('details[data-comments]') && ev.target.open) loadComments(ev.target);
     // 작업 중 카드를 펼치면 진행 기록도 바로 펼침
