@@ -4,7 +4,9 @@
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
   const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff'];
-  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false;
+  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false;
+  const GOAL = 2;
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
   // 참새 그림: art/bird-0..4.svg (색마다 배에 다른 무늬 — 색을 못 가려도 같은 무늬끼리 구별되게)
   const birdImg = (c) => `<img src="art/bird-${c % 5}.svg" alt="" draggable="false">`;
@@ -34,10 +36,32 @@
     return el;
   }
 
+  // 첫 판 안내: 한 번 눌렀을 때 줄 안 같은 색 무리가 가장 커지는 참새에 손가락 표시
+  function hintBird() {
+    let bestI = -1, bestV = -1;
+    s.slots.forEach((b, i) => {
+      if (!b || !L.target(s, i, 1)) return;
+      const c = Object.assign({}, s, { slots: s.slots.map((x) => x && { id: x.id, c: x.c }) });
+      L.push(c, i, 1, { noRefill: true });
+      let v = 0;
+      for (let w = 0; w < P.wires; w++) { const cnt = {}; L.wireSlots(c, w).forEach((x) => { if (x) cnt[x.c] = (cnt[x.c] || 0) + 1; }); v += Math.max(0, ...Object.values(cnt)); }
+      if (v > bestV) { bestV = v; bestI = i; }
+    });
+    return bestI;
+  }
+  function showFinger() {
+    document.querySelectorAll('.finger').forEach((f) => f.remove());
+    if (!firstRun) return;
+    const i = hintBird(); if (i < 0) return;
+    const el = els.get(s.slots[i].id); if (!el) return;
+    const f = document.createElement('span'); f.className = 'finger'; f.textContent = '👆'; el.appendChild(f);
+  }
+
   function hud() {
     $('moves').textContent = s.moves; $('score').textContent = s.score;
     $('windIn').textContent = T('windIn', s.windIn);
-    $('best').textContent = `${T('best')} ${best}`;
+    $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best}`;
+    $('goal').textContent = daily ? T('dailyGoal', GOAL) : '';
     const ww = L.windWarning(s);
     wireEls.forEach((w, k) => { w.classList.toggle('warn', k === ww); tags[k].hidden = k !== ww; });
   }
@@ -78,6 +102,14 @@
       Juice.sfx('coin'); setTimeout(() => Juice.sfx('up'), 150); Juice.buzz(40);
     }
     if (r.wind) { Juice.sfx('whoosh'); setTimeout(() => Juice.sfx('whoosh'), 120); Juice.flash('#9be0ff44'); }
+    if (firstRun) { firstRun = false; Juice.save('seen', true); document.querySelectorAll('.finger').forEach((f) => f.remove()); $('firstHint').hidden = true; }
+    if (daily && !goalDone && s.cleared >= GOAL) {
+      goalDone = true;
+      const key = 'daily:' + today(), prev = Juice.load(key, 0), n = s.pushes;
+      const rb = $('board').getBoundingClientRect();
+      if (!prev || n < prev) { Juice.save(key, n); Juice.pop(T('dailyNew', n), rb.left + rb.width / 2, rb.top + 140, '#ffd166'); }
+      else Juice.pop(T('dailyReached', n), rb.left + rb.width / 2, rb.top + 140, '#4ade80');
+    }
     render();
     if (L.over(s)) finish();
   }
@@ -95,19 +127,23 @@
     }, 700);
   }
 
-  function start() {
-    s = L.newRun(P, (Math.random() * 2 ** 31) | 0);
+  function start(isDaily) {
+    daily = isDaily === true; goalDone = false;
+    s = L.newRun(P, daily ? today() : (Math.random() * 2 ** 31) | 0);
     locked = false; $('end').classList.add('hide');
-    buildBoard(); render();
+    buildBoard(); render(); showFinger();
+    if (firstRun) $('howto').open = true;
   }
 
   function texts() {
     $('title').textContent = '🐦 ' + T('title'); $('lMoves').textContent = T('moves'); $('lScore').textContent = T('score');
-    $('hint').textContent = T('hint'); $('rulesTitle').textContent = T('rulesTitle');
+    $('hint').textContent = T('hint'); $('firstHint').hidden = !firstRun; $('rulesTitle').textContent = T('rulesTitle');
     $('rules').innerHTML = T('rules').map((t, k) => `<p>${k + 1}. ${t}</p>`).join('');
     $('legendTitle').textContent = T('legend');
     $('legendBirds').innerHTML = [0, 1, 2, 3, 4].map((c) => `<span class="lg">${birdImg(c)}</span>`).join('');
-    $('again').textContent = T('again'); $('again').onclick = start;
+    const tapStart = (isDaily) => () => { Juice.sfx('tap'); start(isDaily); };
+    $('again').textContent = T('again'); $('again').onclick = tapStart(false); $('dailyBtn').onclick = tapStart(true); $('dailyAgain').onclick = tapStart(true);
+    $('dailyBtn').textContent = T('dailyOn'); $('dailyAgain').textContent = T('againDaily'); $('firstHint').textContent = T('firstHint');
     $('mute').onclick = () => { Juice.mute(); $('mute').textContent = localStorage.getItem('kit:muted') === '1' ? T('muteOn') : T('muteOff'); };
     $('mute').textContent = localStorage.getItem('kit:muted') === '1' ? T('muteOn') : T('muteOff');
   }

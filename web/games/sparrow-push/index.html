@@ -34,13 +34,18 @@
   .bird.new { animation:pop-in .4s ease both; }
   @keyframes pop-in { from{ transform:scale(0) translateY(-30px); opacity:0 } to{ transform:none; opacity:1 } }
   .bird.fly { pointer-events:none; opacity:0; transform:translate(var(--dx,0px),-230px) rotate(var(--rot,20deg)) scale(.7); transition:transform .8s ease-in, opacity .8s ease-in; }
+  .finger { position:absolute; left:50%; top:-26px; margin-left:-14px; font-size:30px; pointer-events:none; animation:tapme .8s ease-in-out infinite; filter:drop-shadow(0 2px 2px #0008); }
+  @keyframes tapme { 50% { transform:translateY(10px) } }
+  .first-hint { text-align:center; font-size:16px; font-weight:800; color:var(--a3); margin:2px 0; }
+  .goal { text-align:center; font-size:13px; color:var(--a3); margin:0; min-height:16px; }
   .hint { text-align:center; font-size:13px; color:var(--dim); margin:2px 0; }
   .mute { position:absolute; left:6px; top:6px; z-index:5; min-height:36px; padding:0 10px; font-size:16px; background:#0005; color:#fff; border:0; border-radius:10px; cursor:pointer; }
   .kit .overlay.hide { display:none; }
   .kit details.howto { padding:10px 14px; } .kit details.howto p { margin:6px 0; }
   html.land .board { height:300px; }
   html.land .hint { font-size:13px; }
-  html.land details.howto { max-height:170px; overflow:auto; }
+  html.land details.howto { max-height:240px; overflow:auto; }
+  html.land details.howto p { font-size:13px; line-height:1.45; margin:4px 0; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -53,16 +58,19 @@
   </div>
   <div class="hud"><span class="dim" id="windIn"></span><span class="dim" id="best"></span></div>
   <div class="board" id="board"></div>
+  <p class="first-hint" id="firstHint" hidden></p>
+  <p class="goal" id="goal"></p>
   <p class="hint" id="hint"></p>
  </div>
  <div class="zone-side">
   <details class="howto card" id="howto"><summary id="rulesTitle"></summary><div id="rules"></div></details>
   <div class="card legend"><h3 id="legendTitle"></h3><div class="lg-row" id="legendBirds"></div></div>
+  <button class="btn a2 wide" id="dailyBtn"></button>
   <button class="btn ghost wide" id="mute"></button>
  </div>
 </main>
 <div class="overlay hide" id="end">
-  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><button class="btn a1 wide" id="again"></button></div>
+  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><button class="btn a1 wide" id="again"></button><button class="btn a2 wide" id="dailyAgain"></button></div>
 </div>
 <script src="../../shared/layout.js"></script>
 <script src="../../shared/juice.js"></script>
