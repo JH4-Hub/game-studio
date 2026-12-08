@@ -114,6 +114,7 @@
     const r = L.push(s, i, pref);
     if (!r.ok) { Juice.sfx('error'); Juice.shake(el); return; }
     undoSnap = snap;
+    if (r.cleared.length && undoLeft < P.undoMax) { undoLeft++; setTimeout(() => { const rb4 = $('board').getBoundingClientRect(); Juice.pop(T('undoGain'), rb4.left + rb4.width / 2, rb4.top + 210, '#9be0ff'); }, 450); }
     Juice.sfx(r.moved.length > 1 ? 'whoosh' : 'tap');
     if (r.cleared.length) {
       r.cleared.forEach((c) => c.ids.forEach((bid, k) => {

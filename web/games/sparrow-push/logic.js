@@ -88,11 +88,13 @@
     return s;
   }
 
-  // 판 안 미션: 'wind' = 바람이 불기 전에 줄 하나 정리, 'double' = 한 번 밀기로 두 줄 동시 정리. 이루면 밀기 +missionBonus
+  // 판 안 미션(4가지 순환): 'big' = 한 번 밀기로 4마리 이상 밀기, 'cross' = 밀려서 다음 줄로 넘어간 참새가 있게 밀기. 'wind' = 바람이 불기 전에 줄 하나 정리, 'double' = 한 번 밀기로 두 줄 동시 정리. 이루면 밀기 +missionBonus
   // 난수를 쓰지 않고 번갈아 낸다 (바람까지 4번 이상 남았을 때만 wind)
   function newMission(s) {
-    const kind = s.missionNo % 2 === 0 && s.windIn >= 4 ? 'wind' : 'double';
-    s.mission = { kind, until: s.pushes + (kind === 'wind' ? s.windIn : s.P.missionDoublePushes) };
+    const KINDS = ['wind', 'double', 'big', 'cross'];
+    let kind = KINDS[s.missionNo % KINDS.length];
+    if (kind === 'wind' && s.windIn < 4) kind = 'double';
+    s.mission = { kind, until: s.pushes + (kind === 'wind' ? s.windIn : s.P.missionDoublePushes), bonus: kind === 'double' ? s.P.missionBonus + 1 : s.P.missionBonus };
     s.missionNo++;
   }
 
@@ -170,8 +172,10 @@
     // 미션 판정 (바람보다 먼저: 바람이 부는 그 밀기에서 정리해도 인정)
     if (s.mission) {
       const m = s.mission;
-      if ((m.kind === 'wind' && done.length >= 1) || (m.kind === 'double' && done.length >= 2)) {
-        s.moves += s.P.missionBonus; s.missionsDone++; r.mission = { kind: m.kind, ok: true, bonus: s.P.missionBonus }; newMission(s);
+      const ok = (m.kind === 'wind' && done.length >= 1) || (m.kind === 'double' && done.length >= 2) ||
+        (m.kind === 'big' && moved.length >= 4) || (m.kind === 'cross' && moved.some((x) => wireOf(s, x.from) !== wireOf(s, x.to)));
+      if (ok) {
+        s.moves += m.bonus; s.missionsDone++; r.mission = { kind: m.kind, ok: true, bonus: m.bonus }; newMission(s);
       } else if (s.pushes >= m.until) { r.mission = { kind: m.kind, ok: false }; newMission(s); }
     }
     s.windIn--;
