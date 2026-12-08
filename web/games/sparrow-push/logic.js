@@ -41,7 +41,7 @@
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), slots: [], nextId: 1, moves: P.startMoves, pushes: 0,
-      score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, lastColor: -1 };
+      score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, windWire2: 1, lastColor: -1 };
     const n = P.wires * P.lineLen;
     // 정리된 판에서 시작해 scramble 번 거꾸로 섞는다 → 반드시 풀 수 있고, 어려움은 scramble 로 조절
     for (let tries = 0; tries < 200; tries++) {
@@ -57,8 +57,20 @@
       }
       if (doneWires(s).length === 0) break;
     }
-    s.windWire = Math.floor(s.rand() * P.wires);
+    pickWind(s);
     return s;
+  }
+
+  // 다음 바람이 부는 줄 두 개를 미리 뽑아 둔다 (서로 다른 줄). 두 번째는 후반(windTwoAfter 번 밀기 뒤)에만 실제로 분다
+  function pickWind(s, det) {
+    const n = s.P.wires;
+    s.windWire = det ? (s.windWire + 1) % n : Math.floor(s.rand() * n);
+    s.windWire2 = det ? (s.windWire + 1) % n : (s.windWire + 1 + Math.floor(s.rand() * (n - 1))) % n;
+  }
+  // 이번 바람이 부는 줄들: 부는 시점의 밀기 번호가 windTwoAfter 를 넘으면 두 줄
+  function windWires(s) {
+    const at = s.pushes + Math.max(s.windIn, 1);
+    return at > s.P.windTwoAfter && s.windWire2 !== s.windWire ? [s.windWire, s.windWire2] : [s.windWire];
   }
 
   // 탭한 칸 i 의 참새가 어느 빈 칸으로 밀리나. 양쪽이 같으면 pref(-1 왼쪽 / 1 오른쪽)
@@ -120,17 +132,18 @@
     }
     s.windIn--;
     if (s.windIn <= 0) {
-      blow(s, s.windWire);
-      r.wind = { wire: s.windWire };
+      const ws = windWires(s);
+      ws.forEach((w) => blow(s, w));
+      r.wind = { wire: ws[0], wires: ws };
       s.windIn = s.P.windEvery;
-      s.windWire = o.noRefill ? (s.windWire + 1) % s.P.wires : Math.floor(s.rand() * s.P.wires);
+      pickWind(s, !!o.noRefill);
     }
     return r;
   }
 
   const over = (s) => s.moves <= 0;
   // 바람 예고: 다음 밀기 뒤에 바람이 분다
-  const windWarning = (s) => (s.windIn <= 1 ? s.windWire : -1);
+  const windWarning = (s) => (s.windIn <= 1 ? windWires(s) : []);
 
-  return { makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
+  return { windWires, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
 });

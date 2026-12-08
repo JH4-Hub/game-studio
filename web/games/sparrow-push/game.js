@@ -20,6 +20,10 @@
 
   function buildBoard() {
     const board = $('board'); board.innerHTML = ''; els.clear(); wireEls = []; tags = [];
+    // 배경 장식 (줄·참새보다 먼저 그려서 뒤에 깔린다): 전봇대 두 개 + 하늘의 달
+    [2, 98].forEach((x) => { const p = document.createElement('div'); p.className = 'pole'; p.style.left = x + '%'; board.appendChild(p); });
+    const moon = document.createElement('div'); moon.className = 'moon'; moon.setAttribute('aria-hidden', 'true');
+    moon.innerHTML = '<img src="art/moon.svg" alt="" draggable="false">'; board.appendChild(moon);
     for (let w = 0; w < P.wires; w++) {
       const wire = document.createElement('div');
       wire.className = 'wire'; wire.style.top = wireTop(w) + '%'; wire.setAttribute('aria-label', T('wireLabel', w + 1));
@@ -31,7 +35,9 @@
   function addBird(b, i, isNew) {
     const el = document.createElement('button');
     el.className = 'bird' + (isNew ? ' new' : ''); el.innerHTML = birdImg(b.c); el.dataset.id = b.id;
-    el.onclick = (e) => onTap(el, e);
+    el.onpointerdown = (e) => showPreview(el, e);
+    el.onpointerup = el.onpointerleave = el.onpointercancel = clearPreview;
+    el.onclick = (e) => { clearPreview(); onTap(el, e); };
     place(el, i); $('board').appendChild(el); els.set(b.id, el);
     return el;
   }
@@ -63,7 +69,7 @@
     $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best}`;
     $('goal').textContent = daily ? T('dailyGoal', GOAL) : '';
     const ww = L.windWarning(s);
-    wireEls.forEach((w, k) => { w.classList.toggle('warn', k === ww); tags[k].hidden = k !== ww; });
+    wireEls.forEach((w, k) => { w.classList.toggle('warn', ww.includes(k)); tags[k].hidden = !ww.includes(k); });
   }
 
   function render() {
@@ -76,6 +82,22 @@
     });
     for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id); }
     hud();
+  }
+
+  // 탭 전 미리보기: 누르고 있는 동안 밀릴 칸(점선 자리)과 넘어갈 줄을 보여 준다. 떼면 그대로 민다
+  function clearPreview() { document.querySelectorAll('.pv').forEach((x) => x.remove()); document.querySelectorAll('.bird.pv-on').forEach((x) => x.classList.remove('pv-on')); }
+  function showPreview(el, ev) {
+    clearPreview();
+    if (locked || L.over(s)) return;
+    const i = indexOfId(+el.dataset.id), rect = el.getBoundingClientRect();
+    const t = L.target(s, i, ev && ev.clientX < rect.left + rect.width / 2 ? -1 : 1);
+    if (!t) return;
+    for (let k = i; k !== t.to; k += t.dir) {
+      const b = s.slots[k]; if (b && els.get(b.id)) els.get(b.id).classList.add('pv-on');
+      const dest = k + t.dir, g = document.createElement('div');
+      g.className = 'pv' + (L.wireOf(s, dest) !== L.wireOf(s, k) ? ' cross' : '');
+      place(g, dest); $('board').appendChild(g);
+    }
   }
 
   function indexOfId(id) { return s.slots.findIndex((b) => b && b.id === id); }
