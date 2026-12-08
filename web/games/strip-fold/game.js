@@ -178,5 +178,27 @@
     J.sfx('up');
   }
   $('start').addEventListener('click', begin);
+
+  // 🤖 봇 플레이 다시보기 (?bot): 봇이 답을 찾아 진짜 접기 선을 눌러 준다
+  let botNote = '';
+  const isBot = /[?&]bot\b/.test(location.search);
+  window.GameBot = {
+    next() {
+      const B = window.StripFoldSim;
+      if (!B) return 'wait';
+      if (busy) return 'wait';
+      if (!$('lobby').hidden) { botNote = '로비에서 시작!'; return $('start'); }
+      if (!$('cover').hidden) return null;
+      if (!s || s.over) return 'wait';
+      const m = B.nextMove(s);
+      if (m.reset) { botNote = '답이 막혀서 처음 띠로 되돌려요'; return $('undo'); }
+      const lines = stage.querySelectorAll('.line');
+      botNote = (s.cur.boss ? '👑 보스 띠: ' : '') + `목표 색을 만드는 순서를 찾았어요 — ${m.line}번 선을 접기 (앞으로 ${m.left}번)`;
+      return lines[m.line - 1] || 'wait';
+    },
+    say: () => botNote || (s ? `🤖 봇 결과: ${s.score}점, 띠 ${s.solved}개 풀었어요` : ''),
+    restart() { if (!$('cover').hidden) begin(); },
+  };
+  if (isBot) $('watchbot').hidden = true;
   openLobby();
 })();
