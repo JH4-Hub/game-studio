@@ -162,6 +162,7 @@ jobs:
           NEXT: ${{ steps.r.outputs.next }}
           SLUG: ${{ steps.ship.outputs.slug }}
           ACTION: ${{ steps.r.outputs.action }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
           # 같은 라벨을 빼고 넣으면 GitHub가 빼 버리므로, 단계가 바뀔 때만 뺀다
           gh issue edit "$ISSUE" --remove-label 작업중 || true
@@ -185,12 +186,15 @@ jobs:
           if [ "$NEXT" = "보관" ] || [ "$NEXT" = "완성" ] || [ "$NEXT" = "해결" ]; then gh issue close "$ISSUE" || true; fi
           if [ "$NEXT" = "정비" ] && [ "${{ steps.r.outputs.stage }}" = "해결" ]; then gh issue reopen "$ISSUE" || true; fi
           if [ "$ACTION" = "reject-idea" ]; then
-            gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '${{ github.event.issue.title }}' 와 비슷한 것"
+            gh workflow run ideas.yml -f count=1 -f keywords="$kw" -f exclude="방금 기각된 '$ISSUE_TITLE' 와 비슷한 것"
           fi
 
       - name: 실패 알림
         if: failure()
+        env: { ISSUE_TITLE: "${{ github.event.issue.title }}" }
         run: |
           gh issue edit "$ISSUE" --remove-label 작업중 || true
           gh issue comment "$ISSUE" --body "❌ 작업이 중간에 실패했어요. 사이트에는 반영하지 않았어요. [로그 보기]($RUN_URL)
           같은 버튼을 다시 누르면 처음부터 다시 시도해요."
+          # 정비 카드 자체의 작업 실패는 다시 정비로 보내지 않음 (무한 반복 방지)
+          case "$ISSUE_TITLE" in "[정비]"*) ;; *) gh workflow run doctor.yml -f run_id="${{ github.run_id }}" || true ;; esac

@@ -3,7 +3,7 @@ name: 배포
 on:
   push: { branches: [main] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: read, pages: write, id-token: write, actions: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   deploy:
@@ -19,3 +19,7 @@ jobs:
         with: { path: web }
       - id: d
         uses: actions/deploy-pages@v5
+      - name: 실패하면 정비부 부르기
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run doctor.yml -f run_id="${{ github.run_id }}"

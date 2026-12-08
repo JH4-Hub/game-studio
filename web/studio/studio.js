@@ -44,7 +44,7 @@
     const headers = { Accept: 'application/vnd.github+json' };
     if (store.token) headers.Authorization = 'Bearer ' + store.token;
     if (opts.body) headers['Content-Type'] = 'application/json';
-    const res = await fetch('https://api.github.com' + path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const res = await fetch('https://api.github.com' + path, { cache: 'no-store', ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     if (!res.ok) {
       const t = await res.text();
       throw new Error(res.status === 401 ? '열쇠(토큰)가 맞지 않아요. 설정 탭에서 다시 넣어 주세요.'
@@ -70,6 +70,7 @@
   let loadTimer = null, firstLoad = true, live = false;
   const fresh = new Set();
   const pending = new Map(); // 버튼 누른 카드: 서버에 '작업중'이 붙기 전까지도 작업 중으로 보여 줌
+  const rejected = new Map(); // 방금 기각한 카드 번호 → 시각
   function scheduleLoad() { clearTimeout(loadTimer); loadTimer = setTimeout(load, live ? 10000 : 30000); }
   async function load() {
     clearTimeout(loadTimer);
@@ -86,6 +87,13 @@
       const before = new Set(issues.filter((c) => c.state === 'open' && !c.working).map((c) => c.number));
       // 단계 라벨이 빠진 아이디어도 놓치지 않게 (제목이 [아이디어] 로 시작하면 아이디어로 봄)
       issues = list.filter((i) => !i.pull_request && (i.labels.some((l) => (l.name || l).startsWith('단계:')) || /^\[아이디어\]/.test(i.title))).map(toCard);
+      // 방금 기각한 카드는 GitHub 목록이 늦게 바뀌어도 다시 안 보이게 (3분)
+      for (const c of issues) {
+        const g = rejected.get(c.number);
+        if (!g) continue;
+        if (c.state === 'closed' || Date.now() - g > 180000) rejected.delete(c.number);
+        else { c.state = 'closed'; c.stage = '보관'; }
+      }
       for (const c of issues) {
         const p = pending.get(c.number);
         if (!p) continue;
@@ -350,7 +358,7 @@
           // 기각은 기다리지 않고 바로 치움 (취향 메모·새 아이디어는 뒤에서 자동)
           if (!DEMO) gh(`/repos/${repo()}/issues/${n}`, { method: 'PATCH', body: { state: 'closed', labels: ['단계:보관'] } }).catch(() => {});
           const wasIdea = card && card.stage === '아이디어';
-          if (card) { card.state = 'closed'; card.stage = '보관'; }
+          if (card) { card.state = 'closed'; card.stage = '보관'; rejected.set(card.number, Date.now()); }
           box.classList.add('gone');
           setTimeout(render, 350);
           toast(wasIdea ? '🗑 기각했어요 · 대신할 새 아이디어를 뒤에서 만들고 있어요' : '🗑 기각했어요 · 보관함으로 옮겼어요');
