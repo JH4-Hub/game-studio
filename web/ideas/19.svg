@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#24150c"/></linearGradient></defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <g font-family="sans-serif" fill="#fff">
+    <text x="20" y="44" font-size="20" font-weight="700">⛏ 흔들 갱도</text>
+    <text x="340" y="44" font-size="18" font-weight="700" fill="#ffd166" text-anchor="end">1:42</text>
+    <text x="20" y="72" font-size="14">💰 860 · 깊이 24m</text>
+  </g>
+  <g fill="#3a261a"><rect x="0" y="160" width="360" height="80"/><rect x="0" y="300" width="360" height="80"/></g>
+  <g>
+    <polygon points="60,250 90,230 110,260 90,290 55,285" fill="#4ade80"/>
+    <polygon points="150,320 180,300 200,330 180,360" fill="#60a5fa"/>
+    <polygon points="250,420 280,400 300,430 275,455" fill="#fbbf24"/>
+  </g>
+  <text x="120" y="270" font-size="40">⛏</text>
+  <circle cx="110" cy="290" r="34" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="2"/>
+  <rect x="250" y="110" width="80" height="50" rx="6" fill="#8d6e63"/><circle cx="270" cy="168" r="8" fill="#222"/><circle cx="310" cy="168" r="8" fill="#222"/>
+  <g font-family="sans-serif" font-size="12" fill="#fff"><text x="20" y="110">붕괴</text></g>
+  <rect x="55" y="98" width="130" height="12" rx="6" fill="#0006"/><rect x="55" y="98" width="88" height="12" rx="6" fill="#ff6b6b"/>
+  <g font-family="sans-serif" font-size="12" font-weight="700" fill="#14111f" text-anchor="middle">
+    <rect x="14" y="500" width="104" height="90" rx="10" fill="#fff"/><text x="66" y="530" font-size="22">⚡</text><text x="66" y="560">빠르게</text>
+    <rect x="128" y="500" width="104" height="90" rx="10" fill="#fff"/><text x="180" y="530" font-size="22">⬇</text><text x="180" y="560">깊게</text>
+    <rect x="242" y="500" width="104" height="90" rx="10" fill="#fff"/><text x="294" y="530" font-size="22">🛒</text><text x="294" y="560">수레 크게</text>
+  </g>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="14" y="400" width="170" height="34" rx="10" fill="#ffd166"/><text x="99" y="422" text-anchor="middle">탭으로 광석 캐기</text>
+    <rect x="190" y="200" width="156" height="34" rx="10" fill="#ffd166"/><text x="268" y="222" text-anchor="middle">깊을수록 위험</text>
+    <rect x="60" y="450" width="240" height="30" rx="10" fill="#ffd166"/><text x="180" y="470" text-anchor="middle">30초마다 업그레이드 1장</text>
+  </g>
+</svg>

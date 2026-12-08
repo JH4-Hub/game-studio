@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff0ff"/><stop offset="1" stop-color="#9cc3e6"/></linearGradient></defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <g font-family="sans-serif" fill="#1b3350">
+    <text x="20" y="44" font-size="20" font-weight="700">👣 어긋난 발자국</text>
+    <text x="340" y="44" font-size="18" font-weight="700" fill="#d9480f" text-anchor="end">0:37</text>
+    <text x="20" y="72" font-size="14">정답 8 · 콤보 ×3</text>
+  </g>
+  <g fill="#7ea4c8">
+    <ellipse cx="110" cy="150" rx="16" ry="26"/><ellipse cx="250" cy="215" rx="16" ry="26"/>
+    <ellipse cx="110" cy="280" rx="16" ry="26"/><ellipse cx="250" cy="345" rx="16" ry="26"/>
+    <ellipse cx="110" cy="410" rx="16" ry="26"/><ellipse cx="250" cy="475" rx="16" ry="26"/>
+  </g>
+  <ellipse cx="170" cy="345" rx="16" ry="26" fill="#7ea4c8" transform="rotate(35 170 345)"/>
+  <circle cx="170" cy="345" r="36" fill="#fff" fill-opacity=".25" stroke="#d9480f" stroke-width="3" stroke-dasharray="5 4"/>
+  <text x="182" y="385" font-size="28">👆</text>
+  <rect x="20" y="520" width="320" height="10" rx="5" fill="#0002"/><rect x="20" y="520" width="190" height="10" rx="5" fill="#4ade80"/>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="14" y="100" width="210" height="34" rx="10" fill="#ffd166"/><text x="119" y="122" text-anchor="middle">왼-오른 규칙을 찾아요</text>
+    <rect x="190" y="390" width="150" height="34" rx="10" fill="#ffd166"/><text x="265" y="412" text-anchor="middle">어긋난 발자국 탭!</text>
+    <rect x="60" y="560" width="240" height="34" rx="10" fill="#ffd166"/><text x="180" y="582" text-anchor="middle">틀리면 시간 -5초</text>
+  </g>
+</svg>
