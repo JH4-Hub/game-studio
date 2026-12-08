@@ -19,6 +19,8 @@ for (const slug of fs.existsSync(GAMES) ? fs.readdirSync(GAMES).sort() : []) {
   const ff = path.join(dir, 'feedback.json');
   if (fs.existsSync(ff)) { try { meta.feedback = JSON.parse(fs.readFileSync(ff, 'utf8')); } catch (e) { /* 깨진 파일은 무시 */ } }
   meta.hasShot = fs.existsSync(path.join(dir, 'shot.png'));
+  const gj = path.join(dir, 'game.js');
+  meta.hasBot = fs.existsSync(path.join(dir, 'sim.js')) && fs.existsSync(gj) && fs.readFileSync(gj, 'utf8').includes('GameBot');
   games.push(meta);
 }
 const out = { repo: process.env.GITHUB_REPOSITORY || '', generatedAt: new Date().toISOString(), games };

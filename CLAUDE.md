@@ -25,14 +25,14 @@
 | `logic.js` | **규칙만** (DOM 없음). 브라우저와 Node 둘 다에서 불러올 수 있는 형태. 난수는 씨앗 있는 난수 사용 |
 | `game.js` | 화면·입력·연출. 규칙은 logic.js 를 부른다 |
 | `balance.json` | 조절 가능한 수치(min/max/step/tune) + 목표 지표(targets) + 시뮬레이션 설정 |
-| `sim.js` | (밸런스 단계부터) 봇 자동 플레이. `simulate(params, {runs, seed})` → 숫자 지표 객체 |
+| `sim.js` | (밸런스 단계부터) 봇 자동 플레이. `simulate(params, {runs, seed})` → 숫자 지표 객체. 브라우저에서도 불러지게 (봇 플레이 다시보기) |
 | `devlog.md` | 버전마다 무엇을 왜 바꿨는지 |
 | `art.md`, `art/*.svg` | (디자인부) 아트 가이드와 그림 |
 | `shot.png` | (디자인부) 앱 카드에 붙는 실제 화면 사진 — `node tools/shot.mjs <슬러그> --save` |
 | `feedback.json` | (피드백부) 가상 플레이어 리뷰 + 개선 선택칸 |
 
 ## 공통 키트 (`web/shared/`, 읽기 전용)
-`kit.css`(팔레트 8종·버튼·카드·HUD·덮개) + `juice.js`(흔들림·튀는 숫자·파티클·효과음·저장). 모든 게임은 이것으로 화면을 세운다.
+`kit.css`(팔레트 8종·버튼·카드·HUD·덮개) + `juice.js`(흔들림·튀는 숫자·파티클·효과음·저장) + `botplay.js`(주소에 `?bot` 이면 game.js 의 `window.GameBot` 으로 봇이 진짜 화면을 조작). 모든 게임은 이것으로 화면을 세운다.
 
 ## 부서
 📋 기획부(아이디어·순위) → 🛠 제작부(규칙·뼈대) → 🎨 디자인부(그림·연출·화면 검사) → 💬 피드백부(리뷰·개선안) → ⚖️ 밸런스부(봇) · 🔧 정비부(실패 진단). 자세히: `studio/departments.md`

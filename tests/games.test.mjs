@@ -71,6 +71,16 @@ for (const slug of slugs) {
     });
   }
 
+  if (has('sim.js') && fs.readFileSync(path.join(dir, 'game.js'), 'utf8').includes('GameBot')) {
+    test(`${slug}: 봇 플레이 다시보기 연결`, () => {
+      const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      assert.match(html, /<script src="sim\.js"><\/script>/, 'index.html 에 sim.js 없음');
+      assert.match(html, /shared\/botplay\.js/, 'index.html 에 ../../shared/botplay.js 없음');
+      const sim = fs.readFileSync(path.join(dir, 'sim.js'), 'utf8');
+      assert.match(sim, /typeof require === 'function'/, 'sim.js 가 브라우저에서도 불러지게 require 를 감싸야 함');
+    });
+  }
+
   if (has('sim.js')) {
     test(`${slug}: 봇 결과가 목표 지표 안에 있음`, () => {
       const b = JSON.parse(fs.readFileSync(path.join(dir, 'balance.json'), 'utf8'));

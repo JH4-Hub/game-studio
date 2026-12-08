@@ -5,6 +5,15 @@
 ## 처음 (체험 승인)
 1. `sim.js` 작성: logic.js 를 그대로 불러 쓰고(규칙 복붙 금지), 봇은 "꽤 잘하는 사람" 수준(가능한 선택을 따져 보는 탐욕 전략).
    `simulate(params, {runs, seed})` → 숫자 지표 객체. 1,500판이 1초 안에 끝나게.
+   **브라우저에서도 불러지게** 만든다 (대표가 앱에서 '🤖 봇이 하는 거 보기'로 봇 플레이를 봄):
+   `const L = typeof require === 'function' ? require('./logic.js') : window.<게임>Logic;` 그리고 끝에서
+   `if (typeof module === 'object' && module.exports) module.exports = {...}; else window.<게임>Sim = {...};`
+   봇의 한 수 판단 함수(choose 등)도 내보낸다.
+1-1. **봇 플레이 다시보기 연결**: game.js 에 `window.GameBot = { next(), say(), restart() }` 를 만든다.
+   `next()` 는 봇이 지금 누를 **진짜 화면 버튼(Element)** 을 돌려준다 (연출 중이면 `'wait'`, 판이 끝났으면 `null`).
+   `say()` 는 봇이 왜 그렇게 하는지 한 줄. 봇 판단은 sim.js 의 choose 를 그대로 쓴다.
+   index.html 맨 아래에 `<script src="sim.js"></script>` 와 `<script src="../../shared/botplay.js"></script>` 를 넣는다.
+   봇 보기 중(`?bot`)에는 저장(코인·기록)을 하지 않는다. 견본: `web/games/dice-tower/game.js` 끝부분.
 2. `balance.json` 의 targets 를 게임에 맞게 정한다. 각 목표에 `why`(왜 그 범위인지) 한 줄. 예:
    - 클리어율/성공률, 한 판 길이(턴·초), 초반 허무사(초반에 끝나는 비율), 특정 구간 벽(한 곳에서만 몰살) 여부
 3. `node tools/balance.mjs <슬러그> --write` → 나온 리포트 표를 devlog.md 와 `.studio/summary.md` 에 붙인다.

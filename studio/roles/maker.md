@@ -25,7 +25,7 @@
 5. meta.json stage 는 그대로 두고(자동 반영 단계가 "체험"으로 바꿈) version 올리고 history 추가.
 
 ## 체험 보류 → 새 체험판
-피드백을 반영하고 version·history·devlog 를 갱신한다. sim.js 가 이미 있으면 규칙이 바뀐 만큼 sim.js 도 같이 고친다.
+피드백을 반영하고 version·history·devlog 를 갱신한다. sim.js 가 이미 있으면 규칙이 바뀐 만큼 sim.js 와 game.js 의 `window.GameBot`(봇 플레이 다시보기)도 같이 고친다.
 
 ## 끝낼 때
 `.studio/slug`, `.studio/summary.md` 를 쓴다 (CLAUDE.md 참고). 커밋·푸시는 하지 않는다.

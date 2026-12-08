@@ -118,5 +118,32 @@
     render(true);
   }
   $('again').onclick = start;
+
+  // 🤖 봇 플레이 다시보기 (?bot): 밸런스 봇과 같은 판단으로 진짜 버튼을 누름
+  let botNote = '';
+  window.GameBot = {
+    next() {
+      const B = window.DiceTowerSim;
+      if (!s || !B) return 'wait';
+      if (s.phase === 'assign') {
+        const want = B.choose(s);
+        const dice = document.querySelectorAll('#dice .die');
+        for (let i = 0; i < want.length; i++) if (assign[i] !== want[i]) { botNote = `주사위 ${s.dice[i]} → ${want[i] === 'a' ? '⚔ 공격' : '🛡 방어'}`; return dice[i]; }
+        const r = L.preview(s, assign);
+        botNote = r.kills ? '이번 턴에 쓰러뜨릴 수 있어서 공격!' : r.taken >= s.hp ? '어떻게 해도 위험… 최대한 버팀' : `⚔ ${r.dmg} 주고 🛡 ${r.block} 막기 → ${r.taken} 받음`;
+        return $('go');
+      }
+      if (s.phase === 'reward') {
+        const id = B.pickReward(s);
+        const i = L.rewards(s).findIndex((rw) => rw.id === id);
+        botNote = s.hp < s.maxHp * 0.5 ? '피가 절반 아래라 회복을 고름' : '보상 고르기';
+        return document.querySelectorAll('#choices .choice')[Math.max(0, i)];
+      }
+      botNote = s.phase === 'won' ? `🏆 봇이 ${s.turns}턴 만에 클리어!` : `💀 봇이 ${s.floor}층에서 졌어요 (${s.turns}턴)`;
+      return null;
+    },
+    say: () => botNote,
+    restart: start,
+  };
   start();
 })();

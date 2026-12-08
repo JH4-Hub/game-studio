@@ -1,6 +1,7 @@
 // 도깨비 주문 디펜스 — 자동 플레이 시뮬레이터
 // 봇: 가장 가까운 도깨비가 멀면 합성(좋은 합성만), 가까우면 가장 효율 좋은 주문을 쏜다.
-const L = require('./logic.js');
+// 브라우저에서도 불러짐 (봇 플레이 다시보기: 주소 끝에 ?bot)
+const L = typeof require === 'function' ? require('./logic.js') : window.SpellDefenseLogic;
 
 function shotScore(s, idx) {
   const hits = L.previewShot(s, idx);
@@ -57,4 +58,5 @@ function simulate(P, opts = {}) {
   };
 }
 
-module.exports = { simulate, choose };
+if (typeof module === 'object' && module.exports) module.exports = { simulate, choose };
+else window.SpellDefenseSim = { simulate, choose };

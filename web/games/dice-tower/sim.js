@@ -1,6 +1,7 @@
 // 주사위 탑 — 자동 플레이 시뮬레이터 (밸런스 도구와 테스트가 사용)
 // 봇은 "꽤 잘하는 사람" 수준: 가능한 배치를 모두 따져 보고 위험할 때만 방어한다.
-const L = require('./logic.js');
+// 브라우저에서도 불러짐 (봇 플레이 다시보기: 주소 끝에 ?bot)
+const L = typeof require === 'function' ? require('./logic.js') : window.DiceTowerLogic;
 
 function choose(s) {
   const n = s.dice.length;
@@ -47,4 +48,5 @@ function simulate(P, opts = {}) {
   };
 }
 
-module.exports = { simulate, choose, pickReward };
+if (typeof module === 'object' && module.exports) module.exports = { simulate, choose, pickReward };
+else window.DiceTowerSim = { simulate, choose, pickReward };

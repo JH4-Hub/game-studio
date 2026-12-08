@@ -224,6 +224,7 @@
   function card(c, withButtons) {
     const play = c.meta
       ? `<button class="play wideplay" data-play="${esc(c.meta.slug)}">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</button>`
+        + (c.meta.hasBot ? `<button class="play wideplay botplay" data-play="${esc(c.meta.slug)}" data-bot="1">🤖 봇이 하는 거 보기</button>` : '')
       : (c.stage === '아이디어' && withButtons ? '<p class="hint">💡 아직 맛보기 화면이 없어요. 보류를 누르면 AI가 바로 해 볼 수 있는 맛보기를 만들어요.</p>' : '');
     const similar = c.meta && c.meta.similarTo ? `<p class="hint">닮은 게임: ${esc(c.meta.similarTo)}<br>다른 점: ${esc(c.meta.difference)}</p>` : '';
     const buttons = withButtons ? `
@@ -302,11 +303,11 @@
 
   // 게임을 앱 안에서 바로 해 보고, 그 화면에서 바로 판단
   let playing = null;
-  function openPlayer(box, slug) {
+  function openPlayer(box, slug, bot) {
     playing = box.dataset.n;
     const c = issues.find((x) => String(x.number) === playing) || {};
     $('pTitle').textContent = (c.meta && c.meta.title) || c.title || slug;
-    $('pFrame').src = `../games/${slug}/?t=${Date.now()}`;
+    $('pFrame').src = `../games/${slug}/?${bot ? 'bot&' : ''}t=${Date.now()}`;
     $('pFb').value = box.querySelector('textarea') ? box.querySelector('textarea').value : '';
     const canDecide = !!box.querySelector('button[data-d]');
     $('pBar').hidden = !canDecide;
@@ -329,7 +330,7 @@
   document.addEventListener('click', async (ev) => {
     const t = ev.target;
     if (t.matches('#tabs button')) return show(t.dataset.tab);
-    if (t.closest('[data-play]')) return openPlayer(t.closest('.game'), t.closest('[data-play]').dataset.play);
+    if (t.closest('[data-play]')) { const b = t.closest('[data-play]'); return openPlayer(t.closest('.game'), b.dataset.play, !!b.dataset.bot); }
     if (t.matches('#pClose')) return closePlayer();
     if (t.matches('[data-pd]')) {
       const box = document.querySelector(`.game[data-n="${playing}"]`);
@@ -430,7 +431,7 @@
     return { repo: 'demo/game-studio', games: [{ slug: 'dice-tower', title: '주사위 탑', issue: 1, stage: '밸런스',
       oneLine: '주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 5분짜리 턴제 게임', genre: '턴제',
       similarTo: '주사위로 행동을 정하는 로그라이트류 (장르 차용)', difference: '카드·덱 없이 공격/방어 나누기 한 가지 결정만 반복',
-      hasShot: true, feedback: { date: '2026-12-07', version: '0.3', personas: [
+      hasShot: true, hasBot: true, feedback: { date: '2026-12-07', version: '0.3', personas: [
         { who: '🙂 가볍게 즐기는 사람', verdict: '한 판 더', quote: '규칙이 바로 이해돼요. 근데 3층쯤부터 매번 똑같이 나눠요.' },
         { who: '🔥 잘하는 사람', verdict: '아쉬움', quote: '방어 몰빵이 거의 정답이라 고민할 게 적어요.' },
         { who: '👀 처음 보는 사람', verdict: '궁금함', quote: '첫 화면에서 뭘 눌러야 할지는 금방 알겠어요.' }],
