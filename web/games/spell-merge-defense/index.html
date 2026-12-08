@@ -63,6 +63,22 @@
   .end .stars { font-size:34px; letter-spacing:6px; margin-bottom:4px; }
   .howto ul { padding-left:18px; margin:6px 0; } .howto li { font-size:13.5px; line-height:1.65; color:var(--dim); }
   .howto b { color:var(--ink); }
+  .sp.g1,.sp.g2,.sp.g3,.sp.g4 { box-shadow:0 5px 0 color-mix(in srgb, var(--c) 100%, #000 55%), inset 0 0 0 3px var(--g); }
+  .sp.g3 { box-shadow:0 5px 0 color-mix(in srgb, var(--c) 100%, #000 55%), inset 0 0 0 3px var(--g), 0 0 10px var(--g); }
+  .sp.g4 { box-shadow:0 5px 0 color-mix(in srgb, var(--c) 100%, #000 55%), inset 0 0 0 3px var(--g), 0 0 16px var(--g); animation:glow 1.4s ease-in-out infinite alternate; }
+  @keyframes glow { to { filter:brightness(1.25); } }
+  .sp.sel { box-shadow:0 11px 0 color-mix(in srgb, var(--c) 100%, #000 55%), 0 0 0 3px #fff, 0 0 18px var(--c); }
+  .sp .tag { color:#1b1530; background:var(--g); }
+  .gr { font-weight:900; font-size:13px; }
+  .record { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
+  .record span { background:#0004; border-radius:12px; padding:6px 4px; text-align:center; font-size:12px; color:var(--dim); line-height:1.3; }
+  .record b { display:block; font-size:16px; color:var(--ink); }
+  .goals { list-style:none; margin:0 0 10px; padding:0; font-size:13.5px; line-height:1.7; color:var(--dim); } .goals .done { color:var(--ok); }
+  .book { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .rc { background:#0003; border-radius:12px; padding:6px 8px; font-size:13px; opacity:.6; } .rc.on { opacity:1; background:#ffffff14; }
+  .rc small { display:block; color:var(--dim); font-size:12px; }
+  .fm { display:flex; align-items:center; gap:4px; font-size:12px; } .fm i { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; } .fm svg { width:16px; height:16px; }
+  .newbits { color:#ffd166; font-weight:800; line-height:1.7; margin-bottom:10px; }
   .snd { appearance:none; border:0; background:#0004; color:var(--ink); width:44px; height:44px; border-radius:50%; font-size:16px; cursor:pointer; }
 </style>
 </head>
@@ -97,7 +113,12 @@
     <p>도깨비 떼가 문으로 몰려와요. 주문을 쏘거나 합쳐서 막으세요.</p>
     <svg id="homeArt" viewBox="0 0 360 110" style="width:100%;height:auto;border-radius:12px;display:block"></svg>
     <div class="maps" id="maps"></div>
+    <div class="record" id="record"></div>
+    <ul class="goals" id="goals"></ul>
     <button class="btn wide" id="start">시작하기</button>
+    <h3 style="margin:14px 0 2px;font-size:15px">📖 조합식 도감</h3>
+    <p style="margin:0;font-size:12.5px">다른 원소 둘을 합쳤을 때 이 조합이면 이름 있는 주문이 돼요. 위력·범위가 더 오르고 등급도 한 칸 더 올라요.</p>
+    <div class="book" id="book"></div>
     <div class="legend" id="legend"></div>
     <div class="shop" id="shop"></div>
   </section>
@@ -121,6 +142,7 @@
     <div class="stars" id="endStars"></div>
     <h2 id="endTitle"></h2>
     <p id="endText"></p>
+    <div class="newbits" id="endNew"></div>
     <button class="btn wide" id="again">처음 화면으로</button>
   </section>
 
@@ -130,6 +152,8 @@
       <li><b>한 턴에 하나만:</b> 주문 1장을 <b>쏘기</b>(문에서 가까운 도깨비부터 <i>범위</i>마리에게 위력만큼 피해) 또는 주문 2장을 <b>합성</b>. 어느 쪽이든 한 턴이고, 끝나면 도깨비가 한 칸 다가와요.</li>
       <li><b>상성:</b> 불↔물, 풀↔바람, 빛↔어둠, 번개↔대지. 도깨비 원소의 반대 주문은 <b>2배 피해</b>!</li>
       <li><b>합성:</b> 같은 원소=강화(위력↑) · 다른 원소=광범위(범위 +2) · 반대 원소=상쇄(위력 뚝 ↓, 조심!)</li>
+      <li><b>조합식:</b> 서로 다른 원소 중 도감의 짝(예: 불＋풀=산불)으로 합치면 위력·범위가 더 오르고 <b>등급이 두 칸</b> 올라요. 도감은 홈 화면에서 봐요.</li>
+      <li><b>등급:</b> 일반→고급→희귀→영웅→전설. 같은 등급끼리 합치면 한 칸 승급, 올라갈 때마다 위력 +15%. 상쇄는 승급 없음.</li>
       <li>문에 닿은 도깨비마다 하트 1개. 하트 5개가 다 닳으면 끝. 큰 도깨비는 느리지만 단단해요.</li>
       <li>이기거나 져도 처치한 만큼 코인을 받아, 새 주문(번개·대지)과 지도(화산 협곡)를 열 수 있어요.</li>
     </ul>

@@ -140,8 +140,10 @@
       const E = L.ELEMENTS[sp.el], b = document.createElement('button');
       b.className = 'sp' + (sel.includes(i) ? ' sel' : '') + (bornIdx && bornIdx.includes(i) ? ' born' : '');
       b.style.setProperty('--c', E.color);
-      b.setAttribute('aria-label', `${E.name} 주문 위력 ${sp.power} 범위 ${sp.range}`);
-      b.innerHTML = icon(sp.el) + `<span class="pw">${sp.power}</span><small>범위 ${sp.range}</small>` + (sp.merged ? `<span class="tag">★${sp.merged}</span>` : '');
+      b.style.setProperty('--g', L.GRADES[sp.grade || 0].color);
+      b.classList.add('g' + (sp.grade || 0));
+      b.setAttribute('aria-label', `${L.GRADES[sp.grade || 0].name} ${E.name} 주문 위력 ${sp.power} 범위 ${sp.range}`);
+      b.innerHTML = icon(sp.el) + `<span class="pw">${sp.power}</span><small>범위 ${sp.range}</small>` + (sp.grade ? `<span class="tag">${L.GRADES[sp.grade].name}</span>` : '');
       b.onclick = () => toggle(i);
       box.appendChild(b);
     });
@@ -156,8 +158,8 @@
       if (hits.length && !tgt) msg += '<br><small>길 위 도깨비를 탭하면 그놈을 먼저 노려요</small>';
     } else if (sel.length === 2) {
       const m = L.previewMerge(s, sel[0], sel[1]), sp = m.spell, E = L.ELEMENTS[sp.el];
-      const mini = (c) => `<span class="sp mini" style="--c:${L.ELEMENTS[c.el].color}">${icon(c.el)}<span class="pw">${c.power}</span><small>범위 ${c.range}</small></span>`;
-      msg = `<div class="mrow">${mini(s.hand[sel[0]])}<b>＋</b>${mini(s.hand[sel[1]])}<b>＝</b>${mini(sp)}<span class="mtxt"><b>${m.label}</b>` + (m.kind === 'cancel' ? '<br><span class="down">약해져요! 반대 원소</span>' : '') + '</span></div>';
+      const mini = (c) => `<span class="sp mini g${c.grade || 0}" style="--c:${L.ELEMENTS[c.el].color};--g:${L.GRADES[c.grade || 0].color}">${icon(c.el)}<span class="pw">${c.power}</span><small>범위 ${c.range}</small></span>`;
+      msg = `<div class="mrow">${mini(s.hand[sel[0]])}<b>＋</b>${mini(s.hand[sel[1]])}<b>＝</b>${mini(sp)}<span class="mtxt">${m.recipe ? '✨ 조합식!<br>' : ''}<b>${m.label}</b><br><small class="gr" style="color:${L.GRADES[sp.grade || 0].color}">${L.GRADES[sp.grade || 0].name}</small>` + (m.kind === 'cancel' ? '<br><span class="down">약해져요! 반대 원소</span>' : '') + '</span></div>';
     }
     $('info').innerHTML = msg;
     $('shootBtn').disabled = busy || sel.length !== 1 || s.phase !== 'play';
@@ -209,9 +211,10 @@
     const r = $('hand').getBoundingClientRect();
     if (m.kind === 'cancel') { J.sfx('error'); J.flash('#ff5d7355'); J.pop('상쇄…', r.left + r.width / 2, r.top, '#ff7a8a'); }
     else {
-      J.sfx('up'); J.flash(m.kind === 'wide' ? '#9be7ff55' : '#ffe06655');
+      J.sfx(m.kind === 'recipe' || m.spell.grade >= 3 ? 'win' : 'up'); J.flash(m.kind === 'wide' ? '#9be7ff55' : m.kind === 'recipe' ? '#ff9cf055' : '#ffe06655');
       J.burst(r.left + r.width / 2, r.top + 40, L.ELEMENTS[m.spell.el].color, 24);
-      J.pop(m.label + '!', r.left + r.width / 2, r.top, m.kind === 'wide' ? '#9be7ff' : '#ffe066');
+      J.pop(m.label + '!', r.left + r.width / 2, r.top, m.kind === 'wide' ? '#9be7ff' : m.kind === 'recipe' ? '#ff9cf0' : '#ffe066');
+      if (m.spell.grade >= 1) J.pop(L.GRADES[m.spell.grade].name + ' 등급', r.left + r.width / 2, r.top - 26, L.GRADES[m.spell.grade].color);
     }
     afterTurn(ev, [i, j]);
   }
@@ -249,6 +252,16 @@
   function renderHome() {
     $('coins').textContent = save.coins;
     drawHomeArt();
+    $('record').innerHTML = `<span>🏅 최고 처치<b>${save.best}</b></span><span>🛡 무피해 클리어<b>${save.perfect}회</b></span><span>💎 최고 등급<b style="color:${L.GRADES[save.topGrade].color}">${L.GRADES[save.topGrade].name}</b></span>`;
+    $('goals').innerHTML = [
+      [save.perfect > 0, '문 하트를 하나도 안 잃고 클리어'],
+      [save.topGrade >= L.MAX_GRADE, '전설 등급 주문 만들기'],
+      [save.found.length >= L.RECIPES.length, `조합식 ${L.RECIPES.length}개 모두 찾기 (${save.found.length}/${L.RECIPES.length})`],
+    ].map(([ok, tx]) => `<li class="${ok ? 'done' : ''}">${ok ? '✅' : '⬜'} ${tx}</li>`).join('');
+    $('book').innerHTML = L.RECIPES.map((r) => {
+      const ok = save.found.includes(r.id), A = L.ELEMENTS[r.a], B = L.ELEMENTS[r.b];
+      return `<div class="rc ${ok ? 'on' : ''}"><span class="fm"><i style="background:${A.color}">${icon(r.a, '')}</i>＋<i style="background:${B.color}">${icon(r.b, '')}</i></span><b>${ok ? r.name : '???'}</b><small>${ok ? '위력↑ 범위↑ 승급' : (save.spells.includes(r.a) && save.spells.includes(r.b) ? '아직 못 찾음' : '주문 해금 필요')}</small></div>`;
+    }).join('');
     const maps = $('maps'); maps.innerHTML = '';
     Object.entries(L.MAPS).forEach(([id, m]) => {
       const b = document.createElement('button'), have = save.maps.includes(id);
@@ -276,12 +289,18 @@
   function show(which) { ['home', 'game', 'end'].forEach((k) => { $(k).hidden = k !== which; }); }
 
   function finish() {
-    const c = L.coinsFor(s); save.coins += c; save.best = Math.max(save.best, s.kills); persist();
+    const res = L.applyResult(save, s), c = res.coins; persist();
     const won = s.phase === 'won', stars = won ? (s.hearts >= s.P.hearts ? 3 : s.hearts >= 3 ? 2 : 1) : 0;
     $('endStars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('endStars').style.color = '#ffd166';
     $('endTitle').textContent = won ? '🏆 문을 지켰어요!' : '💥 문이 뚫렸어요';
     $('endText').textContent = `${s.turn}턴 · 처치 ${s.kills}마리 · 합성 ${s.merges}번 · 코인 +${c}`;
+    const bits = [];
+    if (res.newBest) bits.push('🏅 최고 처치 기록!');
+    if (res.perfect) bits.push('🛡 무피해 클리어!');
+    if (res.newFound.length) bits.push('✨ 새 조합식: ' + res.newFound.map((id) => L.RECIPES.find((r) => r.id === id).name).join(', '));
+    if (res.newTop) bits.push('💎 최고 등급 ' + L.GRADES[s.topGrade].name);
+    $('endNew').innerHTML = bits.map((b) => `<div>${b}</div>`).join('');
     J.sfx(won ? 'win' : 'lose');
     setTimeout(() => { show('end'); if (won) J.burst(innerWidth / 2, innerHeight / 3, '#ffd166', 40); }, 700);
   }

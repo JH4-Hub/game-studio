@@ -18,7 +18,7 @@
       "desc": "새 주문 위력에 더해지는 무작위(0~값)"
     },
     "goblinHpBase": {
-      "value": 4,
+      "value": 5,
       "min": 2,
       "max": 15,
       "step": 1,
@@ -26,7 +26,7 @@
       "desc": "첫 도깨비 체력"
     },
     "goblinHpGrowth": {
-      "value": 0.4,
+      "value": 0.55,
       "min": 0,
       "max": 2,
       "step": 0.1,
@@ -73,6 +73,22 @@
       "tune": false,
       "desc": "역상성 합성(상쇄) 위력 감소 계수"
     },
+    "recipeMult": {
+      "value": 1.25,
+      "min": 1,
+      "max": 1.8,
+      "step": 0.05,
+      "tune": true,
+      "desc": "조합식 합성 위력 추가 배수"
+    },
+    "gradeBonus": {
+      "value": 0.15,
+      "min": 0,
+      "max": 0.4,
+      "step": 0.05,
+      "tune": true,
+      "desc": "등급이 한 단계 오를 때마다 위력 +비율"
+    },
     "rangeBonus": {
       "value": 2,
       "min": 1,
@@ -111,8 +127,8 @@
     },
     "mergeRate": {
       "min": 0.2,
-      "max": 0.5,
-      "why": "턴의 20~50%는 합성: '합칠까 쏠까' 고민이 실제로 일어나게"
+      "max": 0.6,
+      "why": "턴의 20~60%는 합성: 조합식·등급 때문에 합성이 늘어도 '합칠까 쏠까' 고민이 남게"
     },
     "perfectRate": {
       "min": 0,

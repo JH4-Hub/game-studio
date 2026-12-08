@@ -16,6 +16,25 @@
     earth:   { name: '대지', ch: '땅', color: '#b58d5c' },
   };
   const COUNTER = { fire: 'water', water: 'fire', grass: 'wind', wind: 'grass', light: 'dark', dark: 'light', thunder: 'earth', earth: 'thunder' };
+  // 등급: 같은 등급끼리 합성하면 승급, 조합식에 맞으면 한 번 더 승급
+  const GRADES = [
+    { name: '일반', color: '#ffffff' }, { name: '고급', color: '#8af0a0' }, { name: '희귀', color: '#6ab8ff' },
+    { name: '영웅', color: '#c58bff' }, { name: '전설', color: '#ffd166' },
+  ];
+  const MAX_GRADE = GRADES.length - 1;
+  // 조합식: 서로 다른(상성 아닌) 원소 둘을 합치면 이름 있는 주문이 되어 더 강해진다
+  const RECIPES = [
+    { id: 'wildfire', name: '산불', a: 'fire', b: 'grass' },
+    { id: 'firestorm', name: '화염폭풍', a: 'fire', b: 'wind' },
+    { id: 'lifewater', name: '생명수', a: 'water', b: 'grass' },
+    { id: 'rainstorm', name: '폭풍우', a: 'water', b: 'wind' },
+    { id: 'inkwave', name: '먹물 파도', a: 'water', b: 'dark' },
+    { id: 'sunshine', name: '햇살', a: 'light', b: 'grass' },
+    { id: 'thunderrain', name: '뇌우', a: 'thunder', b: 'water' },
+    { id: 'lava', name: '용암', a: 'earth', b: 'fire' },
+  ];
+  function findRecipe(x, y) { return RECIPES.find((r) => (r.a === x && r.b === y) || (r.a === y && r.b === x)) || null; }
+
   const START_POOL = ['fire', 'water', 'grass', 'wind', 'light', 'dark'];
 
   // 지도·해금 (코인으로 구매, 저장은 화면이 담당)
@@ -47,7 +66,7 @@
 
   function newSpell(s) {
     const P = s.P;
-    return { id: s.nextId++, el: pick(s, s.pool), power: P.spellPower + Math.floor(s.rand() * (P.spellSpread + 1)), range: 1, merged: 0 };
+    return { id: s.nextId++, el: pick(s, s.pool), power: P.spellPower + Math.floor(s.rand() * (P.spellSpread + 1)), range: 1, merged: 0, grade: 0 };
   }
 
   // opts: { pool: 해금된 원소 목록, map: 지도 id }
@@ -55,7 +74,7 @@
     const map = MAPS[opts.map] || MAPS.field;
     const s = {
       P, seed, rand: makeRng(seed), pool: (opts.pool || START_POOL).slice(), mapId: opts.map || 'field', map,
-      len: P.trackLen + map.lenAdd, hearts: P.hearts, turn: 0, spawned: 0, kills: 0, merges: 0, shots: 0, leaks: 0,
+      len: P.trackLen + map.lenAdd, hearts: P.hearts, turn: 0, spawned: 0, kills: 0, merges: 0, recipes: [], topGrade: 0, shots: 0, leaks: 0,
       goblins: [], hand: [], nextId: 1, phase: 'play',
     };
     for (let i = 0; i < P.handSize; i++) s.hand.push(newSpell(s));
@@ -98,14 +117,21 @@
   function previewMerge(s, i, j) {
     const a = s.hand[i], b = s.hand[j], P = s.P;
     const hi = a.power >= b.power ? a : b;
-    const base = { merged: Math.max(a.merged, b.merged) + 1 };
-    if (a.el === b.el) {
-      return { kind: 'boost', label: '강화', spell: Object.assign({ el: a.el, power: Math.round((a.power + b.power) * P.boostMult), range: Math.max(a.range, b.range) }, base) };
-    }
-    if (COUNTER[a.el] === b.el) {
-      return { kind: 'cancel', label: '상쇄', spell: Object.assign({ el: hi.el, power: Math.max(1, Math.round(Math.abs(a.power - b.power) * P.cancelMult + 1)), range: Math.max(a.range, b.range) }, base) };
-    }
-    return { kind: 'wide', label: '광범위', spell: Object.assign({ el: hi.el, power: Math.round((a.power + b.power) * P.wideMult), range: Math.min(P.rangeCap, Math.max(a.range, b.range) + P.rangeBonus) }, base) };
+    const ga = a.grade || 0, gb = b.grade || 0;
+    const range0 = Math.max(a.range, b.range);
+    const mk = (kind, label, el, power, range, steps, extra) => {
+      const grade = Math.min(MAX_GRADE, Math.max(ga, gb) + steps);
+      const up = grade - Math.max(ga, gb);
+      const pw = Math.max(1, Math.round(power * (1 + P.gradeBonus * up)));
+      return Object.assign({ kind, label, spell: { el, power: pw, range, merged: Math.max(a.merged, b.merged) + 1, grade } }, extra || {});
+    };
+    const same = ga === gb ? 1 : 0; // 같은 등급끼리면 승급
+    if (a.el === b.el) return mk('boost', '강화', a.el, (a.power + b.power) * P.boostMult, range0, same);
+    if (COUNTER[a.el] === b.el) return mk('cancel', '상쇄', hi.el, Math.abs(a.power - b.power) * P.cancelMult + 1, range0, 0);
+    const r = findRecipe(a.el, b.el);
+    const wide = (a.power + b.power) * P.wideMult;
+    if (r) return mk('recipe', r.name, hi.el, wide * P.recipeMult, Math.min(P.rangeCap, range0 + P.rangeBonus), same + 1, { recipe: r });
+    return mk('wide', '광범위', hi.el, wide, Math.min(P.rangeCap, range0 + P.rangeBonus), same);
   }
 
   function endTurn(s, ev) {
@@ -146,7 +172,9 @@
     s.hand[i] = sp;
     s.hand[j] = newSpell(s);
     s.merges++;
-    return endTurn(s, { type: 'merge', i, j, kind: m.kind, spell: sp });
+    if (m.recipe) s.recipes.push(m.recipe.id);
+    s.topGrade = Math.max(s.topGrade, sp.grade);
+    return endTurn(s, { type: 'merge', i, j, kind: m.kind, label: m.label, recipe: m.recipe || null, spell: sp });
   }
 
   // 판이 끝났을 때 받는 코인
@@ -155,7 +183,21 @@
   }
 
   // ----- 저장 데이터(해금) : 순수 함수 -----
-  function defaultSave() { return { coins: 0, spells: START_POOL.slice(), maps: ['field'], best: 0 }; }
+  function defaultSave() { return { coins: 0, spells: START_POOL.slice(), maps: ['field'], best: 0, perfect: 0, found: [], topGrade: 0, clears: 0 }; }
+  // 판 결과를 저장 데이터에 반영하고 코인·새 기록을 돌려준다
+  function applyResult(save, s) {
+    const coins = coinsFor(s);
+    const prevBest = save.best, newFound = [];
+    save.coins += coins;
+    save.best = Math.max(save.best, s.kills);
+    for (const id of s.recipes) if (!save.found.includes(id)) { save.found.push(id); newFound.push(id); }
+    const won = s.phase === 'won', perfect = won && s.hearts === s.P.hearts;
+    if (won) save.clears++;
+    if (perfect) save.perfect++;
+    const newTop = s.topGrade > save.topGrade;
+    save.topGrade = Math.max(save.topGrade, s.topGrade);
+    return { coins, newBest: s.kills > prevBest, newFound, perfect, newTop };
+  }
   function buy(save, kind, id) {
     const cost = kind === 'spell' ? SPELL_COST[id] : (MAPS[id] || {}).cost;
     const list = kind === 'spell' ? save.spells : save.maps;
@@ -163,5 +205,5 @@
     save.coins -= cost; list.push(id); return true;
   }
 
-  return { ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
+  return { GRADES, MAX_GRADE, RECIPES, findRecipe, applyResult, ELEMENTS, COUNTER, START_POOL, MAPS, SPELL_COST, makeRng, paramsFrom, newRun, nearest, damageOf, previewShot, previewMerge, shoot, merge, coinsFor, defaultSave, buy };
 });
