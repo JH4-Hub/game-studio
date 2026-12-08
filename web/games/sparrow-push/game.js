@@ -4,7 +4,7 @@
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
   const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff', '#ff9f43'];
-  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null, shareLine = '', runMax = 0, runMaxSnap = 0, bestPush = Juice.load('bestPush', 0), streakNow = false;
+  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null, shareLine = '', runMax = 0, runMaxSnap = 0, bestPush = Juice.load('bestPush', 0), streakNow = false, recShown = false;
   const GOAL = 2;
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -68,6 +68,8 @@
     $('windIn').textContent = T('windIn', s.windIn);
     $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best} · ${T('bestPushShort', bestPush)}`;
     $('goal').textContent = chal ? T('challengeGoal', GOAL, chal.pushes) : daily ? T('dailyGoal', GOAL) : '';
+    $('offer').hidden = !s.offer; $('mission').hidden = !!s.offer;
+    if (s.offer) { $('offerTitle').textContent = T('offerTitle'); s.offer.forEach((k, n) => { $('offer' + n).textContent = T('offerKind', k, s.P.missionBonus); }); }
     $('mission').textContent = s.mission ? T('mission' + s.mission.kind, Math.max(0, s.mission.until - s.pushes), s.P.missionBonus) : ''; $('mission').classList.toggle('urgent', !!s.mission && s.mission.until - s.pushes <= 1);
     $('undo').textContent = T('undo', undoLeft); $('undo').disabled = !(undoLeft > 0 && undoSnap) || locked;
     $('myCode').value = L.encodeChallenge(s.seed, chal ? chal.pushes : daily ? Juice.load('daily:' + today(), 0) : 0);
@@ -120,6 +122,7 @@
     if (!r.ok) { Juice.sfx('error'); Juice.shake(el); return; }
     undoSnap = snap; runMaxSnap = runMax; runMax = Math.max(runMax, r.moved.length);
     if (r.cleared.length && undoLeft < P.undoMax) { undoLeft++; setTimeout(() => { const rb4 = $('board').getBoundingClientRect(); Juice.pop(T('undoGain'), rb4.left + rb4.width / 2, rb4.top + 210, '#9be0ff'); }, 450); }
+    if (!recShown && best > 0 && s.score > best) { recShown = true; const rbr = $('board').getBoundingClientRect(); Juice.pop(T('newRecord'), rbr.left + rbr.width / 2, rbr.top + 130, '#ffd166'); Juice.sfx('win'); Juice.flash('#ffd16655'); Juice.buzz(60); }
     Juice.sfx(r.moved.length > 1 ? 'whoosh' : 'tap');
     if (r.cleared.length) {
       r.cleared.forEach((c) => c.ids.forEach((bid, k) => {
@@ -185,7 +188,7 @@
 
   // mode: true = 오늘의 배치, {seed,pushes} = 친구 도전, 그 외 = 새 판
   function start(mode) {
-    daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false; runMax = 0; runMaxSnap = 0;
+    daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false; recShown = false; runMax = 0; runMaxSnap = 0;
     undoLeft = 1; undoSnap = null;
     if (daily) { // 오늘의 배치를 시작하면 연속 기록 갱신 (하루 빠지면 1부터, 벌은 없음)
       const last = Juice.load('streakDay', 0), n = L.nextStreak(Juice.load('streak', 0), last, today());
@@ -208,6 +211,7 @@
     $('again').textContent = T('again'); $('again').onclick = tapStart(false); $('dailyBtn').onclick = tapStart(true); $('dailyAgain').onclick = tapStart(true);
     $('dailyBtn').textContent = T('dailyOn'); $('dailyAgain').textContent = T('againDaily'); $('firstHint').textContent = T('firstHint');
     $('undo').onclick = onUndo;
+    [0, 1].forEach((n) => { $('offer' + n).onclick = () => { if (locked || !s.offer) return; Juice.sfx('up'); L.chooseMission(s, n); render(); }; });
     $('share').textContent = T('share');
     $('share').onclick = async () => {
       try { await navigator.clipboard.writeText(shareLine); } catch (e) { const ta = document.createElement('textarea'); ta.value = shareLine; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* 직접 복사 */ } ta.remove(); }

@@ -22,12 +22,12 @@
   function snapshot(s) {
     return { slots: s.slots.map((b) => b && { id: b.id, c: b.c }), nextId: s.nextId, moves: s.moves, pushes: s.pushes, score: s.score,
       cleared: s.cleared, windIn: s.windIn, windWire: s.windWire, windWire2: s.windWire2, lastColor: s.lastColor, phase2: s.phase2, sawFresh: s.sawFresh, missionNo: s.missionNo, missionsDone: s.missionsDone,
-      mission: s.mission && Object.assign({}, s.mission), rng: s.rand.getState() };
+      mission: s.mission && Object.assign({}, s.mission), offer: s.offer && s.offer.slice(), rng: s.rand.getState() };
   }
   function restore(s, snap) {
     s.slots = snap.slots.map((b) => b && { id: b.id, c: b.c });
     ['nextId', 'moves', 'pushes', 'score', 'cleared', 'windIn', 'windWire', 'windWire2', 'lastColor', 'phase2', 'sawFresh', 'missionNo', 'missionsDone'].forEach((k) => { s[k] = snap[k]; });
-    s.mission = snap.mission && Object.assign({}, snap.mission);
+    s.mission = snap.mission && Object.assign({}, snap.mission); s.offer = snap.offer && snap.offer.slice();
     s.rand.setState(snap.rng);
   }
 
@@ -67,7 +67,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), slots: [], nextId: 1, moves: P.startMoves, pushes: 0,
       score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, windWire2: 1, lastColor: -1,
-      phase2: false, sawFresh: false, missionNo: 0, missionsDone: 0, mission: null };
+      phase2: false, sawFresh: false, missionNo: 0, missionsDone: 0, mission: null, offer: null };
     const n = P.wires * P.lineLen;
     // 정리된 판에서 시작해 scramble 번 거꾸로 섞는다 → 반드시 풀 수 있고, 어려움은 scramble 로 조절
     for (let tries = 0; tries < 200; tries++) {
@@ -90,12 +90,20 @@
 
   // 판 안 미션(4가지 순환): 'big' = 한 번 밀기로 4마리 이상 밀기, 'cross' = 밀려서 다음 줄로 넘어간 참새가 있게 밀기. 'wind' = 바람이 불기 전에 줄 하나 정리, 'double' = 한 번 밀기로 두 줄 동시 정리. 이루면 밀기 +missionBonus
   // 난수를 쓰지 않고 번갈아 낸다 (바람까지 4번 이상 남았을 때만 wind)
+  // 새 미션은 바로 정해지지 않고 두 가지 후보(s.offer)가 나온다. 플레이어가 chooseMission 으로 고른다 (안 고르고 밀면 첫째가 자동 선택)
   function newMission(s) {
-    const KINDS = ['wind', 'double', 'big', 'cross'];
-    let kind = KINDS[s.missionNo % KINDS.length];
-    if (kind === 'wind' && s.windIn < 4) kind = 'double';
+    const KINDS = ['wind', 'double', 'big', 'cross'], n = s.missionNo;
+    let a = KINDS[n % 4], b = KINDS[(n + 1 + Math.floor(n / 4) % 3) % 4];
+    const sub = (k, other) => (k === 'wind' && s.windIn < 4 ? ['double', 'big', 'cross'].find((x) => x !== other) : k);
+    a = sub(a, b); b = sub(b, a);
+    s.offer = [a, b]; s.mission = null; s.missionNo++;
+  }
+  function chooseMission(s, idx) {
+    if (!s.offer) return null;
+    const kind = s.offer[idx === 1 ? 1 : 0];
     s.mission = { kind, until: s.pushes + (kind === 'wind' ? s.windIn : s.P.missionDoublePushes), bonus: kind === 'double' ? s.P.missionBonus + 1 : s.P.missionBonus };
-    s.missionNo++;
+    s.offer = null;
+    return s.mission;
   }
 
   // 다음 바람이 부는 줄 두 개를 미리 뽑아 둔다 (서로 다른 줄). 두 번째는 후반(windTwoAfter 번 밀기 뒤)에만 실제로 분다
@@ -159,6 +167,7 @@
     const moved = [];
     for (let k = t.to; k !== i; k -= t.dir) { s.slots[k] = s.slots[k - t.dir]; moved.push({ id: s.slots[k].id, from: k - t.dir, to: k }); }
     s.slots[i] = null;
+    if (!s.mission && s.offer) chooseMission(s, 0);
     s.moves--; s.pushes++;
     const r = { ok: true, dir: t.dir, moved, cleared: [], placed: [], wind: null, mission: null, phase2: false };
     const done = doneWires(s);
@@ -221,5 +230,5 @@
   // 바람 예고: 다음 밀기 뒤에 바람이 분다
   const windWarning = (s) => (s.windIn <= 1 ? windWires(s) : []);
 
-  return { snapshot, restore, encodeChallenge, decodeChallenge, windWires, clearableWires, nextStreak, liveStreak, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
+  return { chooseMission, snapshot, restore, encodeChallenge, decodeChallenge, windWires, clearableWires, nextStreak, liveStreak, makeRng, paramsFrom, newRun, wireOf, wireSlots, wireDone, doneWires, target, push, over, windWarning };
 });
