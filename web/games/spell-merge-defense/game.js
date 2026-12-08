@@ -9,7 +9,7 @@
     field:   { top: '#1d2f66', bot: '#4a6fb0', hill1: '#1f4a45', hill2: '#2a6a58', road: '#7a5c3a', roadEdge: '#5a4128', glow: '#ffd98a' },
     volcano: { top: '#3a0f1c', bot: '#a8402c', hill1: '#2e1418', hill2: '#4a1f1f', road: '#6a3a30', roadEdge: '#3f2019', glow: '#ff9a4a' },
   };
-  let P, s, save, sel = [], mapId = 'field', busy = false;
+  let P, s, save, sel = [], tgt = 0, mapId = 'field', busy = false;
 
   function loadSave() {
     const d = L.defaultSave();
@@ -84,6 +84,7 @@
     const E = L.ELEMENTS[g.el], x = cellX(g.pos), r = g.big ? 20 : 14, y = LANE_Y + 6 - (g.big ? 4 : 0);
     const grp = el('g', { transform: `translate(${x} ${y})`, 'data-id': g.id }, svg);
     const body = el('g', { class: 'gob', style: `animation-delay:${-(g.id % 7) * 0.15}s` }, grp);
+    if (tgt === g.id && h) el('circle', { r: r + 10, fill: 'none', stroke: '#ff5d73', 'stroke-width': 3 }, body);
     if (h) el('circle', { r: r + 7, fill: h.mult > 1 ? '#ffffff22' : '#ffd16622', stroke: h.mult > 1 ? '#fff' : '#ffd166', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, body);
     el('ellipse', { cx: 0, cy: r + 1, rx: r, ry: 3.2, fill: '#0006' }, grp);
     // 몸: 둥근 몸통 + 배 무늬
@@ -107,6 +108,10 @@
     el('rect', { x: -14, y: -r - 16, width: Math.max(2, 28 * g.hp / g.maxHp), height: 4, rx: 2, fill: g.hp / g.maxHp > 0.5 ? '#8af0a0' : '#ff8a8a' }, grp);
     const t = el('text', { x: 0, y: r + 15, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff', stroke: '#000a', 'stroke-width': 3, 'paint-order': 'stroke' }, grp);
     t.textContent = g.hp;
+    if (sel.length === 1 && !busy && s.phase === 'play') {
+      const hit = el('circle', { r: r + 10, fill: 'transparent', style: 'cursor:pointer' }, grp);
+      hit.addEventListener('click', () => { tgt = tgt === g.id ? 0 : g.id; J.sfx('tap'); render(); });
+    }
     if (h) {
       const d = el('text', { x: 0, y: -r - 24, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: h.mult > 1 ? '#fff' : '#ffd166', stroke: '#000b', 'stroke-width': 3, 'paint-order': 'stroke' }, grp);
       d.textContent = '-' + h.dmg + (h.mult > 1 ? '!' : '');
@@ -143,14 +148,16 @@
     const hl = {};
     let msg = '주문을 눌러 고르세요 (1장=쏘기, 2장=합성)';
     if (sel.length === 1) {
-      const hits = L.previewShot(s, sel[0]);
+      const hits = L.previewShot(s, sel[0], tgt);
       hits.forEach((h) => { hl[h.id] = h; });
       const sum = hits.reduce((a, h) => a + h.dmg, 0);
-      msg = hits.length ? `<b>${hits.length}마리</b>에게 총 <b>${sum}</b> 피해` + (hits.some((h) => h.mult > 1) ? ' <span class="up">상성 2배!</span>' : '') + (hits.some((h) => h.kills) ? ' · 처치 ' + hits.filter((h) => h.kills).length : '')
+      msg = hits.length ? (tgt ? '🎯 ' : '') + `<b>${hits.length}마리</b>에게 총 <b>${sum}</b> 피해` + (hits.some((h) => h.mult > 1) ? ' <span class="up">상성 2배!</span>' : '') + (hits.some((h) => h.kills) ? ' · 처치 ' + hits.filter((h) => h.kills).length : '')
         : '쏠 도깨비가 없어요 (합성으로 준비하세요)';
+      if (hits.length && !tgt) msg += '<br><small>길 위 도깨비를 탭하면 그놈을 먼저 노려요</small>';
     } else if (sel.length === 2) {
       const m = L.previewMerge(s, sel[0], sel[1]), sp = m.spell, E = L.ELEMENTS[sp.el];
-      msg = `<span><b>${m.label}</b> → ${E.name} 위력 <b>${sp.power}</b> · 범위 <b>${sp.range}</b>` + (m.kind === 'cancel' ? '<br><span class="down">약해져요! 반대 원소끼리예요</span>' : '') + '</span>';
+      const mini = (c) => `<span class="sp mini" style="--c:${L.ELEMENTS[c.el].color}">${icon(c.el)}<span class="pw">${c.power}</span><small>범위 ${c.range}</small></span>`;
+      msg = `<div class="mrow">${mini(s.hand[sel[0]])}<b>＋</b>${mini(s.hand[sel[1]])}<b>＝</b>${mini(sp)}<span class="mtxt"><b>${m.label}</b>` + (m.kind === 'cancel' ? '<br><span class="down">약해져요! 반대 원소</span>' : '') + '</span></div>';
     }
     $('info').innerHTML = msg;
     $('shootBtn').disabled = busy || sel.length !== 1 || s.phase !== 'play';
@@ -161,6 +168,7 @@
   function toggle(i) {
     if (busy || s.phase !== 'play') return;
     const k = sel.indexOf(i);
+    tgt = 0;
     if (k >= 0) sel.splice(k, 1); else { sel.push(i); if (sel.length > 2) sel.shift(); }
     J.sfx('tap');
     render();
@@ -177,7 +185,7 @@
   }
 
   async function doShoot() {
-    const idx = sel[0], sp = s.hand[idx], E = L.ELEMENTS[sp.el], hits = L.previewShot(s, idx);
+    const idx = sel[0], sp = s.hand[idx], E = L.ELEMENTS[sp.el], hits = L.previewShot(s, idx, tgt);
     busy = true; $('shootBtn').disabled = $('mergeBtn').disabled = true;
     $('info').innerHTML = `<b>${E.name}</b> 발사!`;
     J.sfx('whoosh');
@@ -191,7 +199,7 @@
     });
     if (hits.some((h) => h.mult > 1)) J.flash('#ffffff55');
     J.sfx(hits.some((h) => h.kills) ? 'coin' : 'hit'); J.buzz(20);
-    const ev = L.shoot(s, idx);
+    const ev = L.shoot(s, idx, tgt);
     busy = false; afterTurn(ev, [idx]);
   }
 
@@ -209,7 +217,7 @@
   }
 
   function afterTurn(ev, born) {
-    sel = [];
+    sel = []; tgt = 0;
     if (ev.leaked) { J.shake($('lane')); J.sfx('lose'); J.buzz(80); J.flash('#ff2e4a66'); }
     render(born);
     if (s.phase !== 'play') finish();
@@ -281,7 +289,7 @@
   $('start').onclick = () => {
     J.sfx('up');
     s = L.newRun(P, (Math.random() * 2 ** 31) | 0, { pool: save.spells, map: mapId });
-    sel = []; busy = false; show('game'); render([0, 1, 2, 3, 4]);
+    sel = []; tgt = 0; busy = false; show('game'); render([0, 1, 2, 3, 4]);
   };
   $('again').onclick = () => { renderHome(); show('home'); };
   $('snd').onclick = () => { $('snd').textContent = J.mute() ? '🔇' : '🔊'; };

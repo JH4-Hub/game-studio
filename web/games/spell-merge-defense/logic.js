@@ -82,9 +82,13 @@
   }
 
   // 쏘면 맞는 도깨비들 (실제로 깎이는 양 포함)
-  function previewShot(s, idx) {
+  // targetId 가 있으면 그 도깨비를 먼저 맞히고, 남는 범위는 문에서 가까운 순으로 채운다
+  function previewShot(s, idx, targetId) {
     const sp = s.hand[idx];
-    return nearest(s).slice(0, sp.range).map((g) => {
+    let order = nearest(s);
+    const t = targetId ? order.find((g) => g.id === targetId) : null;
+    if (t) order = [t].concat(order.filter((g) => g !== t));
+    return order.slice(0, sp.range).map((g) => {
       const d = damageOf(sp, g);
       return { id: g.id, mult: d.mult, dmg: d.dmg, kills: d.dmg >= g.hp };
     });
@@ -122,8 +126,8 @@
     return ev;
   }
 
-  function shoot(s, idx) {
-    const hits = previewShot(s, idx);
+  function shoot(s, idx, targetId) {
+    const hits = previewShot(s, idx, targetId);
     const ev = { type: 'shoot', idx, hits, kills: 0 };
     for (const h of hits) {
       const g = s.goblins.find((x) => x.id === h.id);
