@@ -4,7 +4,7 @@
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
   const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff', '#ff9f43'];
-  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null;
+  let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null, shareLine = '', runMax = 0, runMaxSnap = 0, bestPush = Juice.load('bestPush', 0);
   const GOAL = 2;
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -66,7 +66,7 @@
   function hud() {
     $('moves').textContent = s.moves; $('score').textContent = s.score;
     $('windIn').textContent = T('windIn', s.windIn);
-    $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best}`;
+    $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best} · ${T('bestPushShort', bestPush)}`;
     $('goal').textContent = chal ? T('challengeGoal', GOAL, chal.pushes) : daily ? T('dailyGoal', GOAL) : '';
     $('mission').textContent = s.mission ? T('mission' + s.mission.kind, Math.max(0, s.mission.until - s.pushes), s.P.missionBonus) : ''; $('mission').classList.toggle('urgent', !!s.mission && s.mission.until - s.pushes <= 1);
     $('undo').textContent = T('undo', undoLeft); $('undo').disabled = !(undoLeft > 0 && undoSnap) || locked;
@@ -113,7 +113,7 @@
     const snap = L.snapshot(s);
     const r = L.push(s, i, pref);
     if (!r.ok) { Juice.sfx('error'); Juice.shake(el); return; }
-    undoSnap = snap;
+    undoSnap = snap; runMaxSnap = runMax; runMax = Math.max(runMax, r.moved.length);
     if (r.cleared.length && undoLeft < P.undoMax) { undoLeft++; setTimeout(() => { const rb4 = $('board').getBoundingClientRect(); Juice.pop(T('undoGain'), rb4.left + rb4.width / 2, rb4.top + 210, '#9be0ff'); }, 450); }
     Juice.sfx(r.moved.length > 1 ? 'whoosh' : 'tap');
     if (r.cleared.length) {
@@ -151,7 +151,7 @@
 
   function onUndo() {
     if (locked || undoLeft <= 0 || !undoSnap || L.over(s)) return;
-    L.restore(s, undoSnap); undoSnap = null; undoLeft--; clearPreview();
+    L.restore(s, undoSnap); undoSnap = null; runMax = runMaxSnap; undoLeft--; clearPreview();
     document.querySelectorAll('.finger').forEach((f) => f.remove());
     Juice.sfx('up'); const rb = $('board').getBoundingClientRect();
     Juice.pop(T('undone'), rb.left + rb.width / 2, rb.top + 40, '#9be0ff');
@@ -162,8 +162,13 @@
     locked = true;
     const isBest = s.score > best;
     if (isBest) { best = s.score; Juice.save('best', best); }
+    const isBestPush = runMax > bestPush;
+    if (isBestPush) { bestPush = runMax; Juice.save('bestPush', bestPush); }
+    shareLine = T('shareLine', s.cleared, s.score, s.pushes, runMax) + ' ' + $('myCode').value;
     hud();
     setTimeout(() => {
+      $('endPush').textContent = T('endPush', runMax, bestPush, isBestPush && runMax > 0);
+      $('shareMsg').textContent = '';
       Juice.sfx(s.cleared ? 'win' : 'lose');
       $('endTitle').textContent = T('endTitle');
       $('endText').textContent = T('endText', s.cleared, s.score, best, isBest && s.score > 0);
@@ -173,7 +178,7 @@
 
   // mode: true = 오늘의 배치, {seed,pushes} = 친구 도전, 그 외 = 새 판
   function start(mode) {
-    daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false;
+    daily = mode === true; chal = mode && typeof mode === 'object' ? mode : null; goalDone = false; runMax = 0; runMaxSnap = 0;
     undoLeft = 1; undoSnap = null;
     s = L.newRun(P, chal ? chal.seed : daily ? today() : (Math.random() * 2 ** 31) | 0);
     locked = false; $('end').classList.add('hide');
@@ -191,6 +196,11 @@
     $('again').textContent = T('again'); $('again').onclick = tapStart(false); $('dailyBtn').onclick = tapStart(true); $('dailyAgain').onclick = tapStart(true);
     $('dailyBtn').textContent = T('dailyOn'); $('dailyAgain').textContent = T('againDaily'); $('firstHint').textContent = T('firstHint');
     $('undo').onclick = onUndo;
+    $('share').textContent = T('share');
+    $('share').onclick = async () => {
+      try { await navigator.clipboard.writeText(shareLine); } catch (e) { const ta = document.createElement('textarea'); ta.value = shareLine; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* 직접 복사 */ } ta.remove(); }
+      $('shareMsg').textContent = T('shared'); Juice.sfx('coin');
+    };
     $('chalTitle').textContent = T('challengeTitle'); $('copy').textContent = T('copy'); $('goBtn').textContent = T('go');
     $('friendCode').placeholder = T('codePlaceholder');
     $('copy').onclick = async () => {
