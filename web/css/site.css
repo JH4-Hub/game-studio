@@ -9,7 +9,7 @@ h1 { font-size:22px; margin:6px 0 2px; letter-spacing:-.5px; }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin:12px 0; }
 .pill { display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; background:var(--panel2); color:var(--dim); }
 .pill.s-아이디어 { background:#4a3b0b; color:#ffd166; } .pill.s-체험 { background:#0d3359; color:#7cc4ff; }
-.pill.s-밸런스 { background:#33205e; color:#c7b2ff; } .pill.s-완성 { background:#0c3e2a; color:#5fe3a5; } .pill.s-보관 { background:#333; color:#aaa; }
+.pill.s-밸런스 { background:#33205e; color:#c7b2ff; } .pill.s-퀄리티 { background:#4a2040; color:#ffb3d9; } .pill.s-완성 { background:#0c3e2a; color:#5fe3a5; } .pill.s-보관 { background:#333; color:#aaa; }
 .btn { border:0; border-radius:12px; padding:11px 14px; font-size:15px; font-weight:700; cursor:pointer; color:#14111f; background:#fff; }
 .btn:disabled { opacity:.5; cursor:default; }
 .btn.ok { background:var(--ok); } .btn.hold { background:var(--hold); } .btn.no { background:var(--no); }

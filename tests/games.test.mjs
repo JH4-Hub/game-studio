@@ -53,6 +53,14 @@ for (const slug of slugs) {
     });
   }
 
+  if (has('quality.json')) {
+    test(`${slug}: 품질 점검표(quality.json) 형식`, () => {
+      const q = JSON.parse(fs.readFileSync(path.join(dir, 'quality.json'), 'utf8'));
+      assert.ok(Array.isArray(q.items) && q.items.length, 'items 없음');
+      for (const i of q.items) assert.ok(i.id && i.label && typeof i.ok === 'boolean', 'item 에 id·label·ok 필요');
+    });
+  }
+
   if (has('shot.png')) {
     test(`${slug}: 화면 사진은 진짜 PNG이고 400KB 이하`, () => {
       const buf = fs.readFileSync(path.join(dir, 'shot.png'));

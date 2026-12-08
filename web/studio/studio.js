@@ -5,12 +5,13 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DEMO = new URLSearchParams(location.search).has('demo');
-  const STAGES = ['정비', '아이디어', '체험', '밸런스', '완성', '해결', '보관'];
-  const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 완성: '🎉', 보관: '📦', 정비: '🔧', 해결: '✅' };
+  const STAGES = ['정비', '아이디어', '체험', '밸런스', '퀄리티', '완성', '해결', '보관'];
+  const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 퀄리티: '✨', 완성: '🎉', 보관: '📦', 정비: '🔧', 해결: '✅' };
   const BUTTON_HELP = {
     아이디어: '승인: 제작 시작 · 보류: 고쳐서 맛보기 미리보기 · 기각: 보관하고 새 아이디어',
     체험: '승인: 봇 밸런스 단계로 · 보류: 피드백 반영한 새 체험판 · 기각: 보관',
-    밸런스: '승인: 완성·공개 · 보류: 목표 고쳐서 봇 다시 · 기각: 보관',
+    밸런스: '승인: 퀄리티 단계로 (다듬기) · 보류: 목표 고쳐서 봇 다시 · 기각: 보관',
+    퀄리티: '승인: 완성·공개 · 보류: 피드백대로 더 다듬기 · 기각: 보관',
     완성: '보류: 다시 손보기 · 기각: 갤러리에서 내리기',
     보관: '보류: 다시 꺼내 새 체험판',
     정비: '승인: 계획대로 고치고 반영 · 보류: 계획 다시 세우기 · 기각: 고치지 않고 닫기',
@@ -20,6 +21,7 @@
     아이디어: ['너무 흔해', '재미없어 보여', '조작이 복잡해', '더 단순하게', '좀 더 독특하게'],
     체험: ['조작이 헷갈려', '더 화려하게', '소리 줄여', '규칙 설명 부족', '목표가 안 보여'],
     밸런스: ['더 쉽게', '더 어렵게', '한 판 짧게', '후반이 너무 셈', '초반이 지루해'],
+    퀄리티: ['첫 화면이 밋밋해', '손맛이 부족해', '소리가 별로야', '끝 화면이 아쉬워', '안내가 길어'],
     완성: ['더 쉽게', '더 어렵게'], 보관: ['다시 만들어 줘'],
     정비: ['더 간단한 방법으로', '원인을 다시 확인해 줘', '그냥 다시 시도해 줘'], 해결: ['또 고장났어'],
   };
@@ -221,6 +223,14 @@
       <p class="hint">${pick ? '하고 싶은 개선안을 체크하고 ⏸ 보류를 누르면 AI가 그대로 만들어 넣어요. (승인은 개선 없이 다음 단계로)' : '체험 단계에서 골랐던 개선안 후보예요.'}</p>${opts}</details>`;
   }
 
+  // ✨ 품질 점검표 (무료 자동 검사 결과)
+  function qualityBox(meta) {
+    const q = meta && meta.quality;
+    if (!q || !Array.isArray(q.items)) return '';
+    const rows = q.items.map((i) => `<div class="qi ${i.ok ? 'ok' : 'no'}">${i.ok ? '✅' : '❌'} ${esc(i.label)}${i.note ? ` <span class="dim small">${esc(i.note)}</span>` : ''}</div>`).join('');
+    return `<details class="fb"${q.score < 100 ? ' open' : ''}><summary>✨ 품질 점검표 ${q.pass}/${q.total} (${q.score}점 · ${esc(q.date)})</summary>${rows}</details>`;
+  }
+
   function card(c, withButtons) {
     const play = c.meta
       ? `<button class="play wideplay" data-play="${esc(c.meta.slug)}">▶ 해 보기${c.stage === '아이디어' ? ' (맛보기)' : ''}</button>`
@@ -244,7 +254,7 @@
       <p class="one">${esc(oneLine(c))}</p>
       ${withButtons && (c.stage === '아이디어' || (c.stage === '보관' && /^\[아이디어\]/.test(c.raw))) ? `<img class="mock" loading="lazy" alt="예상 화면" src="${DEMO ? 'demo-mock.svg' : '../ideas/' + c.number + '.svg'}" onerror="this.remove()">` : ''}
       ${c.meta && c.meta.hasShot ? `<img class="shot" loading="lazy" alt="게임 화면" src="${DEMO ? '../games/dice-tower/shot.png' : '../games/' + esc(c.meta.slug) + '/shot.png?v=' + esc(c.meta.version || '')}" onerror="this.remove()">` : ''}
-      ${play}${similar}${feedbackBox(c, withButtons)}${balanceTable(c.meta)}
+      ${play}${similar}${feedbackBox(c, withButtons)}${qualityBox(c.meta)}${balanceTable(c.meta)}
       <details data-body${c.stage === '정비' ? ' open' : ''}><summary>${c.stage === '정비' || c.stage === '해결' ? '수정 계획 보기' : '기획 내용 보기'}</summary><div class="md">${md(c.body)}</div></details>
       <details data-comments><summary>AI 진행 기록 보기</summary><div class="md">불러오는 중…</div></details>
       ${buttons}
@@ -431,7 +441,12 @@
     return { repo: 'demo/game-studio', games: [{ slug: 'dice-tower', title: '주사위 탑', issue: 1, stage: '밸런스',
       oneLine: '주사위 3개를 공격과 방어에 나눠 10층 탑을 오르는 5분짜리 턴제 게임', genre: '턴제',
       similarTo: '주사위로 행동을 정하는 로그라이트류 (장르 차용)', difference: '카드·덱 없이 공격/방어 나누기 한 가지 결정만 반복',
-      hasShot: true, hasBot: true, feedback: { date: '2026-12-07', version: '0.3', personas: [
+      hasShot: true, hasBot: true,
+      quality: { date: '2026-12-08', score: 82, pass: 9, total: 11, items: [
+        { id: 'title', label: '첫 화면에 게임 제목이 보임', ok: true }, { id: 'howto', label: '규칙·하는 법 설명이 있음', ok: true },
+        { id: 'mute', label: '소리 끄기 버튼', ok: false }, { id: 'save', label: '최고 기록·진행이 저장됨', ok: false, note: '30번 눌러 봤을 땐 저장 안 됨' },
+        { id: 'desktop', label: '컴퓨터 화면에서도 가운데에 반듯하게', ok: true }, { id: 'botLong', label: '봇이 20초 동안 쉬지 않고 플레이', ok: true, note: '46번 누름' }] },
+      feedback: { date: '2026-12-07', version: '0.3', personas: [
         { who: '🙂 가볍게 즐기는 사람', verdict: '한 판 더', quote: '규칙이 바로 이해돼요. 근데 3층쯤부터 매번 똑같이 나눠요.' },
         { who: '🔥 잘하는 사람', verdict: '아쉬움', quote: '방어 몰빵이 거의 정답이라 고민할 게 적어요.' },
         { who: '👀 처음 보는 사람', verdict: '궁금함', quote: '첫 화면에서 뭘 눌러야 할지는 금방 알겠어요.' }],

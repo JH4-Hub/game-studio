@@ -47,6 +47,10 @@ jobs:
         if: steps.r.outputs.action == 'none'
         run: gh issue comment "$ISSUE" --body "ℹ️ ${{ steps.r.outputs.say }}"
 
+      - name: 화면 사진 도구 준비 (무료)
+        if: steps.r.outputs.role == 'maker' || steps.r.outputs.role == 'polisher'
+        run: npm i --no-save --no-audit --no-fund playwright-core@1 >/dev/null 2>&1 || echo "사진 도구 설치 실패 — 디자인부는 사진 없이 진행"
+
       - name: AI 담당 작업
         if: steps.r.outputs.role != ''
         continue-on-error: true   # 결과는 다음 단계(점검)가 판단: 요약 파일 + 테스트 통과해야 반영
@@ -65,10 +69,6 @@ jobs:
             --max-turns 120
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash"
             --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),Bash(gh pr:*),Bash(gh workflow:*),Bash(gh api:*),Bash(gh secret:*),Bash(gh repo:*),Bash(curl:*),Bash(wget:*)"
-
-      - name: 화면 사진 도구 준비 (무료)
-        if: steps.r.outputs.role == 'maker'
-        run: npm i --no-save --no-audit --no-fund playwright-core@1 >/dev/null 2>&1 || echo "사진 도구 설치 실패 — 디자인부는 사진 없이 진행"
 
       - name: 🎨 디자인부
         if: steps.r.outputs.role == 'maker'
@@ -102,6 +102,16 @@ jobs:
             --max-turns 20
             --allowedTools "Read,Write,Edit,Glob,Grep,Bash"
             --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),Bash(gh pr:*),Bash(gh workflow:*),Bash(gh api:*),Bash(gh secret:*),Bash(gh repo:*),Bash(curl:*),Bash(wget:*)"
+
+      - name: ✨ 품질 점검표 (무료)
+        if: steps.r.outputs.role == 'polisher'
+        continue-on-error: true
+        run: |
+          slug="$(tr -d ' \r\n' < .studio/slug 2>/dev/null || node tools/stage.mjs find "$ISSUE")"
+          [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || exit 0
+          node tools/quality.mjs "$slug" --save | tee /tmp/q.txt
+          # 요약은 AI가 끝까지 일했을 때만 있음 → 없으면 덧붙이지 않음 (실패를 성공처럼 보이지 않게)
+          [ -s .studio/summary.md ] && { echo; echo "**$(head -1 /tmp/q.txt)**"; tail -n +2 /tmp/q.txt | sed 's/^/- /'; } >> .studio/summary.md
 
       - name: 기각된 아이디어 정리
         if: steps.r.outputs.action == 'reject-idea'

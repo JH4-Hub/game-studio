@@ -7,7 +7,8 @@
 | 🎨 디자인부 | 제작부 바로 다음 | 아트 가이드, SVG 그림, 손맛 연출, **실제 화면 사진 검사 2회** | `art.md`, `art/*.svg`, `shot.png` | Haiku |
 | 💬 피드백부 | 체험판이 나올 때 (디자인부 다음) | 가상 플레이어 3명 리뷰, **개선 선택칸** 3~5개 | `feedback.json` | Haiku |
 | ⚖️ 밸런스부 | 체험 승인, 밸런스 보류 | 봇 수천 판, 목표 지표에 맞게 수치 자동 조절, 봇 플레이 다시보기 연결 | `sim.js`, `balance.json`, `GameBot` | Sonnet |
+| ✨ 퀄리티부 | 밸런스 승인, 퀄리티 보류 | 첫 화면·첫 판 안내·손맛·소리·끝 화면·기록 다듬기. 규칙·수치는 안 바꿈 | 다듬은 게임, `quality.json`(점검표) | Sonnet |
 | 🔧 정비부 | 자동 작업 실패 시 | 원인 진단, 수정 계획 → 승인 시 적용 | 정비 카드 | Sonnet |
 | 👤 대표 | 언제든 (스튜디오 앱) | 승인 / 보류(+피드백·선택칸) / 기각 | — | — |
 
-AI 비용이 들지 않는 도구: 공통 키트(`web/shared/`), 화면 사진·검사(`tools/shot.mjs`), 봇 밸런스(`tools/balance.mjs`), 점검·반영(`tools/ship.sh`).
+AI 비용이 들지 않는 도구: 공통 키트(`web/shared/`), 화면 사진·검사(`tools/shot.mjs`), 품질 점검표(`tools/quality.mjs`), 봇 플레이 다시보기(`web/shared/botplay.js`), 봇 밸런스(`tools/balance.mjs`), 점검·반영(`tools/ship.sh`).

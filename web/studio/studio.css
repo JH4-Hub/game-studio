@@ -66,3 +66,5 @@ label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; ma
 label.opt input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
 label.opt:has(input:checked) { border-color: #2f7d4f; background: #2f7d4f14; }
 .botplay { background: transparent !important; border: 2px solid var(--line) !important; margin-top: 6px; }
+.qi { padding: 6px 2px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.qi.no { color: #ff9a9a; }

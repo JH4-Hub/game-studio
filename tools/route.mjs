@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const STAGES = ['아이디어', '체험', '밸런스', '완성', '보관', '정비', '해결'];
+export const STAGES = ['아이디어', '체험', '밸런스', '퀄리티', '완성', '보관', '정비', '해결'];
 
 // [단계][판단] = { role, mode, next, action, say }
 const TABLE = {
@@ -20,8 +20,13 @@ const TABLE = {
     기각: { role: '', mode: '', next: '보관', action: 'archive', say: '이 게임은 보관해요. 폴더와 기록은 남겨 둬요.' },
   },
   밸런스: {
-    승인: { role: '', mode: '', next: '완성', action: 'finish', say: '완성으로 표시하고 갤러리에 공개해요. 🎉' },
+    승인: { role: 'polisher', mode: '밸런스 승인', next: '퀄리티', action: 'build', say: '퀄리티 단계로 넘어가요. 첫 화면·첫 판 안내·손맛·소리·끝 화면·기록을 다듬고, 품질 점검표로 확인해요.' },
     보류: { role: 'balancer', mode: '밸런스 보류', next: '밸런스', action: 'build', say: '말씀을 목표 지표로 옮기고 봇을 다시 돌려 수치를 맞춰요.' },
+    기각: { role: '', mode: '', next: '보관', action: 'archive', say: '이 게임은 보관해요.' },
+  },
+  퀄리티: {
+    승인: { role: '', mode: '', next: '완성', action: 'finish', say: '완성으로 표시하고 갤러리에 공개해요. 🎉' },
+    보류: { role: 'polisher', mode: '퀄리티 보류', next: '퀄리티', action: 'build', say: '피드백대로 더 다듬고 품질 점검표를 다시 돌려요.' },
     기각: { role: '', mode: '', next: '보관', action: 'archive', say: '이 게임은 보관해요.' },
   },
   완성: {
