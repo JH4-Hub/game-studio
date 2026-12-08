@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a44"/><stop offset="1" stop-color="#081521"/></linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <g font-family="sans-serif" fill="#fff">
+    <text x="20" y="44" font-size="20" font-weight="700">🐧 녹는 얼음판</text>
+    <text x="340" y="44" font-size="18" font-weight="700" fill="#ffd166" text-anchor="end">00:38</text>
+    <text x="20" y="72" font-size="14">물고기 2 / 4</text>
+    <text x="340" y="72" font-size="14" text-anchor="end">★★☆</text>
+  </g>
+  <!-- 6x6 판: 시작 x=30,y=130 칸 50 -->
+  <rect x="24" y="124" width="312" height="312" rx="14" fill="#06101a"/>
+  <g>
+    <!-- 얼음 칸(옅은 파랑) -->
+    <rect x="30" y="130" width="300" height="300" fill="#cdeefc"/>
+    <!-- 녹은 칸(진한 물) : 지나온 길 -->
+    <rect x="30" y="230" width="200" height="50" fill="#2a78b8"/>
+    <rect x="180" y="280" width="50" height="100" fill="#2a78b8"/>
+    <!-- 격자 -->
+    <g stroke="#8ccbe8" stroke-width="1.5">
+      <path d="M30 180h300M30 230h300M30 280h300M30 330h300M30 380h300"/>
+      <path d="M80 130v300M130 130v300M180 130v300M230 130v300M280 130v300"/>
+    </g>
+    <!-- 바위 -->
+    <g fill="#5a6577"><ellipse cx="105" cy="155" rx="20" ry="17"/><ellipse cx="305" cy="305" rx="20" ry="17"/><ellipse cx="55" cy="355" rx="20" ry="17"/></g>
+    <!-- 물고기 -->
+    <g font-size="24" text-anchor="middle"><text x="305" y="165">🐟</text><text x="55" y="305">🐟</text></g>
+    <!-- 깃발 -->
+    <text x="305" y="415" font-size="26" text-anchor="middle">🚩</text>
+    <!-- 펭귄 -->
+    <ellipse cx="205" cy="355" rx="17" ry="20" fill="#1c2430"/><ellipse cx="205" cy="360" rx="10" ry="13" fill="#fff"/>
+    <path d="M200 350 l5 4 l5 -4z" fill="#ffb547"/>
+  </g>
+  <!-- 화살표 -->
+  <path d="M205 330 v-30" stroke="#ffd166" stroke-width="4" stroke-dasharray="6 5" fill="none"/>
+  <!-- 손가락 -->
+  <circle cx="180" cy="520" r="26" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="2"/><text x="180" y="530" font-size="28" text-anchor="middle">👆</text>
+  <path d="M180 490 v-30" stroke="#fff" stroke-width="4" marker-end="none"/>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f" text-anchor="middle">
+    <rect x="14" y="452" width="150" height="34" rx="10" fill="#ffd166"/><text x="89" y="474">스와이프 → 쭉 미끄럼</text>
+    <rect x="196" y="452" width="150" height="34" rx="10" fill="#ffd166"/><text x="271" y="474">진한 칸은 녹아서 끝</text>
+    <rect x="80" y="570" width="200" height="34" rx="10" fill="#ffd166"/><text x="180" y="592">물고기 다 먹고 깃발로!</text>
+  </g>
+</svg>

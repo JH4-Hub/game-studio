@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3b4d"/><stop offset="1" stop-color="#0d1822"/></linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <g font-family="sans-serif" fill="#fff">
+    <text x="20" y="44" font-size="20" font-weight="700">⚖ 저울 도깨비</text>
+    <text x="340" y="44" font-size="16" font-weight="700" fill="#ffd166" text-anchor="end">콤보 x2</text>
+    <text x="340" y="72" font-size="14" text-anchor="end">점수 640</text>
+    <text x="20" y="72" font-size="14">차이 2 / 10</text>
+  </g>
+  <!-- 다음 추 -->
+  <g font-family="sans-serif" font-weight="700" text-anchor="middle">
+    <circle cx="180" cy="150" r="30" fill="#ffb547"/><text x="180" y="161" font-size="30" fill="#14111f">4</text>
+    <circle cx="260" cy="110" r="16" fill="#8ecae6" opacity=".8"/><text x="260" y="116" font-size="16" fill="#14111f">2</text>
+    <circle cx="300" cy="110" r="16" fill="#8ecae6" opacity=".6"/><text x="300" y="116" font-size="16" fill="#14111f">5</text>
+  </g>
+  <!-- 저울 -->
+  <rect x="172" y="330" width="16" height="200" fill="#8a6a45"/>
+  <rect x="120" y="526" width="120" height="14" rx="6" fill="#6b4a2b"/>
+  <g transform="rotate(-3 180 340)">
+    <rect x="40" y="334" width="280" height="10" rx="5" fill="#d9c9a3"/>
+    <line x1="60" y1="344" x2="60" y2="420" stroke="#d9c9a3" stroke-width="3"/>
+    <line x1="300" y1="344" x2="300" y2="420" stroke="#d9c9a3" stroke-width="3"/>
+    <path d="M20 420 h80 a0 0 0 0 1 0 0 l-10 24 h-60z" fill="#4fb3a5"/>
+    <path d="M260 420 h80 l-10 24 h-60z" fill="#e76f51"/>
+    <g font-family="sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#14111f">
+      <circle cx="46" cy="404" r="14" fill="#ffd166"/><text x="46" y="410">7</text>
+      <circle cx="76" cy="404" r="14" fill="#ffd166"/><text x="76" y="410">3</text>
+      <circle cx="286" cy="404" r="14" fill="#ffd166"/><text x="286" y="410">6</text>
+      <circle cx="316" cy="404" r="14" fill="#ffd166"/><text x="316" y="410">2</text>
+    </g>
+  </g>
+  <!-- 도깨비 -->
+  <circle cx="180" cy="300" r="26" fill="#6dd3a0"/><path d="M164 278 l-6-18 l14 10z M196 278 l6-18 l-14 10z" fill="#ffd166"/>
+  <circle cx="171" cy="298" r="4" fill="#14111f"/><circle cx="189" cy="298" r="4" fill="#14111f"/><path d="M170 312 q10 8 20 0" stroke="#14111f" stroke-width="3" fill="none"/>
+  <!-- 탭 영역 -->
+  <rect x="10" y="566" width="165" height="56" rx="14" fill="#4fb3a5" opacity=".35"/>
+  <rect x="185" y="566" width="165" height="56" rx="14" fill="#e76f51" opacity=".35"/>
+  <g font-family="sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle"><text x="92" y="600">◀ 왼쪽</text><text x="267" y="600">오른쪽 ▶</text></g>
+  <circle cx="267" cy="580" r="24" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="2"/><text x="267" y="590" font-size="26" text-anchor="middle">👆</text>
+  <!-- 말풍선 -->
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f" text-anchor="middle">
+    <rect x="14" y="180" width="170" height="34" rx="10" fill="#ffd166"/><text x="99" y="202">좌/우 탭으로 추 보내기</text>
+    <rect x="170" y="238" width="180" height="34" rx="10" fill="#ffd166"/><text x="260" y="260">차이 10 넘으면 뒤집힘!</text>
+    <rect x="100" y="470" width="160" height="34" rx="10" fill="#ffd166"/><text x="180" y="492">똑같으면 평형 보너스</text>
+  </g>
+</svg>

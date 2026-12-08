@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5d78"/><stop offset="1" stop-color="#8fa5b8"/></linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#sky)"/>
+  <rect y="430" width="360" height="210" fill="#5f8f4e"/>
+  <path d="M0 500 q180 -40 360 0 v40 q-180 -40 -360 0z" fill="#b99a6a"/>
+  <!-- 연못 -->
+  <ellipse cx="320" cy="540" rx="50" ry="22" fill="#4aa3d8"/>
+  <g font-family="sans-serif" fill="#fff">
+    <text x="20" y="44" font-size="20" font-weight="700">☂ 우산 오리 행렬</text>
+    <text x="340" y="44" font-size="16" font-weight="700" fill="#ffd166" text-anchor="end">연못까지 62%</text>
+    <text x="20" y="72" font-size="14">오리 ♥♥♥♥♡</text>
+  </g>
+  <!-- 비구름 -->
+  <g fill="#3a4152"><ellipse cx="140" cy="140" rx="70" ry="34"/><ellipse cx="200" cy="130" rx="60" ry="38"/><ellipse cx="90" cy="150" rx="50" ry="28"/></g>
+  <g stroke="#bfe3ff" stroke-width="2.5" stroke-linecap="round">
+    <path d="M70 190 l-5 18 M100 195 l-5 18 M130 190 l-5 18 M160 195 l-5 18 M190 190 l-5 18 M220 195 l-5 18"/>
+    <path d="M80 240 l-5 18 M110 250 l-5 18 M140 245 l-5 18 M170 255 l-5 18 M200 245 l-5 18 M60 300 l-5 18 M150 310 l-5 18"/>
+  </g>
+  <!-- 우산 -->
+  <path d="M120 360 q70 -90 140 0z" fill="#ffd166"/><path d="M120 360 q17 -14 35 0 q17 -14 35 0 q17 -14 35 0 q17 -14 35 0" fill="#f4a261"/>
+  <line x1="190" y1="360" x2="190" y2="420" stroke="#5b3a1e" stroke-width="4"/>
+  <!-- 우산 아래 오리들 -->
+  <g>
+    <g transform="translate(150 450)"><ellipse rx="14" ry="12" fill="#ffe066"/><circle cx="8" cy="-10" r="8" fill="#ffe066"/><path d="M14 -10 l8 2 l-8 3z" fill="#ff8c42"/><circle cx="10" cy="-12" r="1.8" fill="#222"/></g>
+    <g transform="translate(190 452)"><ellipse rx="14" ry="12" fill="#ffe066"/><circle cx="8" cy="-10" r="8" fill="#ffe066"/><path d="M14 -10 l8 2 l-8 3z" fill="#ff8c42"/><circle cx="10" cy="-12" r="1.8" fill="#222"/></g>
+    <g transform="translate(230 450)"><ellipse rx="14" ry="12" fill="#ffe066"/><circle cx="8" cy="-10" r="8" fill="#ffe066"/><path d="M14 -10 l8 2 l-8 3z" fill="#ff8c42"/><circle cx="10" cy="-12" r="1.8" fill="#222"/></g>
+    <!-- 비 맞는 오리 -->
+    <g transform="translate(60 455)"><ellipse rx="14" ry="12" fill="#e6c94f"/><circle cx="8" cy="-10" r="8" fill="#e6c94f"/><path d="M14 -10 l8 2 l-8 3z" fill="#ff8c42"/><circle cx="10" cy="-12" r="1.8" fill="#222"/></g>
+    <g transform="translate(100 455)"><ellipse rx="14" ry="12" fill="#e6c94f"/><circle cx="8" cy="-10" r="8" fill="#e6c94f"/><path d="M14 -10 l8 2 l-8 3z" fill="#ff8c42"/><circle cx="10" cy="-12" r="1.8" fill="#222"/></g>
+  </g>
+  <path d="M55 425 l-4 12 M95 425 l-4 12 M70 415 l-4 12" stroke="#bfe3ff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 손가락 -->
+  <circle cx="190" cy="570" r="26" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><text x="190" y="580" font-size="28" text-anchor="middle">👆</text>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f" text-anchor="middle">
+    <rect x="200" y="300" width="150" height="34" rx="10" fill="#ffd166"/><text x="275" y="322">끌어서 우산 이동</text>
+    <rect x="14" y="500" width="150" height="34" rx="10" fill="#ffd166"/><text x="89" y="522">우산 밖 오리는 젖음!</text>
+    <rect x="130" y="596" width="220" height="34" rx="10" fill="#ffd166"/><text x="240" y="618">탭 = 모여! (대신 느려짐)</text>
+  </g>
+</svg>

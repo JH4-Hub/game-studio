@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cb6d8"/><stop offset=".5" stop-color="#14598a"/><stop offset="1" stop-color="#06162b"/></linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#sea)"/>
+  <rect width="360" height="110" fill="#bfe9f7"/>
+  <rect y="100" width="360" height="12" fill="#e9f8ff" opacity=".7"/>
+  <!-- 배 -->
+  <path d="M110 84 h120 l-14 24 h-92z" fill="#a0522d"/><rect x="164" y="48" width="4" height="36" fill="#555"/><path d="M168 50 l30 12 l-30 8z" fill="#ff6b6b"/>
+  <g font-family="sans-serif" fill="#fff">
+    <text x="16" y="136" font-size="18" font-weight="700">🎣 심해 낚싯줄</text>
+    <text x="344" y="136" font-size="16" font-weight="700" fill="#ffd166" text-anchor="end">₩ 420</text>
+    <rect x="16" y="146" width="120" height="8" rx="4" fill="#0006"/><rect x="16" y="146" width="78" height="8" rx="4" fill="#4ade80"/>
+    <text x="144" y="154" font-size="11">산소</text>
+  </g>
+  <!-- 줄 -->
+  <line x1="198" y1="104" x2="198" y2="430" stroke="#fff" stroke-width="2"/>
+  <path d="M198 430 q-8 12 4 16" stroke="#fff" stroke-width="3" fill="none"/>
+  <!-- 걸린 물고기 -->
+  <text x="198" y="330" font-size="22" text-anchor="middle">🐟</text>
+  <!-- 물고기들 -->
+  <g font-size="22" text-anchor="middle"><text x="60" y="210">🐟</text><text x="120" y="240">🐟</text><text x="300" y="270">🐠</text><text x="70" y="400">🐠</text><text x="290" y="470">🐡</text><text x="120" y="520">🦈</text></g>
+  <!-- 해파리 -->
+  <g>
+    <ellipse cx="280" cy="400" rx="26" ry="20" fill="#ff8fd0" opacity=".85"/>
+    <path d="M262 410 q-4 20 2 30 M276 412 q0 22 -3 34 M290 412 q4 20 0 30 M300 408 q6 18 2 28" stroke="#ff8fd0" stroke-width="3" fill="none"/>
+    <ellipse cx="90" cy="560" rx="26" ry="20" fill="#ff8fd0" opacity=".7"/>
+    <path d="M72 570 q-4 20 2 30 M88 572 q0 22 -3 34 M104 570 q4 20 0 30" stroke="#ff8fd0" stroke-width="3" fill="none"/>
+  </g>
+  <!-- 깊이 눈금 -->
+  <g font-family="sans-serif" font-size="11" fill="#fff" opacity=".7"><text x="10" y="230">5m</text><text x="10" y="350">15m</text><text x="10" y="470">30m</text></g>
+  <!-- 손가락 -->
+  <circle cx="180" cy="590" r="28" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><text x="180" y="600" font-size="30" text-anchor="middle">👆</text>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f" text-anchor="middle">
+    <rect x="14" y="260" width="150" height="34" rx="10" fill="#ffd166"/><text x="89" y="282">꾹 누르면 내려가요</text>
+    <rect x="190" y="350" width="160" height="34" rx="10" fill="#ffd166"/><text x="270" y="372">해파리 닿으면 전부 끊김!</text>
+    <rect x="14" y="540" width="156" height="34" rx="10" fill="#ffd166"/><text x="92" y="562">떼면 올라오며 수확</text>
+  </g>
+</svg>
