@@ -103,9 +103,31 @@
       for (const k in commentsCache) delete commentsCache[k];
       render();
       await loadRuns();
+      autoIdeas();
       firstLoad = false;
     } catch (e) { $('conn').textContent = '⚠️ ' + e.message; }
     scheduleLoad();
+  }
+  // GitHub 예약 실행(4시간마다)이 가끔 아예 안 돌아서, 앱을 열었을 때 대신 채워 줌.
+  // 마지막 아이디어 작업이 4시간 넘게 전이고 판단 대기가 10개 미만이면 모자란 만큼(최대 5개) 요청.
+  let autoChecked = 0;
+  async function autoIdeas() {
+    if (DEMO || !store.token || Date.now() - autoChecked < 10 * 60000) return;
+    autoChecked = Date.now();
+    try {
+      const waiting = issues.filter((c) => c.state === 'open' && c.stage === '아이디어').length;
+      const want = Math.min(5, 10 - waiting);
+      if (want <= 0) return;
+      const last = Number(localStorage.getItem('studio.autoIdeas') || 0);
+      if (Date.now() - last < 4 * 3600000) return;
+      const { workflow_runs: runs } = await gh(`/repos/${repo()}/actions/workflows/ideas.yml/runs?per_page=1`);
+      const r = runs && runs[0];
+      if (r && (r.status !== 'completed' || Date.now() - new Date(r.created_at) < 4 * 3600000)) return;
+      localStorage.setItem('studio.autoIdeas', String(Date.now()));
+      await gh(`/repos/${repo()}/actions/workflows/ideas.yml/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { count: String(want), keywords: '', exclude: '' } } });
+      toast(`💡 아이디어가 4시간 넘게 안 와서 ${want}개 요청했어요 · 2~3분 걸려요`);
+      live = true; setTimeout(load, 5000);
+    } catch (e) { /* 다음에 다시 */ }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
