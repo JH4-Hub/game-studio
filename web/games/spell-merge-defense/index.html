@@ -60,6 +60,15 @@
   .legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; color:var(--dim); margin-top:10px; justify-content:center; }
   .legend span { display:inline-flex; align-items:center; gap:4px; } .legend svg { width:16px; height:16px; }
   .end h2 { font-size:28px; margin:2px 0 6px; } .end p { margin:0 0 12px; color:var(--dim); }
+  .discover { position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; pointer-events:none; background:radial-gradient(#ff9cf03d,#0a061ecc 75%); animation:dfade 1.7s ease both; }
+  .discover .dbox { text-align:center; display:flex; flex-direction:column; gap:6px; align-items:center; padding:14px 22px 16px; border-radius:20px; background:#1d1140f2; border:2px solid #ff9cf0; box-shadow:0 10px 0 #0006, 0 0 28px #ff6ee755; animation:dpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .discover small { color:#ffe9ff; font-weight:700; font-size:14px; }
+  .discover b { font-size:38px; line-height:1.15; color:#fff; text-shadow:0 0 18px #ff6ee7, 0 3px 0 #5a1e6a; }
+  .discover .fm { display:flex; gap:6px; align-items:center; font-weight:800; }
+  .discover .fm i { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; font-style:normal; }
+  .discover .fm svg { width:22px; height:22px; }
+  @keyframes dpop { from { transform:scale(.3); opacity:0; } to { transform:scale(1); opacity:1; } }
+  @keyframes dfade { 0%,80% { opacity:1; } 100% { opacity:0; } }
   .end .stars { font-size:34px; letter-spacing:6px; margin-bottom:4px; }
   .howto ul { padding-left:18px; margin:6px 0; } .howto li { font-size:13.5px; line-height:1.65; color:var(--dim); }
   .howto b { color:var(--ink); }
@@ -116,6 +125,7 @@
     <div class="record" id="record"></div>
     <ul class="goals" id="goals"></ul>
     <button class="btn wide" id="start">시작하기</button>
+    <button class="btn wide ghost" id="watchBot" style="margin-top:8px;background:#ffffff1c;box-shadow:none">🤖 AI 봇이 하는 모습 보기</button>
     <h3 style="margin:14px 0 2px;font-size:15px">📖 조합식 도감</h3>
     <p style="margin:0;font-size:12.5px">다른 원소 둘을 합쳤을 때 이 조합이면 이름 있는 주문이 돼요. 위력·범위가 더 오르고 등급도 한 칸 더 올라요.</p>
     <div class="book" id="book"></div>

@@ -208,6 +208,7 @@
 
   function doMerge() {
     const [i, j] = sel, m = L.previewMerge(s, i, j);
+    const firstFind = !!m.recipe && !save.found.includes(m.recipe.id) && !s.recipes.includes(m.recipe.id);
     const ev = L.merge(s, i, j);
     const r = $('hand').getBoundingClientRect();
     if (m.kind === 'cancel') { J.sfx('error'); J.flash('#ff5d7355'); J.pop('상쇄…', r.left + r.width / 2, r.top, '#ff7a8a'); }
@@ -217,7 +218,33 @@
       J.pop(m.label + '!', r.left + r.width / 2, r.top, m.kind === 'wide' ? '#9be7ff' : m.kind === 'recipe' ? '#ff9cf0' : '#ffe066');
       if (m.spell.grade >= 1) J.pop(L.GRADES[m.spell.grade].name + ' 등급', r.left + r.width / 2, r.top - 26, L.GRADES[m.spell.grade].color);
     }
+    if (firstFind) discover(m.recipe);
     afterTurn(ev, [i, j]);
+  }
+
+  // ✨ 조합식 처음 발견 연출: 화면 가운데 큰 글자 + 도감 칸 열리는 효과음
+  let actx = null;
+  function discoverSound() {
+    if (localStorage.getItem('kit:muted') === '1') return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + 0.02;
+      [523, 659, 784, 1047, 1319].forEach((f, k) => { // 위로 올라가는 반짝 음 + 열리는 '찰칵'
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + k * 0.08); g.gain.exponentialRampToValueAtTime(0.18, t0 + k * 0.08 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.08 + 0.32);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + k * 0.08); o.stop(t0 + k * 0.08 + 0.35);
+      });
+    } catch (e) { /* 소리 못 내도 진행 */ }
+  }
+  function discover(r) {
+    const A = L.ELEMENTS[r.a], B = L.ELEMENTS[r.b], d = document.createElement('div');
+    d.className = 'discover';
+    d.innerHTML = `<div class="dbox"><small>📖 도감 칸이 열렸어요</small><b>✨ ${r.name} 발견!</b><span class="fm"><i style="background:${A.color}">${icon(r.a, '')}</i>＋<i style="background:${B.color}">${icon(r.b, '')}</i></span></div>`;
+    document.body.appendChild(d);
+    discoverSound(); J.buzz(60); J.burst(innerWidth / 2, innerHeight / 2, '#ff9cf0', 36);
+    setTimeout(() => d.remove(), 1700);
   }
 
   function afterTurn(ev, born) {
@@ -311,6 +338,7 @@
     s = L.newRun(P, (Math.random() * 2 ** 31) | 0, { pool: save.spells, map: mapId });
     sel = []; tgt = 0; busy = false; show('game'); render([0, 1, 2, 3, 4]);
   };
+  $('watchBot').onclick = () => { location.search = '?bot'; };
   $('again').onclick = () => { renderHome(); show('home'); };
   $('snd').onclick = () => { $('snd').textContent = J.mute() ? '🔇' : '🔊'; };
 
