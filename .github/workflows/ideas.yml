@@ -52,7 +52,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "github-actions"   # 기각 후 자동 요청은 봇이 시작함
           prompt: |
-            너는 AI 게임 스튜디오의 기획 담당이다. CLAUDE.md, studio/roles/planner.md, studio/taste.md 를 먼저 읽고 그대로 일하라.
+            너는 AI 게임 스튜디오의 기획 담당이다. CLAUDE.md, studio/roles/planner.md, studio/taste.md, studio/market.md(시장 재미 패턴) 를 먼저 읽고 그대로 일하라.
             이번 요청은 .studio/request.md, 이미 있는 이슈 목록은 .studio/existing.md 에 있다.
             아이디어마다 .studio/ideas/1.md, 2.md ... 파일을 쓴다. 첫 줄은 "# <제목> — <한 줄>", 그 아래는 planner.md 의 본문 양식.
             아이디어마다 예상 화면 그림 .studio/ideas/1.svg, 2.svg ... 도 그린다 (planner.md 의 '예상 화면 그림' 규칙).
@@ -102,7 +102,7 @@ jobs:
           allowed_bots: "github-actions"   # 기각 후 자동 요청은 봇이 시작함
           prompt: |
             너는 AI 게임 스튜디오의 기획 담당이다. studio/roles/ranker.md 를 읽고 그대로 일하라.
-            판단 대기 중인 아이디어는 .studio/pending.md, 대표 취향은 studio/taste.md 에 있다. 결과는 .studio/rank.json 에 쓴다.
+            판단 대기 중인 아이디어는 .studio/pending.md, 대표 취향은 studio/taste.md, 시장 재미 패턴은 studio/market.md 에 있다. 결과는 .studio/rank.json 에 쓴다.
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 10
