@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f4c95d"/></linearGradient>
+    <g id="hx"><path d="M0 -38 L33 -19 L33 19 L0 38 L-33 19 L-33 -19Z"/></g>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <g font-family="sans-serif" fill="#5a3a00">
+    <text x="20" y="42" font-size="20" font-weight="700">🐝 육각 꿀방</text>
+    <text x="340" y="42" font-size="16" font-weight="700" text-anchor="end">단계 2/4 · 0:41</text>
+  </g>
+  <!-- 꿀 통 -->
+  <rect x="20" y="62" width="320" height="18" rx="9" fill="#00000022"/><rect x="20" y="62" width="214" height="18" rx="9" fill="#f59e0b"/>
+  <text x="180" y="76" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">꿀 32 / 48</text>
+  <!-- 육각 판 -->
+  <g stroke="#b9852a" stroke-width="3">
+    <use href="#hx" x="180" y="250" fill="#ffe08a"/>
+    <use href="#hx" x="180" y="174" fill="#ffe9ad"/>
+    <use href="#hx" x="180" y="326" fill="#ffe9ad"/>
+    <use href="#hx" x="115" y="212" fill="#ffe9ad"/>
+    <use href="#hx" x="245" y="212" fill="#ffe9ad"/>
+    <use href="#hx" x="115" y="288" fill="#ffe9ad"/>
+    <use href="#hx" x="245" y="288" fill="#ffe9ad"/>
+    <use href="#hx" x="50" y="250" fill="#ffe9ad" opacity=".5"/>
+    <use href="#hx" x="310" y="250" fill="#ffe9ad" opacity=".5"/>
+  </g>
+  <g font-size="30" text-anchor="middle" font-family="sans-serif">
+    <text x="180" y="262">🐝</text><text x="115" y="224">🌸</text><text x="245" y="224">🌸</text><text x="115" y="300">💧</text><text x="180" y="186">🌸</text>
+  </g>
+  <g font-family="sans-serif" font-size="16" font-weight="700" fill="#d97706" text-anchor="middle"><text x="180" y="226">+3</text><text x="115" y="196">+1</text></g>
+  <!-- 카드 -->
+  <g font-family="sans-serif" text-anchor="middle">
+    <rect x="16" y="410" width="104" height="130" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+    <text x="68" y="450" font-size="30">🐝</text><text x="68" y="480" font-size="13" font-weight="700" fill="#14111f">이웃 꽃 ×2</text><text x="68" y="500" font-size="11" fill="#555">벌통 꿀 두 배</text>
+    <rect x="128" y="400" width="104" height="140" rx="12" fill="#fff" stroke="#e11d48" stroke-width="4"/>
+    <text x="180" y="445" font-size="30">⬡</text><text x="180" y="475" font-size="13" font-weight="700" fill="#14111f">칸 +3</text><text x="180" y="495" font-size="11" fill="#555">정원 확장</text>
+    <rect x="240" y="410" width="104" height="130" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+    <text x="292" y="450" font-size="30">💧</text><text x="292" y="480" font-size="13" font-weight="700" fill="#14111f">물 꿀 +1</text><text x="292" y="500" font-size="11" fill="#555">꽃 둘에 닿으면</text>
+  </g>
+  <text x="300" y="590" font-size="30" text-anchor="middle">👆</text>
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="14" y="96" width="200" height="34" rx="10" fill="#ffd166" stroke="#b9852a"/><text x="114" y="118" text-anchor="middle">벌통 이웃 꽃만큼 꿀!</text>
+    <rect x="30" y="556" width="230" height="34" rx="10" fill="#ffd166" stroke="#b9852a"/><text x="145" y="578" text-anchor="middle">단계마다 카드 1장 고르기</text>
+    <rect x="200" y="350" width="150" height="34" rx="10" fill="#ffd166" stroke="#b9852a"/><text x="275" y="372" text-anchor="middle">한 번 놓으면 고정</text>
+  </g>
+</svg>
