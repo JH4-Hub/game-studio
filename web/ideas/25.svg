@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<rect width="360" height="640" fill="#f3e9d2"/>
+<text x="16" y="34" font-size="18" fill="#5b3a29" font-family="sans-serif" font-weight="bold">도장 3/5</text>
+<text x="344" y="34" font-size="18" fill="#5b3a29" font-family="sans-serif" text-anchor="end">채움 54%</text>
+<rect x="30" y="190" width="300" height="330" rx="10" fill="#fffdf6" stroke="#cbb994"/>
+<path d="M180 220 L208 300 L292 300 L224 350 L250 430 L180 382 L110 430 L136 350 L68 300 L152 300 Z" fill="none" stroke="#7a5c45" stroke-width="3" stroke-dasharray="7 6"/>
+<circle cx="180" cy="330" r="48" fill="#e63946" opacity=".75"/>
+<rect x="72" y="296" width="44" height="30" rx="4" fill="#2a6f97" opacity=".75"/>
+<g stroke="#8d6e63" stroke-width="3" fill="none"><line x1="180" y1="72" x2="180" y2="105"/></g>
+<rect x="150" y="105" width="60" height="22" rx="6" fill="#8d6e63"/>
+<rect x="161" y="127" width="38" height="46" rx="4" fill="#d1495b"/>
+<path d="M140 150 q-20 0-20 15" stroke="#5b3a29" fill="none" stroke-width="2" stroke-dasharray="3 3"/>
+<path d="M220 150 q20 0 20 15" stroke="#5b3a29" fill="none" stroke-width="2" stroke-dasharray="3 3"/>
+<g fill="#5b3a29"><circle cx="126" cy="560" r="8"/><circle cx="150" cy="560" r="8"/><circle cx="174" cy="560" r="8"/><circle cx="198" cy="560" r="8" opacity=".3"/><circle cx="222" cy="560" r="8" opacity=".3"/></g>
+<path d="M240 520 q10 -8 14 4 l6 38 l-26 6z" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<g font-family="sans-serif" font-size="13" fill="#333">
+<rect x="205" y="60" width="140" height="40" rx="12" fill="#ffe66d"/><text x="275" y="77" text-anchor="middle">흔들릴 때 탭!</text><text x="275" y="92" text-anchor="middle">쾅 찍힌다</text>
+<rect x="20" y="445" width="160" height="40" rx="12" fill="#ffe66d"/><text x="100" y="462" text-anchor="middle">잉크끼리 겹치면</text><text x="100" y="477" text-anchor="middle">번져서 감점</text></g>
+</svg>

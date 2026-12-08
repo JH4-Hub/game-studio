@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<rect width="360" height="640" fill="#3b2a24"/>
+<text x="16" y="34" font-size="18" fill="#fff" font-family="sans-serif" font-weight="bold">라운드 2/3</text>
+<text x="344" y="34" font-size="18" fill="#ffe66d" font-family="sans-serif" text-anchor="end">🪙 180 / 300</text>
+<rect x="16" y="46" width="328" height="8" rx="4" fill="#00000055"/><rect x="16" y="46" width="190" height="8" rx="4" fill="#ffb703"/>
+<rect x="20" y="70" width="110" height="46" rx="14" fill="#fff"/><text x="75" y="99" font-size="15" text-anchor="middle" font-family="sans-serif" fill="#333">3개요!</text>
+<circle cx="260" cy="95" r="20" fill="#f4a261"/><circle cx="310" cy="95" r="20" fill="#e9c46a"/>
+<rect x="30" y="170" width="300" height="220" rx="20" fill="#555a63" stroke="#2b2d33" stroke-width="5"/>
+<g>
+<g transform="translate(105 230)"><ellipse rx="40" ry="30" fill="#c9843a"/><path d="M40 0 l22 -18 v36z" fill="#b5702a"/><circle cx="-22" cy="-6" r="4" fill="#fff"/></g>
+<g transform="translate(180 230)"><ellipse rx="40" ry="30" fill="#f3e0b0"/><path d="M40 0 l22 -18 v36z" fill="#e9cf98"/></g>
+<g transform="translate(255 230)"><ellipse rx="40" ry="30" fill="#6b3a1e"/><path d="M40 0 l22 -18 v36z" fill="#552d17"/></g>
+<g transform="translate(105 320)"><ellipse rx="40" ry="30" fill="#d9a05b"/><path d="M40 0 l22 -18 v36z" fill="#c68d48"/></g>
+<g transform="translate(180 320)"><ellipse rx="40" ry="30" fill="#f6efd8"/></g>
+<g transform="translate(255 320)"><ellipse rx="40" ry="30" fill="#e9d6a4"/></g></g>
+<g font-family="sans-serif" font-size="12" fill="#ffd9a0"><text x="105" y="272" text-anchor="middle">빨리 익음</text><text x="180" y="362" text-anchor="middle">천천히</text></g>
+<path d="M120 245 q8 -8 12 4 l6 34 l-24 6z" fill="#fff" stroke="#222" stroke-width="1.5" transform="translate(-30 20)"/>
+<g font-family="sans-serif" font-size="12" fill="#333"><rect x="20" y="430" width="100" height="90" rx="10" fill="#fff"/><text x="70" y="455" text-anchor="middle" font-size="22">🥄</text><text x="70" y="480" text-anchor="middle">빠른 뒤집개</text><text x="70" y="498" text-anchor="middle">+속도</text>
+<rect x="130" y="430" width="100" height="90" rx="10" fill="#fff"/><text x="180" y="480" text-anchor="middle">넓은 불판</text><text x="180" y="498" text-anchor="middle">+2칸</text>
+<rect x="240" y="430" width="100" height="90" rx="10" fill="#fff"/><text x="290" y="480" text-anchor="middle">단골 손님</text><text x="290" y="498" text-anchor="middle">+동전</text></g>
+<g font-family="sans-serif" font-size="13" fill="#333">
+<rect x="190" y="125" width="150" height="36" rx="12" fill="#ffe66d"/><text x="265" y="148" text-anchor="middle">노릇할 때 탭!</text>
+<rect x="20" y="545" width="190" height="40" rx="12" fill="#ffe66d"/><text x="115" y="562" text-anchor="middle">라운드 끝마다</text><text x="115" y="577" text-anchor="middle">카드 1장 골라요</text></g>
+</svg>

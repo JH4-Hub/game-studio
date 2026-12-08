@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a67"/><stop offset="1" stop-color="#f4a261"/></linearGradient></defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<text x="16" y="34" font-size="18" fill="#fff" font-family="sans-serif" font-weight="bold">밀기 14</text>
+<text x="344" y="34" font-size="18" fill="#ffe66d" font-family="sans-serif" text-anchor="end">점수 320</text>
+<g stroke="#1d1d2b" stroke-width="3">
+<line x1="20" y1="200" x2="340" y2="200"/><line x1="20" y1="320" x2="340" y2="320"/><line x1="20" y1="440" x2="340" y2="440"/></g>
+<g stroke="#1d1d2b" stroke-width="2"><rect x="8" y="150" width="6" height="320" fill="#1d1d2b"/><rect x="346" y="150" width="6" height="320" fill="#1d1d2b"/></g>
+<g>
+<circle cx="50" cy="180" r="19" fill="#e63946"/><circle cx="102" cy="180" r="19" fill="#e63946"/><circle cx="154" cy="180" r="19" fill="#4ea8de"/><circle cx="206" cy="180" r="19" fill="#e63946"/><circle cx="310" cy="180" r="19" fill="#ffd166"/>
+<circle cx="50" cy="300" r="19" fill="#4ea8de"/><circle cx="102" cy="300" r="19" fill="#4ea8de"/><circle cx="154" cy="300" r="19" fill="#4ea8de"/><circle cx="258" cy="300" r="19" fill="#ffd166"/><circle cx="310" cy="300" r="19" fill="#4ea8de"/>
+<circle cx="50" cy="420" r="19" fill="#ffd166"/><circle cx="102" cy="420" r="19" fill="#ffd166"/><circle cx="154" cy="420" r="19" fill="#e63946"/><circle cx="206" cy="420" r="19" fill="#ffd166"/><circle cx="258" cy="420" r="19" fill="#ffd166"/>
+</g>
+<g fill="#fff"><circle cx="56" cy="176" r="3"/><circle cx="108" cy="176" r="3"/><circle cx="160" cy="176" r="3"/><circle cx="212" cy="176" r="3"/><circle cx="316" cy="176" r="3"/></g>
+<g fill="#ff9f1c"><path d="M69 180l8-3v6z"/><path d="M121 180l8-3v6z"/></g>
+<g fill="#fff" opacity=".35"><circle cx="258" cy="180" r="19"/><circle cx="206" cy="300" r="19"/></g>
+<text x="180" y="520" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">한 줄이 한 색이면 후드득!</text>
+<circle cx="154" cy="300" r="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>
+<path d="M170 330 q12 20 14 40 l8-10 l-4 18 l-14-4 l10-4 q0-14-14-40z" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<g font-family="sans-serif" font-size="13" fill="#333">
+<rect x="190" y="360" width="150" height="46" rx="12" fill="#ffe66d"/><text x="265" y="380" text-anchor="middle">탭하면 한 칸 밀려요</text><text x="265" y="396" text-anchor="middle">옆 새들도 줄줄이!</text>
+<rect x="20" y="70" width="160" height="38" rx="12" fill="#ffe66d"/><text x="100" y="94" text-anchor="middle">빈 칸 쪽으로 밀린다</text>
+<rect x="190" y="560" width="150" height="40" rx="12" fill="#ffe66d"/><text x="265" y="585" text-anchor="middle">곧 바람: 줄이 돈다</text></g>
+<rect x="20" y="560" width="150" height="40" rx="12" fill="#1d1d2b" opacity=".6"/><text x="95" y="585" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">🌬 바람 8초 뒤</text>
+</svg>
