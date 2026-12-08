@@ -12,9 +12,9 @@
   const M = Object.assign({ coins: 0, owned: ['basic'], skin: 'basic', day: 0, acc: {}, done: [], dayBest: 0 }, J.load('meta', {}));
   if (M.day !== today) { M.day = today; M.acc = { plays: 0, folds: 0, solved: 0, score: 0, clean: 0 }; M.done = []; M.dayBest = 0; }
   const saveM = () => J.save('meta', M);
-  const applySkin = () => { COLORS = (L.SKINS.find((k) => k.id === M.skin) || L.SKINS[0]).colors; };
-  applySkin();
-  const MARK = ['●', '▲', '■']; // 색을 못 알아봐도 구분되게 모양도 새김
+  const applySkin = () => { COLORS = (L.SKINS.find((k) => k.id === M.skin) || L.SKINS[0]).colors; if (typeof paintChips === 'function') paintChips(); };
+  const paintChips = () => document.querySelectorAll('.chip').forEach((e) => { e.style.background = COLORS[+e.dataset.c]; });
+  applySkin(); paintChips();
   let tab = 'quest', lastGain = null;
   let s = null, busy = false, last = 0;
 
@@ -25,7 +25,7 @@
   }
   function cellEl(c, left, cw) {
     const e = document.createElement('div');
-    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; e.style.background = COLORS[c]; e.textContent = MARK[c];
+    e.className = 'cell'; e.style.left = left + 'px'; e.style.width = cw + 'px'; e.style.background = COLORS[c];
     return e;
   }
   // playable=false 는 시작 전 구경용 띠 (접기 선 버튼을 만들지 않는다)
@@ -42,7 +42,7 @@
         stage.appendChild(b);
       }
     }
-    const gs = $('goal'); gs.style.background = COLORS[s.cur.goal]; gs.textContent = MARK[s.cur.goal];
+    const gs = $('goal'); gs.style.background = COLORS[s.cur.goal];
     $('tag').textContent = s.cur.boss ? '👑 보스 띠! 점수 2배·+8초' : '';
     $('combo').textContent = s.combo ? '🔥 콤보 ×' + (1 + L.P.comboStep * Math.min(s.combo, L.P.comboMax)).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') : '';
   }

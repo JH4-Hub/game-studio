@@ -28,6 +28,7 @@
   .foe { position:absolute; top:0; width:58px; height:58px; margin-left:-29px; pointer-events:none; animation:foe .9s ease forwards; }
   @keyframes foe { 0% { opacity:0; transform:translateY(-24px) scale(.6); } 20% { opacity:1; transform:translateY(0) scale(1.08); } 75% { opacity:1; } 100% { opacity:0; transform:translateY(-10px); } }
   .cell { display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; text-shadow:0 1px 3px #0008; }
+  .chip { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; box-shadow:0 0 0 1px #fff8; }
   .goal { display:inline-flex; width:30px; height:30px; border-radius:8px; align-items:center; justify-content:center; vertical-align:middle; color:#fff; box-shadow:0 0 0 2px #fff8; text-shadow:0 1px 3px #0008; }
   .mixrule { text-align:center; font-size:13px; color:var(--dim); margin:6px 0 0; }
   .hint { text-align:center; font-size:14px; color:var(--dim); margin:0; }
@@ -62,12 +63,12 @@
     <div class="info" style="margin-bottom:6px;min-height:18px"><span id="tag"></span><span id="combo" style="color:var(--a3);font-weight:800"></span></div>
     <div id="stage"></div>
     <p class="hint">점선을 탭하면 짧은 쪽이 접혀요 · 겹친 칸은 물감이 섞여요</p>
-    <p class="mixrule">같은 색 = 그대로 · 다른 두 색 = 나머지 한 색 (● + ▲ = ■)</p>
+    <p class="mixrule">같은 색 = 그대로 · 다른 두 색 = 나머지 한 색 (<i class="chip" data-c="0"></i> + <i class="chip" data-c="1"></i> = <i class="chip" data-c="2"></i>)</p>
     <button class="btn a2 wide" id="undo" style="margin-top:8px;min-height:44px">↺ 처음 띠로 (-3초)</button>
   </section>
   <details class="howto card"><summary>규칙 보기</summary>
     <p>60초 안에 색 띠를 접어 <b>딱 한 칸</b>으로 만들되, 그 칸이 목표 색이어야 해요. 점선을 탭하면 짧은 쪽이 접히며 반대편에 겹치고, 겹친 칸은 물감처럼 섞여요:
-    같은 색끼리는 그대로, 다른 두 색은 나머지 세 번째 색이 돼요 (● + ▲ = ■). 어느 선을 먼저 접느냐에 따라 최종 색이 달라져요!
+    같은 색끼리는 그대로, 다른 두 색은 나머지 세 번째 색이 돼요 (<i class="chip" data-c="0"></i> + <i class="chip" data-c="1"></i> = <i class="chip" data-c="2"></i>). 어느 선을 먼저 접느냐에 따라 최종 색이 달라져요!
     한 칸이 목표 색이 아니면 -3초 후 처음 띠로 돌아가요(↺ 버튼으로 직접 되돌려도 -3초). 클리어 +4초, 빨리 풀수록 보너스, 실수 없이 연속이면 🔥콤보(최대 ×2). 5번째마다 👑 보스 띠(긴 띠, 점수 2배, +8초). ★ 400 / 800 / 1300점.</p></details>
 </main>
 <div class="overlay" id="cover"><div class="card">
