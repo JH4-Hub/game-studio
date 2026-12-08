@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 58">
+  <title>주황 참새 (십자 무늬)</title>
+  <path d="M62 34 L78 26 L74 40 Z" fill="#d9792a"/>
+  <ellipse cx="40" cy="36" rx="26" ry="19" fill="#ff9f43"/>
+  <ellipse cx="40" cy="44" rx="17" ry="11" fill="#ffffff" fill-opacity=".27"/>
+  <path d="M37 33 h6 v4 h4 v6 h-4 v4 h-6 v-4 h-4 v-6 h4 Z" fill="#fff" fill-opacity=".8"/>
+  <path d="M26 30 Q40 22 52 34 Q40 42 26 30Z" fill="#d9792a" opacity=".8"/>
+  <circle cx="22" cy="26" r="13" fill="#ff9f43"/>
+  <polygon points="10,25 1,29 10,32" fill="#ffb347"/>
+  <circle cx="19" cy="23" r="3.2" fill="#1b1530"/>
+  <circle cx="20" cy="22" r="1.1" fill="#fff"/>
+  <path d="M34 54 v4 M44 54 v4" stroke="#ffb347" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

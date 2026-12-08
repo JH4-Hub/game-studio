@@ -6,7 +6,7 @@
     "windEvery": { "value": 6, "min": 3, "max": 15, "step": 1, "tune": true, "desc": "바람이 부는 간격(밀기 횟수)" },
     "scramble": { "value": 10, "min": 4, "max": 24, "step": 1, "tune": true, "desc": "시작 판을 섞는 횟수(클수록 어려움)" }
   },
-  "fixed": { "windTwoAfter": 10, "wires": 3, "lineLen": 5, "flockMin": 4, "colors": 5, "clearScore": 100 },
+  "fixed": { "windTwoAfter": 10, "wires": 3, "lineLen": 5, "flockMin": 4, "colors": 5, "phase2At": 3, "missionBonus": 1, "missionDoublePushes": 10, "clearScore": 100 },
   "targets": {
     "avgClears": { "min": 2, "max": 5, "why": "잘하는 봇이 한 판에 평균 2~5줄: 사람은 1~3줄로 시작해 점점 늘림" },
     "zeroClearRate": { "min": 0, "max": 0.05, "why": "한 줄도 못 비우고 끝나는 판 5% 이하: 허무하게 끝나지 않게" }

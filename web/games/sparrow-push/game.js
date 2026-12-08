@@ -3,13 +3,13 @@
   'use strict';
   const L = window.SparrowPushLogic;
   const $ = (id) => document.getElementById(id);
-  const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff'];
+  const COLORS = ['#ff6b6b', '#5aa9ff', '#ffd166', '#4ade80', '#c39bff', '#ff9f43'];
   let s, P, els = new Map(), wireEls = [], tags = [], best = Juice.load('best', 0), locked = false, daily = false, firstRun = !Juice.load('seen', false), goalDone = false, chal = null, undoLeft = 0, undoSnap = null;
   const GOAL = 2;
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
   // 참새 그림: art/bird-0..4.svg (색마다 배에 다른 무늬 — 색을 못 가려도 같은 무늬끼리 구별되게)
-  const birdImg = (c) => `<img src="art/bird-${c % 5}.svg" alt="" draggable="false">`;
+  const birdImg = (c) => `<img src="art/bird-${c % 6}.svg" alt="" draggable="false">`;
 
   const colX = (i) => ((i % P.lineLen) + 0.5) / P.lineLen * 100;
   const wireTop = (w) => (w + 0.85) / P.wires * 100;
@@ -68,6 +68,7 @@
     $('windIn').textContent = T('windIn', s.windIn);
     $('best').textContent = daily ? T('dailyBest', Juice.load('daily:' + today(), 0)) : `${T('best')} ${best}`;
     $('goal').textContent = chal ? T('challengeGoal', GOAL, chal.pushes) : daily ? T('dailyGoal', GOAL) : '';
+    $('mission').textContent = s.mission ? T('mission' + s.mission.kind, Math.max(0, s.mission.until - s.pushes), s.P.missionBonus) : ''; $('mission').classList.toggle('urgent', !!s.mission && s.mission.until - s.pushes <= 1);
     $('undo').textContent = T('undo', undoLeft); $('undo').disabled = !(undoLeft > 0 && undoSnap) || locked;
     $('myCode').value = L.encodeChallenge(s.seed, chal ? chal.pushes : daily ? Juice.load('daily:' + today(), 0) : 0);
     const ww = L.windWarning(s);
@@ -120,13 +121,19 @@
         els.delete(bid);
         e.style.setProperty('--dx', (k - 1.5) * 40 + 'px'); e.style.setProperty('--rot', (k % 2 ? 1 : -1) * (15 + k * 12) + 'deg');
         e.classList.add('fly'); setTimeout(() => e.remove(), 900);
-        const rc = e.getBoundingClientRect(); Juice.burst(rc.left + rc.width / 2, rc.top + 20, COLORS[c.color % 5], 8);
+        const rc = e.getBoundingClientRect(); Juice.burst(rc.left + rc.width / 2, rc.top + 20, COLORS[c.color % 6], 8);
       }));
       const rb = $('board').getBoundingClientRect();
       Juice.pop(T('clear', r.cleared.length), rb.left + rb.width / 2, rb.top + 40, '#ffd166');
       setTimeout(() => Juice.pop(T('bonus', r.cleared.length * P.clearBonus), rb.left + rb.width / 2, rb.top + 90, '#4ade80'), 250);
       Juice.sfx('coin'); setTimeout(() => Juice.sfx('up'), 150); Juice.buzz(40);
     }
+    if (r.mission) {
+      const rb2 = $('board').getBoundingClientRect();
+      if (r.mission.ok) { Juice.pop(T('missionOk', r.mission.bonus), rb2.left + rb2.width / 2, rb2.top + 170, '#4ade80'); Juice.sfx('up'); }
+      else Juice.pop(T('missionFail'), rb2.left + rb2.width / 2, rb2.top + 170, '#ff9aa2');
+    }
+    if (r.phase2) setTimeout(() => { const rb3 = $('board').getBoundingClientRect(); Juice.pop(T('phase2'), rb3.left + rb3.width / 2, rb3.top + 120, '#ff9f43'); Juice.sfx('win'); }, 500);
     if (r.wind) { Juice.sfx('whoosh'); setTimeout(() => Juice.sfx('whoosh'), 120); Juice.flash('#9be0ff44'); }
     if (firstRun) { firstRun = false; Juice.save('seen', true); document.querySelectorAll('.finger').forEach((f) => f.remove()); $('firstHint').hidden = true; }
     if ((daily || chal) && !goalDone && s.cleared >= GOAL) {
@@ -178,7 +185,7 @@
     $('hint').textContent = T('hint'); $('firstHint').hidden = !firstRun; $('rulesTitle').textContent = T('rulesTitle');
     $('rules').innerHTML = T('rules').map((t, k) => `<p>${k + 1}. ${t}</p>`).join('');
     $('legendTitle').textContent = T('legend');
-    $('legendBirds').innerHTML = [0, 1, 2, 3, 4].map((c) => `<span class="lg">${birdImg(c)}</span>`).join('');
+    $('legendBirds').innerHTML = [0, 1, 2, 3, 4, 5].map((c) => `<span class="lg">${birdImg(c)}</span>`).join('');
     const tapStart = (isDaily) => () => { Juice.sfx('tap'); start(isDaily); };
     $('again').textContent = T('again'); $('again').onclick = tapStart(false); $('dailyBtn').onclick = tapStart(true); $('dailyAgain').onclick = tapStart(true);
     $('dailyBtn').textContent = T('dailyOn'); $('dailyAgain').textContent = T('againDaily'); $('firstHint').textContent = T('firstHint');

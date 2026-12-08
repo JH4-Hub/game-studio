@@ -9,7 +9,7 @@
 <style>
   body { margin:0; background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 75%); color:var(--ink);
          font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
-  .moon { position:absolute; right:-2px; top:2px; width:46px; height:46px; opacity:.85; pointer-events:none; }
+  .moon { position:absolute; right:14px; top:-6px; width:40px; height:40px; opacity:.85; pointer-events:none; }
   .moon img { width:100%; height:100%; display:block; }
   h1 { margin:0; font-size:20px; letter-spacing:-.5px; }
   .stat { text-align:center; line-height:1.15; }
@@ -32,7 +32,7 @@
   .legend { padding:10px 14px; }
   .legend h3 { margin:0 0 8px; font-size:14px; color:var(--dim); }
   .lg-row { display:flex; gap:6px; justify-content:space-between; }
-  .lg { width:52px; height:40px; display:block; }
+  .lg { width:44px; height:36px; display:block; }
   .lg img { width:100%; height:100%; display:block; }
   .pv { position:absolute; width:16%; height:46px; margin-left:-8%; border:3px dashed #fff; border-radius:14px; pointer-events:none; opacity:.85; z-index:2; }
   .pv.cross { border-color:var(--a3); background:#ffd16633; }
@@ -43,6 +43,8 @@
   .finger { position:absolute; left:50%; top:-26px; margin-left:-14px; font-size:30px; pointer-events:none; animation:tapme .8s ease-in-out infinite; filter:drop-shadow(0 2px 2px #0008); }
   @keyframes tapme { 50% { transform:translateY(10px) } }
   .first-hint { text-align:center; font-size:16px; font-weight:800; color:var(--a3); margin:2px 0; }
+  .mission { text-align:center; font-size:15px; font-weight:800; color:var(--a2); background:#0005; border-radius:10px; margin:2px 0; padding:4px 8px; min-height:20px; }
+  .mission.urgent { color:var(--a1); }
   .goal { text-align:center; font-size:13px; color:var(--a3); margin:0; min-height:16px; }
   .hint { text-align:center; font-size:13px; color:var(--dim); margin:2px 0; }
   .mute { position:absolute; left:6px; top:6px; z-index:5; min-height:36px; padding:0 10px; font-size:16px; background:#0005; color:#fff; border:0; border-radius:10px; cursor:pointer; }
@@ -71,6 +73,7 @@
   <div class="hud"><span class="dim" id="windIn"></span><span class="dim" id="best"></span></div>
   <div class="board" id="board"></div>
   <p class="first-hint" id="firstHint" hidden></p>
+  <p class="mission" id="mission"></p>
   <p class="goal" id="goal"></p>
   <p class="hint" id="hint"></p>
   <button class="btn ghost wide undo" id="undo"></button>

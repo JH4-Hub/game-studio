@@ -21,11 +21,13 @@
   // 무르기용: 판 상태를 통째로 복사해 두고 되돌린다 (난수 위치도 함께 → 되돌린 뒤 같은 밀기를 하면 같은 결과)
   function snapshot(s) {
     return { slots: s.slots.map((b) => b && { id: b.id, c: b.c }), nextId: s.nextId, moves: s.moves, pushes: s.pushes, score: s.score,
-      cleared: s.cleared, windIn: s.windIn, windWire: s.windWire, windWire2: s.windWire2, lastColor: s.lastColor, rng: s.rand.getState() };
+      cleared: s.cleared, windIn: s.windIn, windWire: s.windWire, windWire2: s.windWire2, lastColor: s.lastColor, phase2: s.phase2, sawFresh: s.sawFresh, missionNo: s.missionNo, missionsDone: s.missionsDone,
+      mission: s.mission && Object.assign({}, s.mission), rng: s.rand.getState() };
   }
   function restore(s, snap) {
     s.slots = snap.slots.map((b) => b && { id: b.id, c: b.c });
-    ['nextId', 'moves', 'pushes', 'score', 'cleared', 'windIn', 'windWire', 'windWire2', 'lastColor'].forEach((k) => { s[k] = snap[k]; });
+    ['nextId', 'moves', 'pushes', 'score', 'cleared', 'windIn', 'windWire', 'windWire2', 'lastColor', 'phase2', 'sawFresh', 'missionNo', 'missionsDone'].forEach((k) => { s[k] = snap[k]; });
+    s.mission = snap.mission && Object.assign({}, snap.mission);
     s.rand.setState(snap.rng);
   }
 
@@ -64,7 +66,8 @@
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), slots: [], nextId: 1, moves: P.startMoves, pushes: 0,
-      score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, windWire2: 1, lastColor: -1 };
+      score: 0, cleared: 0, windIn: P.windEvery, windWire: 0, windWire2: 1, lastColor: -1,
+      phase2: false, sawFresh: false, missionNo: 0, missionsDone: 0, mission: null };
     const n = P.wires * P.lineLen;
     // 정리된 판에서 시작해 scramble 번 거꾸로 섞는다 → 반드시 풀 수 있고, 어려움은 scramble 로 조절
     for (let tries = 0; tries < 200; tries++) {
@@ -81,7 +84,16 @@
       if (doneWires(s).length === 0) break;
     }
     pickWind(s);
+    newMission(s);
     return s;
+  }
+
+  // 판 안 미션: 'wind' = 바람이 불기 전에 줄 하나 정리, 'double' = 한 번 밀기로 두 줄 동시 정리. 이루면 밀기 +missionBonus
+  // 난수를 쓰지 않고 번갈아 낸다 (바람까지 4번 이상 남았을 때만 wind)
+  function newMission(s) {
+    const kind = s.missionNo % 2 === 0 && s.windIn >= 4 ? 'wind' : 'double';
+    s.mission = { kind, until: s.pushes + (kind === 'wind' ? s.windIn : s.P.missionDoublePushes) };
+    s.missionNo++;
   }
 
   // 다음 바람이 부는 줄 두 개를 미리 뽑아 둔다 (서로 다른 줄). 두 번째는 후반(windTwoAfter 번 밀기 뒤)에만 실제로 분다
@@ -112,11 +124,12 @@
   // 새 참새 보충: 이 줄들이 날아간 뒤 빈 곳에 새 색 참새 flockMin 마리가 앉는다
   function refill(s) {
     const used = new Set(s.slots.filter(Boolean).map((b) => b.c));
-    const pool = [];
-    for (let c = 0; c < s.P.colors; c++) if (!used.has(c) && c !== s.lastColor) pool.push(c);
-    if (!pool.length) for (let c = 0; c < s.P.colors; c++) if (!used.has(c)) pool.push(c);
-    const c = pool.length ? pool[Math.floor(s.rand() * pool.length)] : Math.floor(s.rand() * s.P.colors);
-    s.lastColor = c;
+    const pool = [], total = s.P.colors + (s.phase2 ? 1 : 0), fresh = s.P.colors; // 세 줄째 정리 뒤엔 여섯 번째 색이 풀에 들어온다
+    for (let c = 0; c < total; c++) if (!used.has(c) && c !== s.lastColor) pool.push(c);
+    if (!pool.length) for (let c = 0; c < total; c++) if (!used.has(c)) pool.push(c);
+    if (s.phase2 && !s.sawFresh && !used.has(fresh)) { pool.length = 0; pool.push(fresh); } // 처음 한 번은 새 색이 꼭 앉는다
+    const c = pool.length ? pool[Math.floor(s.rand() * pool.length)] : Math.floor(s.rand() * total);
+    s.lastColor = c; if (c === fresh) s.sawFresh = true;
     const empties = [];
     s.slots.forEach((b, i) => { if (!b) empties.push(i); });
     const placed = [];
@@ -145,13 +158,21 @@
     for (let k = t.to; k !== i; k -= t.dir) { s.slots[k] = s.slots[k - t.dir]; moved.push({ id: s.slots[k].id, from: k - t.dir, to: k }); }
     s.slots[i] = null;
     s.moves--; s.pushes++;
-    const r = { ok: true, dir: t.dir, moved, cleared: [], placed: [], wind: null };
+    const r = { ok: true, dir: t.dir, moved, cleared: [], placed: [], wind: null, mission: null, phase2: false };
     const done = doneWires(s);
     if (done.length) {
       r.cleared = done.map((w) => ({ wire: w, color: wireSlots(s, w).find(Boolean).c, ids: wireSlots(s, w).filter(Boolean).map((b) => b.id) }));
       for (const w of done) for (let k = 0; k < s.P.lineLen; k++) s.slots[w * s.P.lineLen + k] = null;
-      s.cleared += done.length; s.score += done.length * s.P.clearScore * done.length; s.moves += done.length * s.P.clearBonus;
+      s.cleared += done.length;
+      if (!s.phase2 && s.cleared >= s.P.phase2At) { s.phase2 = true; r.phase2 = true; } s.score += done.length * s.P.clearScore * done.length; s.moves += done.length * s.P.clearBonus;
       if (!o.noRefill) for (let k = 0; k < done.length; k++) { for (let tries = 0; tries < 8; tries++) { const p = refill(s); r.placed.push(...p); if (!doneWires(s).length) break; for (const i2 of p) s.slots[i2] = null; r.placed = r.placed.filter((x) => !p.includes(x)); } }
+    }
+    // 미션 판정 (바람보다 먼저: 바람이 부는 그 밀기에서 정리해도 인정)
+    if (s.mission) {
+      const m = s.mission;
+      if ((m.kind === 'wind' && done.length >= 1) || (m.kind === 'double' && done.length >= 2)) {
+        s.moves += s.P.missionBonus; s.missionsDone++; r.mission = { kind: m.kind, ok: true, bonus: s.P.missionBonus }; newMission(s);
+      } else if (s.pushes >= m.until) { r.mission = { kind: m.kind, ok: false }; newMission(s); }
     }
     s.windIn--;
     if (s.windIn <= 0) {
