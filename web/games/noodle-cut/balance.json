@@ -1,0 +1,104 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "speedBase": {
+      "value": 2.5,
+      "min": 1.2,
+      "max": 3.5,
+      "step": 0.1,
+      "tune": true,
+      "desc": "첫 주문 반죽 속도(칸/초)"
+    },
+    "speedGrowth": {
+      "value": 0.4,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "tune": true,
+      "desc": "주문마다 빨라지는 속도"
+    },
+    "wobbleAmp": {
+      "value": 0.6,
+      "min": 0.1,
+      "max": 0.7,
+      "step": 0.05,
+      "tune": true,
+      "desc": "후반 속도 출렁임 크기"
+    },
+    "tol3": {
+      "value": 0.4,
+      "min": 0.15,
+      "max": 0.8,
+      "step": 0.05,
+      "tune": true,
+      "desc": "별 3개 오차 한계(칸)"
+    },
+    "tol2": {
+      "value": 0.8,
+      "min": 0.4,
+      "max": 1.6,
+      "step": 0.05,
+      "tune": true,
+      "desc": "별 2개 오차 한계(칸)"
+    },
+    "tol1": {
+      "value": 1.3,
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "tune": true,
+      "desc": "별 1개 오차 한계(칸), 넘으면 손님이 화냄"
+    }
+  },
+  "fixed": {
+    "orders": 8,
+    "hearts": 2,
+    "minTotal": 4,
+    "maxTotal": 10,
+    "totalGrowth": 0.7,
+    "guideFull": 3,
+    "guideOrders": 5,
+    "wobbleFrom": 5,
+    "overCap": 2.5,
+    "tolPerfect": 0.12,
+    "perfectBonus": 1,
+    "healStreak": 3
+  },
+  "targets": {
+    "clearRate": {
+      "min": 0.5,
+      "max": 0.75,
+      "why": "잘하는 봇 기준 절반 이상 8명을 다 받음 → 사람은 한두 판 안에 깰 수 있음"
+    },
+    "avgStars": {
+      "min": 1.9,
+      "max": 2.5,
+      "why": "주문당 별 평균: 별 2~3개가 보통, 3개는 노력이 필요"
+    },
+    "earlyAngryRate": {
+      "min": 0,
+      "max": 0.06,
+      "why": "눈금이 있는 1~3번째 손님은 거의 화내지 않게"
+    },
+    "lateAngryRate": {
+      "min": 0.1,
+      "max": 0.35,
+      "why": "눈금이 없고 속도가 출렁이는 후반은 긴장감: 화내는 손님이 눈에 띄게"
+    }
+  },
+  "sim": {
+    "runs": 3000,
+    "seed": 7
+  },
+  "lastRun": {
+    "date": "2026-12-09",
+    "loss": 0,
+    "metrics": {
+      "clearRate": 0.71,
+      "avgStars": 1.9432295868540614,
+      "earlyAngryRate": 0.00044444444444444447,
+      "lateAngryRate": 0.3468600163723541
+    },
+    "changes": []
+  }
+}

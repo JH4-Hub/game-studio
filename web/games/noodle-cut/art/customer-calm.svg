@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="차분한 손님">
+  <!-- 얼굴 -->
+  <circle cx="32" cy="34" r="25" fill="#ffd9b3"/>
+  <circle cx="32" cy="34" r="25" fill="none" stroke="#e0a477" stroke-width="1.5"/>
+  <!-- 머리카락 -->
+  <path d="M8 28 Q10 4 32 6 Q54 4 56 28 Q50 16 32 15 Q14 16 8 28 Z" fill="#4a3428"/>
+  <!-- 눈 -->
+  <circle cx="24" cy="32" r="3.6" fill="#2d2a26"/>
+  <circle cx="40" cy="32" r="3.6" fill="#2d2a26"/>
+  <circle cx="25.2" cy="30.8" r="1.1" fill="#fff"/>
+  <circle cx="41.2" cy="30.8" r="1.1" fill="#fff"/>
+  <!-- 눈썹 -->
+  <path d="M19 25 Q24 23 29 25" fill="none" stroke="#4a3428" stroke-width="2" stroke-linecap="round"/>
+  <path d="M35 25 Q40 23 45 25" fill="none" stroke="#4a3428" stroke-width="2" stroke-linecap="round"/>
+  <!-- 입: 일자 -->
+  <path d="M26 46 Q32 48 38 46" fill="none" stroke="#2d2a26" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 그림자 -->
+  <path d="M14 50 Q32 62 50 50" fill="none" stroke="#e0a477" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+</svg>

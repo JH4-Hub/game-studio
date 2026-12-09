@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1220"/>
+      <stop offset="1" stop-color="#4a1f30"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffb14e" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffb14e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- 벽 -->
+  <rect width="360" height="210" fill="url(#wall)"/>
+  <!-- 노렌(가게 천) 줄무늬 -->
+  <g opacity=".5">
+    <rect x="34" y="0" width="34" height="30" fill="#c8553d"/>
+    <rect x="68" y="0" width="34" height="30" fill="#f6e3ae"/>
+    <rect x="102" y="0" width="34" height="30" fill="#c8553d"/>
+    <rect x="224" y="0" width="34" height="30" fill="#c8553d"/>
+    <rect x="258" y="0" width="34" height="30" fill="#f6e3ae"/>
+    <rect x="292" y="0" width="34" height="30" fill="#c8553d"/>
+  </g>
+  <!-- 종이등 두 개 -->
+  <g>
+    <circle cx="72" cy="58" r="44" fill="url(#glow)"/>
+    <line x1="72" y1="0" x2="72" y2="24" stroke="#8a5a44" stroke-width="2"/>
+    <ellipse cx="72" cy="46" rx="16" ry="19" fill="#ff5e5b" opacity=".85"/>
+    <path d="M58 40 Q72 34 86 40 M57 50 Q72 44 87 50" fill="none" stroke="#ffe29a" stroke-width="1.5" opacity=".7"/>
+    <rect x="62" y="63" width="20" height="5" rx="2" fill="#8a5a44"/>
+  </g>
+  <g>
+    <circle cx="288" cy="58" r="44" fill="url(#glow)"/>
+    <line x1="288" y1="0" x2="288" y2="22" stroke="#8a5a44" stroke-width="2"/>
+    <ellipse cx="288" cy="44" rx="14" ry="17" fill="#ffb14e" opacity=".85"/>
+    <path d="M276 38 Q288 33 300 38 M275 48 Q288 43 301 48" fill="none" stroke="#c8553d" stroke-width="1.5" opacity=".6"/>
+    <rect x="280" y="59" width="16" height="5" rx="2" fill="#8a5a44"/>
+  </g>
+  <!-- 벽 아래쪽 어둡게 (벨트 대비) -->
+  <rect y="96" width="360" height="114" fill="#000" opacity=".12"/>
+</svg>

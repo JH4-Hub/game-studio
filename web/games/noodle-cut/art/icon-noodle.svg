@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="국수 그릇">
+  <!-- 젓가락 -->
+  <path d="M14 2 L24 14 M18 2 L27 13" stroke="#c8553d" stroke-width="2" stroke-linecap="round"/>
+  <!-- 국수 -->
+  <path d="M5 16 Q9 11 13 16 T21 16 T29 16" fill="none" stroke="#f6e3ae" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M7 20 Q11 15 15 20 T23 20" fill="none" stroke="#f6e3ae" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 그릇 -->
+  <path d="M3 17 H29 Q27 28 16 29 Q5 28 3 17 Z" fill="#ff8a5c"/>
+  <path d="M6 19 H26" stroke="#fff4e0" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  <ellipse cx="16" cy="17" rx="13" ry="2.5" fill="#fff4e0"/>
+</svg>

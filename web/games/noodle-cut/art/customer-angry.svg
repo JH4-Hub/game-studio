@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="화난 손님">
+  <!-- 얼굴 (붉게) -->
+  <circle cx="32" cy="34" r="25" fill="#ff8f7a"/>
+  <circle cx="32" cy="34" r="25" fill="none" stroke="#c8553d" stroke-width="1.5"/>
+  <!-- 머리카락 (빨강 두건) -->
+  <path d="M8 26 Q10 2 32 4 Q54 2 56 26 L54 26 Q32 14 10 26 Z" fill="#c8553d"/>
+  <path d="M10 26 Q32 14 54 26 L54 30 Q32 20 10 30 Z" fill="#8f2f20" opacity=".5"/>
+  <!-- 눈썹: 찡그림 -->
+  <path d="M16 22 L28 28" stroke="#2d2a26" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M48 22 L36 28" stroke="#2d2a26" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- 눈 -->
+  <circle cx="24" cy="33" r="3.4" fill="#2d2a26"/>
+  <circle cx="40" cy="33" r="3.4" fill="#2d2a26"/>
+  <circle cx="25" cy="32" r="1" fill="#fff"/>
+  <circle cx="41" cy="32" r="1" fill="#fff"/>
+  <!-- 입: 아래로 굳은 입 -->
+  <path d="M24 48 Q32 42 40 48" fill="none" stroke="#2d2a26" stroke-width="3" stroke-linecap="round"/>
+  <!-- 김 (화남 표시) -->
+  <path d="M52 12 Q55 8 52 4" fill="none" stroke="#fff8ee" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <path d="M58 16 Q61 12 58 8" fill="none" stroke="#fff8ee" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <!-- 입김 자국 -->
+  <path d="M14 52 Q32 60 50 52" fill="none" stroke="#c8553d" stroke-width="2.5" opacity=".35" stroke-linecap="round"/>
+</svg>
