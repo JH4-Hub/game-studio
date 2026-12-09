@@ -24,6 +24,13 @@ window.TEXT = { ko: {
   starsText: (n) => ['😡 화났어요', '🙂 괜찮아요', '😋 맛있어요', '🤩 최고예요'][n],
   perfectBonus: '+1 보너스',
   healed: '❤️ 참을성 회복!',
+  healedBig: '❤️ 회복!',
+  streakLabel: '연속 ⭐3',
+  streakTitle: (n, h) => `연속 별 3개 ${n}/${h}`,
+  copy: '📋 결과 복사',
+  copied: '복사했어요!',
+  copyFail: '복사 못 했어요',
+  shareText: (st, pts, n, daily, date) => `🍜 국수 썰기 ${daily ? '오늘의 주문표 ' + date : ''}\n⭐${st} · ${pts}점 · ${n}명 응대`,
   overcut: '너무 길어요!',
   endWinTitle: '손님 8명 완료!',
   endLoseTitle: '손님이 다 떠났어요',
@@ -37,7 +44,7 @@ window.TEXT = { ko: {
     '반죽이 흘러나와요. 탭하면 칼선에서 썰려 그릇에 담겨요.',
     '손님 주문은 "총 길이 + 왼쪽 그릇 길이". 첫 조각은 왼쪽 그릇, 두 번째 조각은 오른쪽 그릇이에요.',
     '첫 조각이 길거나 짧으면 두 번째 목표(남은 길이)가 바뀌어요. 두 조각을 합쳐 총 길이에 맞추면 별 3개!',
-    '별이 하나도 없으면 손님이 화나요. 참을성이 다 떨어지면 끝. 3번 연속 별 3개면 참을성이 돌아와요.',
+    '별이 하나도 없으면 손님이 화나요. 참을성이 다 떨어지면 끝. 3번 연속 별 3개(●●●)면 참을성이 돌아와요.',
   ],
 } };
 window.T = (k, ...a) => { const v = window.TEXT.ko[k]; return typeof v === 'function' ? v(...a) : v; };

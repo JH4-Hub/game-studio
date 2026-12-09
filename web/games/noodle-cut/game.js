@@ -7,7 +7,7 @@
   const KX = 216, U = 16, BELT_Y = 104; // 칼 위치, 1칸 픽셀, 벨트 윗면
   const DOUGH_Y = 76;
   let P, s, mode = 'free', phase = 'idle', t0 = 0, base = 0, raf = 0, hiddenAt = 0, timers = [];
-  let bowlEls = [null, null];
+  let bowlEls = [null, null], lastShare = '';
 
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const fmt = (v) => (Math.round(v * 10) / 10).toString();
@@ -82,6 +82,12 @@
     $('orderNo').textContent = T('orderNo', Math.min(s.idx + 1, s.orders.length), s.orders.length);
     $('hearts').textContent = '❤️'.repeat(Math.max(0, s.hearts)) + '🤍'.repeat(Math.max(0, P.hearts - Math.max(0, s.hearts)));
     $('points').textContent = s.points;
+    pips();
+  }
+  function pips() {
+    const H = P.healStreak, n = s.streak > 0 && s.streak % H === 0 ? H : s.streak % H;
+    $('pips').textContent = '●'.repeat(n) + '○'.repeat(H - n);
+    $('pips').title = T('streakTitle', n, H);
   }
   function showTarget() {
     const o = order();
@@ -183,7 +189,7 @@
     else if (res.stars === 3) { Juice.sfx('coin'); Juice.burst(innerWidth / 2, innerHeight * 0.35, '#9bf6ff', 16); }
     else if (res.stars === 0) { Juice.sfx('error'); Juice.shake($('scene')); Juice.flash('#ff3b3b55'); }
     else Juice.sfx('tap');
-    if (res.healed) later(() => Juice.sfx('up'), 250);
+    if (res.healed) { toast(T('healedBig')); later(() => Juice.sfx('up'), 250); }
     later(() => {
       if (s.phase === 'order') nextOrder(); else finish();
     }, 1500);
@@ -192,6 +198,8 @@
   function finish() {
     phase = 'end';
     const won = s.phase === 'won';
+    lastShare = T('shareText', s.stars, s.points, s.idx, mode === 'daily', String(L.dailySeed()).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'));
+    $('copyBtn').textContent = T('copy');
     const key = mode === 'daily' ? 'daily-' + L.dailySeed() : 'best';
     const prev = Juice.load(key, 0);
     const isBest = s.points > prev;
@@ -222,6 +230,14 @@
   });
 
   const rand31 = () => (Math.random() * 2 ** 31) | 0;
+  $('copyBtn').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(lastShare); ok = true; } catch (e) {
+      try { const ta = document.createElement('textarea'); ta.value = lastShare; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { /* 무시 */ }
+    }
+    $('copyBtn').textContent = T(ok ? 'copied' : 'copyFail');
+    later(() => { $('copyBtn').textContent = T('copy'); }, 1500);
+  };
   $('startBtn').onclick = () => begin(rand31(), false);
   $('again').onclick = () => begin(rand31(), false);
   $('dailyBtn').onclick = () => begin(L.dailySeed(), true);
@@ -231,7 +247,7 @@
   function texts() {
     document.title = T('title');
     $('title').innerHTML = iconImg + ' ' + T('title');
-    $('lOrder').textContent = ''; $('lHearts').textContent = T('hearts'); $('lPoints').textContent = T('points');
+    $('lOrder').textContent = ''; $('lHearts').textContent = T('hearts'); $('lStreak').textContent = T('streakLabel'); $('lPoints').textContent = T('points');
     $('stTitle').innerHTML = iconImg + ' ' + T('title'); $('stTag').textContent = T('tagline');
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('cutBtn').textContent = T('cut');
@@ -249,7 +265,7 @@
     s = L.newRun(P, L.dailySeed());
     $('hearts').textContent = '❤️'.repeat(P.hearts);
     $('orderNo').textContent = T('orderNo', 1, P.orders);
-    $('points').textContent = 0;
+    $('points').textContent = 0; pips();
     $('bubble').textContent = T('tagline');
     refreshHome();
     if (Juice.load('best', 0)) $('stTag').textContent += ' · ' + T('best', Juice.load('best', 0));
