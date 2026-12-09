@@ -54,8 +54,8 @@
       el('rect', { x: cx - 34, y: 150, width: 68, height: 6, rx: 3, fill: col, opacity: 0 }, g); // 국수 더미 자리
       bowlEls[i] = { g, cx, noodle: el('g', {}, g), label: el('text', { x: cx, y: 190, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#3a1d2c' }, sc) };
     });
-    el('text', { x: 80, y: 208, 'text-anchor': 'middle', 'font-size': 12, fill: '#ffffffcc' }, sc).textContent = T('targetLeft');
-    el('text', { x: 190, y: 208, 'text-anchor': 'middle', 'font-size': 12, fill: '#ffffffcc' }, sc).textContent = T('targetRight');
+    el('text', { x: 80, y: 208, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#ffffffcc' }, sc).textContent = T('targetLeft');
+    el('text', { x: 190, y: 208, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#ffffffcc' }, sc).textContent = T('targetRight');
   }
 
   function drawGuides(order) {
@@ -126,7 +126,7 @@
     phase = 'intro'; base = 0;
     setFace('idle'); hud();
     $('bubble').textContent = T('bubble', o.total, o.a, o.b);
-    $('bubbleHint').textContent = T('bubbleHint');
+    $('bubbleHint').textContent = T('starRule', fmt(P.tol3));
     $('hint').textContent = T(o.guide === 'full' ? 'hintFull' : o.guide === 'faint' ? 'hintFaint' : 'hintNone') + (o.wobbleAmp ? T('hintWobble') : '');
     drawGuides(o); setDough(0, 0); showTarget(); bowlsClear();
     Juice.sfx('whoosh');
@@ -214,6 +214,7 @@
     const won = s.phase === 'won';
     const nm = L.nearMiss(P, s.results);
     lastShare = T('shareText', s.stars, s.points, s.idx, mode === 'daily', String(L.dailySeed()).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))
+      + '\n' + T('shareGoal', T('goals')[L.nextGoal(P, s).k](L.nextGoal(P, s).n))
       + (nm ? '\n' + T('shareNear', nm.total, fmt(nm.got), nm.order + 1) : '')
       + '\n' + T('shareUrl', location.origin + location.pathname);
     $('copyBtn').textContent = T('copy');

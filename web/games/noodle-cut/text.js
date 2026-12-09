@@ -10,6 +10,8 @@ window.TEXT = { ko: {
   points: '점수',
   best: (n) => `최고 ${n}점`,
   bubble: (total, a, b) => `총 ${total}칸! 왼 ${a} / 오 ${b}`,
+  starRule: (t) => `오차 ${t}칸 이내면 별 3개 · 왼 그릇이 길면 오른 그릇은 짧아져요`,
+  shareGoal: (g) => `다음 판 도전: ${g}`,
   bubbleHint: '왼 그릇을 길게 썰면 오른 그릇은 짧아져요',
   targetNow: (side, v) => `${side} 그릇 목표 ${v}칸`,
   targetLeft: '왼쪽', targetRight: '오른쪽',
