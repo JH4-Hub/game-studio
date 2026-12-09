@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient>
+<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#6cc7ea"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#sky)"/>
+<circle cx="300" cy="70" r="34" fill="#ff7a3a"/><circle cx="300" cy="70" r="24" fill="#ffd34d"/>
+<g stroke="#ff7a3a" stroke-width="4" stroke-linecap="round"><line x1="300" y1="18" x2="300" y2="8"/><line x1="346" y1="70" x2="356" y2="70"/><line x1="254" y1="70" x2="244" y2="70"/><line x1="333" y1="37" x2="340" y2="30"/></g>
+<rect x="16" y="20" width="200" height="14" rx="7" fill="#fff7"/><rect x="16" y="20" width="120" height="14" rx="7" fill="#ff7a3a"/>
+<text x="16" y="52" font-size="13" fill="#5a2d0c" font-family="sans-serif">한낮 · 1:48 남음</text>
+<text x="16" y="86" font-size="22" font-weight="bold" fill="#5a2d0c" font-family="sans-serif">₩ 18,400</text>
+<rect x="20" y="110" width="320" height="64" rx="12" fill="#fff9"/>
+<circle cx="50" cy="142" r="16" fill="#f4a7b9"/><rect x="82" y="124" width="70" height="28" rx="10" fill="#fff"/><text x="90" y="143" font-size="12" fill="#333" font-family="sans-serif">딸기 시럽!</text>
+<circle cx="190" cy="142" r="16" fill="#9ad1a1"/><circle cx="260" cy="142" r="16" fill="#b4a3e0"/>
+<ellipse cx="180" cy="430" rx="110" ry="16" fill="#0003"/>
+<path d="M90 420 L110 300 L170 250 L250 280 L270 410 Q180 450 90 420Z" fill="url(#ice)" stroke="#fff" stroke-width="3"/>
+<path d="M120 310 L160 270 L170 330Z" fill="#fff8"/>
+<g fill="#6cc7ea"><path d="M110 440 q-6 12 0 16 q6 -4 0 -16z"/><path d="M250 438 q-6 12 0 16 q6 -4 0 -16z"/></g>
+<text x="170" y="360" font-size="16" fill="#2c6d8a" font-family="sans-serif" font-weight="bold">62%</text>
+<g fill="#ffd34d" stroke="#c98a00" stroke-width="2"><circle cx="200" cy="228" r="10"/><circle cx="222" cy="205" r="8"/></g>
+<circle cx="170" cy="340" r="26" fill="#fff6" stroke="#fff" stroke-width="3"/>
+<path d="M165 335 l0 30 l8 -6 l6 12 l5 -2 l-6 -12 l10 0z" fill="#fff" stroke="#555" stroke-width="1.5"/>
+<rect x="16" y="480" width="328" height="144" rx="14" fill="#fff9"/>
+<text x="26" y="502" font-size="12" fill="#5a2d0c" font-family="sans-serif">가게 정비 — 1장 고르세요 (7초)</text>
+<rect x="26" y="512" width="96" height="100" rx="10" fill="#fff" stroke="#ff7a3a" stroke-width="3"/><text x="36" y="540" font-size="13" font-weight="bold" fill="#333" font-family="sans-serif">그늘막</text><text x="36" y="562" font-size="11" fill="#555" font-family="sans-serif">녹는 속도</text><text x="36" y="578" font-size="11" fill="#555" font-family="sans-serif">-30%</text><text x="36" y="600" font-size="11" fill="#c25a00" font-family="sans-serif">₩3,000</text>
+<rect x="132" y="512" width="96" height="100" rx="10" fill="#fff" stroke="#bbb" stroke-width="2"/><text x="142" y="540" font-size="13" font-weight="bold" fill="#333" font-family="sans-serif">얼음 트럭</text><text x="142" y="562" font-size="11" fill="#555" font-family="sans-serif">새 덩이</text><text x="142" y="578" font-size="11" fill="#555" font-family="sans-serif">즉시 도착</text><text x="142" y="600" font-size="11" fill="#c25a00" font-family="sans-serif">₩5,000</text>
+<rect x="238" y="512" width="96" height="100" rx="10" fill="#fff" stroke="#bbb" stroke-width="2"/><text x="248" y="540" font-size="13" font-weight="bold" fill="#333" font-family="sans-serif">연유 토핑</text><text x="248" y="562" font-size="11" fill="#555" font-family="sans-serif">한 그릇</text><text x="248" y="578" font-size="11" fill="#555" font-family="sans-serif">값 +40%</text><text x="248" y="600" font-size="11" fill="#c25a00" font-family="sans-serif">₩2,500</text>
+<g font-family="sans-serif" font-size="12" fill="#5a3b00">
+<rect x="196" y="258" width="130" height="34" rx="10" fill="#ffe14d" stroke="#c98a00"/><text x="206" y="279">탭할 때마다 한 그릇 판매</text>
+<rect x="14" y="388" width="104" height="44" rx="10" fill="#ffe14d" stroke="#c98a00"/><text x="22" y="406">가만 둬도 녹아요!</text><text x="22" y="422">해가 셀수록 빨리</text>
+<rect x="150" y="458" width="110" height="20" rx="8" fill="#ffe14d" stroke="#c98a00"/><text x="158" y="472">20초마다 1장 선택</text>
+</g>
+</svg>
