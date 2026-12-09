@@ -196,7 +196,8 @@
     const res = r.result;
     setFace(res.stars);
     $('bubble').textContent = T('starsText', res.stars);
-    $('bubbleHint').textContent = res.healed ? T('healed') : res.perfect ? T('perfectBonus') : '';
+    const errTxt = res.stars === 3 ? T('errLine3', fmt(res.err)) : T('errLine', fmt(res.err), res.stars, fmt(P.tol3));
+    $('bubbleHint').textContent = errTxt + (res.healed ? ' · ' + T('healed') : res.perfect ? ' · ' + T('perfectBonus') : '');
     hud();
     if (res.perfect) { toast(T('just')); Juice.sfx('win'); Juice.burst(innerWidth / 2, innerHeight * 0.35, '#ffd166', 26); Juice.flash('#fff8'); }
     else if (res.stars === 3) { Juice.sfx('coin'); Juice.burst(innerWidth / 2, innerHeight * 0.35, '#9bf6ff', 16); }
@@ -225,6 +226,8 @@
     $('endStars').textContent = '⭐'.repeat(Math.min(12, s.stars)) || '—';
     $('endText').textContent = T('endText', s.stars, s.points, s.idx);
     $('endNear').textContent = nm ? T('nearMiss', nm.order + 1, nm.total, fmt(nm.got), nm.stars) : '';
+    const g = L.nextGoal(P, s);
+    $('endGoal').textContent = T('goalLabel') + T('goals')[g.k](g.n);
     $('endBest').textContent = isBest && s.points > 0 ? T('newBest') : T('best', Math.max(prev, s.points));
     Juice.sfx(won ? 'win' : 'lose');
     $('end').hidden = false;

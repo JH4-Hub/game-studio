@@ -20,7 +20,7 @@
   .near { font-size:16px; color:#ffd166; font-weight:700; }
   .finger { position:fixed; z-index:30; font-size:44px; pointer-events:none; animation:fg .6s ease-in-out infinite alternate; }
   @keyframes fg { from { transform:translateY(0) } to { transform:translateY(-14px) } }
-  .bubble small { display:block; font-size:13px; font-weight:600; color:#6f675a; margin-top:2px; }
+  .bubble small { display:block; font-size:16px; font-weight:600; color:#4f483e; margin-top:2px; }
   .scene { width:100%; display:block; border-radius:14px; background:#00000026 url(art/bg-lanterns.svg) center / 100% 100% no-repeat; touch-action:manipulation; cursor:pointer; }
   .scene .knife { transition:transform .06s; } .scene.chop .knife { transform:translateY(34px); }
   .ghost { transition:transform .55s cubic-bezier(.4,0,.8,.6), opacity .55s; transform-box:fill-box; transform-origin:center; }
@@ -69,7 +69,7 @@
     <button class="btn a2 wide" id="dailyBtn"></button><p class="sub" id="dailyInfo"></p></div>
 </div>
 <div class="overlay" id="end" hidden>
-  <div class="card"><h2 id="endTitle"></h2><div class="rr" id="endStars"></div><p id="endText"></p><p id="endNear" class="near"></p><p id="endBest"></p>
+  <div class="card"><h2 id="endTitle"></h2><div class="rr" id="endStars"></div><p id="endText"></p><p id="endNear" class="near"></p><p id="endGoal" class="near"></p><p id="endBest"></p>
     <button class="btn wide" id="copyBtn"></button><button class="btn a1 wide" id="again"></button><button class="btn a2 wide" id="dailyAgain"></button></div>
 </div>
 <script src="../../shared/layout.js"></script>

@@ -101,8 +101,17 @@
     return best;
   }
 
+  // 다음 판 목표: 이번 판 결과에서 가장 가까운 도전 하나 {k, n}
+  function nextGoal(P, s) {
+    const perfects = s.results.filter((r) => r.perfect).length;
+    if (s.phase === 'lost') return { k: 'finish', n: P.orders };
+    if (perfects < 2) return { k: 'perfect', n: 2 };
+    if (s.bestStreak < 3) return { k: 'streak', n: 3 };
+    return { k: 'score', n: s.points + 1 };
+  }
+
   // 날짜 → 오늘의 주문표 씨앗
   function dailySeed(d) { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
-  return { makeRng, paramsFrom, makeOrders, lengthAt, targetOf, autoCutAt, grade, newRun, cut, nearMiss, dailySeed };
+  return { makeRng, paramsFrom, makeOrders, lengthAt, targetOf, autoCutAt, grade, newRun, cut, nearMiss, nextGoal, dailySeed };
 });
