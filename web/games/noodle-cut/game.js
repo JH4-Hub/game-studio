@@ -142,6 +142,7 @@
       $('cutBtn').addEventListener('pointerdown', kill, { once: true });
       $('scene').addEventListener('pointerdown', kill, { once: true });
     }
+    if (s.idx === 0 && s.piece === 1 && !Juice.load('secondSeen', 0)) { Juice.save('secondSeen', 1); toast(T('secondHint'), 3000); }
     phase = 'running'; t0 = performance.now(); showTarget();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
@@ -171,9 +172,9 @@
     const r = sc.getBoundingClientRect();
     Juice.pop(text, r.left + r.width * (KX / 360) - 30, r.top + r.height * 0.18 + (dy || 0), color);
   }
-  function toast(text) {
+  function toast(text, ms) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
-    document.body.appendChild(t); later(() => t.remove(), 950);
+    document.body.appendChild(t); later(() => t.remove(), ms || 950);
   }
 
   function doCut(len, auto) {
@@ -208,7 +209,9 @@
   function finish() {
     phase = 'end';
     const won = s.phase === 'won';
-    lastShare = T('shareText', s.stars, s.points, s.idx, mode === 'daily', String(L.dailySeed()).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'));
+    const nm = L.nearMiss(P, s.results);
+    lastShare = T('shareText', s.stars, s.points, s.idx, mode === 'daily', String(L.dailySeed()).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))
+      + (nm ? '\n' + T('shareNear', nm.total, fmt(nm.got), nm.order + 1) : '');
     $('copyBtn').textContent = T('copy');
     const key = mode === 'daily' ? 'daily-' + L.dailySeed() : 'best';
     const prev = Juice.load(key, 0);
@@ -218,7 +221,6 @@
     $('endTitle').textContent = T(won ? 'endWinTitle' : 'endLoseTitle');
     $('endStars').textContent = '⭐'.repeat(Math.min(12, s.stars)) || '—';
     $('endText').textContent = T('endText', s.stars, s.points, s.idx);
-    const nm = L.nearMiss(P, s.results);
     $('endNear').textContent = nm ? T('nearMiss', nm.order + 1, nm.total, fmt(nm.got), nm.stars) : '';
     $('endBest').textContent = isBest && s.points > 0 ? T('newBest') : T('best', Math.max(prev, s.points));
     Juice.sfx(won ? 'win' : 'lose');

@@ -32,6 +32,8 @@ window.TEXT = { ko: {
   copyFail: '복사 못 했어요',
   shareText: (st, pts, n, daily, date) => `🍜 국수 썰기 ${daily ? '오늘의 주문표 ' + date : ''}\n⭐${st} · ${pts}점 · ${n}명 응대`,
   nearMiss: (n, total, got, stars) => `아까운 한 판: 손님 ${n} · 목표 ${total}칸에 ${got}칸, 별 ${stars}개`,
+  secondHint: '이제 오른쪽 목표는 남은 길이!',
+  shareNear: (total, got, n) => `아까운 한 판: 손님 ${n} · 목표 ${total}칸에 ${got}칸`,
   fingerHint: '탭해서 썰어요!',
   overcut: '너무 길어요!',
   endWinTitle: '손님 8명 완료!',
