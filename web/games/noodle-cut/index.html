@@ -25,6 +25,8 @@
   .scene .knife { transition:transform .06s; } .scene.chop .knife { transform:translateY(34px); }
   .ghost { transition:transform .55s cubic-bezier(.4,0,.8,.6), opacity .55s; transform-box:fill-box; transform-origin:center; }
   .tgt { text-align:center; font-weight:800; font-size:18px; color:var(--a3); margin:2px 0; min-height:24px; }
+  @keyframes blink { 0%,100%{opacity:1} 15%,55%{opacity:.15} 35%,75%{opacity:1} }
+  .tgt.blink { animation:blink .6s ease-out; }
   .tgt small { display:block; font-size:13px; color:var(--dim); font-weight:600; }
   .hint { text-align:center; font-size:16px; color:var(--dim); margin:2px 0; min-height:20px; }
   .btn.cut { min-height:84px; font-size:30px; background:var(--a1); color:#fff; box-shadow:0 6px 0 #0005; }

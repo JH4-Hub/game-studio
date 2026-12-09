@@ -13,6 +13,7 @@ window.TEXT = { ko: {
   bubbleHint: '왼 그릇을 길게 썰면 오른 그릇은 짧아져요',
   targetNow: (side, v) => `${side} 그릇 목표 ${v}칸`,
   targetLeft: '왼쪽', targetRight: '오른쪽',
+  shareUrl: (u) => `🍜 해 보기: ${u}`,
   targetRest: (rest, p1) => `남은 길이 ${rest}칸 (앞 조각 ${p1})`,
   cut: '썰기!',
   hintFull: '반죽 끝이 금색 깃발에 닿을 때 탭!',

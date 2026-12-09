@@ -94,6 +94,8 @@
     const tg = L.targetOf(o, s.piece, s.p1);
     $('tgt').innerHTML = T('targetNow', s.piece ? T('targetRight') : T('targetLeft'), fmt(tg)) +
       (s.piece ? `<small>${T('targetRest', fmt(tg), fmt(s.p1))}</small>` : '');
+    $('tgt').classList.remove('blink');
+    if (s.piece) { void $('tgt').offsetWidth; $('tgt').classList.add('blink'); }
     if (o.guide === 'full') { flag.setAttribute('opacity', 1); flag.setAttribute('transform', `translate(${KX - tg * U} ${BELT_Y - 40})`); } else flag.setAttribute('opacity', 0);
   }
   function setFace(m) { $('face').innerHTML = faceArt(m); }
@@ -211,7 +213,8 @@
     const won = s.phase === 'won';
     const nm = L.nearMiss(P, s.results);
     lastShare = T('shareText', s.stars, s.points, s.idx, mode === 'daily', String(L.dailySeed()).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))
-      + (nm ? '\n' + T('shareNear', nm.total, fmt(nm.got), nm.order + 1) : '');
+      + (nm ? '\n' + T('shareNear', nm.total, fmt(nm.got), nm.order + 1) : '')
+      + '\n' + T('shareUrl', location.origin + location.pathname);
     $('copyBtn').textContent = T('copy');
     const key = mode === 'daily' ? 'daily-' + L.dailySeed() : 'best';
     const prev = Juice.load(key, 0);
