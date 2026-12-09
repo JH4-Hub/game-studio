@@ -49,10 +49,11 @@
     el('rect', { x: KX - 9, y: 4, width: 18, height: 12, rx: 4, fill: '#8a5a44' }, knifeG);
     // 그릇
     [[80, '#5b8cff'], [190, '#ff8a5c']].forEach(([cx, col], i) => {
-      const g = el('g', {}, sc);
+      const g = el('g', { transform: 'translate(0 -6)' }, sc); // 그릇을 6px 올려 아래 글자(왼쪽·오른쪽)와 겹치지 않게
       el('path', { d: `M${cx - 42} 158 H${cx + 42} Q${cx + 38} 200 ${cx} 200 Q${cx - 38} 200 ${cx - 42} 158 Z`, fill: '#fff4e0', stroke: col, 'stroke-width': 4 }, g);
       el('rect', { x: cx - 34, y: 150, width: 68, height: 6, rx: 3, fill: col, opacity: 0 }, g); // 국수 더미 자리
       bowlEls[i] = { g, cx, noodle: el('g', {}, g), label: el('text', { x: cx, y: 190, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#3a1d2c' }, sc) };
+      bowlEls[i].label.setAttribute('y', 184); // 그릇 올린 만큼 숫자도 올림
     });
     el('text', { x: 80, y: 208, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#ffffffcc' }, sc).textContent = T('targetLeft');
     el('text', { x: 190, y: 208, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#ffffffcc' }, sc).textContent = T('targetRight');
@@ -90,7 +91,8 @@
     const el2 = $('recGap'); if (!el2) return;
     const rec = Juice.load(mode === 'daily' ? 'daily-' + L.dailySeed() : 'best', 0);
     const last2 = s.idx >= s.orders.length - 2 && s.phase === 'order';
-    if (!rec || !last2) { el2.textContent = ''; return; }
+    if (!last2) { el2.textContent = ''; return; }
+    if (!rec) { const g = L.nextGoal(P, s); el2.textContent = g.k === 'score' || g.k === 'finish' ? '' : T('thisGoal') + T('goals')[g.k](g.n); return; }
     const d = rec - s.points;
     el2.textContent = d > 0 ? T('recordGap', d) : d === 0 ? T('recordTie') : T('recordPass');
   }
@@ -215,7 +217,9 @@
     else if (res.stars === 3) { Juice.sfx('coin'); Juice.burst(innerWidth / 2, innerHeight * 0.35, '#9bf6ff', 16); }
     else if (res.stars === 0) { Juice.sfx('error'); Juice.shake($('scene')); Juice.flash('#ff3b3b55'); }
     else Juice.sfx('tap');
-    if (res.healed) { toast(T('healedBig')); later(() => Juice.sfx('up'), 250); }
+    const tri = res.stars === 3 && s.streak > 0 && s.streak % P.healStreak === 0;
+    if (tri) { toast(T('streakBig')); Juice.sfx('up'); Juice.burst(innerWidth / 2, innerHeight * 0.4, '#ff9f1c', 22); }
+    if (res.healed) { later(() => { toast(T('healedBig')); Juice.sfx('up'); }, tri ? 700 : 0); }
     later(() => {
       if (s.phase === 'order') nextOrder(); else finish();
     }, 1500);

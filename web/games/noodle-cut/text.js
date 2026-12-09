@@ -44,6 +44,8 @@ window.TEXT = { ko: {
   recordGap: (n) => `🏁 최고 기록까지 +${n}점`,
   recordTie: '🏁 최고 기록 타이!',
   recordPass: '🏁 최고 기록 경신 중!',
+  thisGoal: '🎯 이번 판 목표: ',
+  streakBig: '🔥 3연속!',
   goalLabel: '다음 판 목표: ',
   goals: {
     finish: (n) => `손님 ${n}명 끝까지 응대하기`,
