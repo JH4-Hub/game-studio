@@ -17,6 +17,9 @@
   .ico { width:1.1em; height:1.1em; vertical-align:-0.2em; } .hero { display:block; width:96px; height:96px; margin:0 auto 4px; }
   .bubble { position:relative; flex:1; background:#fff; color:#2d2a26; border-radius:14px; padding:8px 12px; font-weight:800; font-size:17px; line-height:1.25; }
   .bubble::before { content:""; position:absolute; left:-8px; top:22px; border:8px solid transparent; border-right-color:#fff; border-left:0; }
+  .near { font-size:16px; color:#ffd166; font-weight:700; }
+  .finger { position:fixed; z-index:30; font-size:44px; pointer-events:none; animation:fg .6s ease-in-out infinite alternate; }
+  @keyframes fg { from { transform:translateY(0) } to { transform:translateY(-14px) } }
   .bubble small { display:block; font-size:13px; font-weight:600; color:#6f675a; margin-top:2px; }
   .scene { width:100%; display:block; border-radius:14px; background:#00000026 url(art/bg-lanterns.svg) center / 100% 100% no-repeat; touch-action:manipulation; cursor:pointer; }
   .scene .knife { transition:transform .06s; } .scene.chop .knife { transform:translateY(34px); }
@@ -64,7 +67,7 @@
     <button class="btn a2 wide" id="dailyBtn"></button><p class="sub" id="dailyInfo"></p></div>
 </div>
 <div class="overlay" id="end" hidden>
-  <div class="card"><h2 id="endTitle"></h2><div class="rr" id="endStars"></div><p id="endText"></p><p id="endBest"></p>
+  <div class="card"><h2 id="endTitle"></h2><div class="rr" id="endStars"></div><p id="endText"></p><p id="endNear" class="near"></p><p id="endBest"></p>
     <button class="btn wide" id="copyBtn"></button><button class="btn a1 wide" id="again"></button><button class="btn a2 wide" id="dailyAgain"></button></div>
 </div>
 <script src="../../shared/layout.js"></script>

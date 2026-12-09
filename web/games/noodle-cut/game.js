@@ -132,6 +132,16 @@
   }
 
   function beginPiece() {
+    if (s.idx === 0 && s.piece === 0 && !Juice.load('fingerSeen', 0)) {
+      Juice.save('fingerSeen', 1);
+      const r = $('cutBtn').getBoundingClientRect();
+      const f = document.createElement('div'); f.className = 'finger'; f.textContent = '👆';
+      f.style.left = (r.right - 72) + 'px'; f.style.top = (r.top + r.height / 2 - 22) + 'px'; // 버튼 오른쪽 위에 얹어 힌트 글자를 가리지 않음
+      document.body.appendChild(f); toast(T('fingerHint'));
+      const kill = () => f.remove(); later(kill, 3000);
+      $('cutBtn').addEventListener('pointerdown', kill, { once: true });
+      $('scene').addEventListener('pointerdown', kill, { once: true });
+    }
     phase = 'running'; t0 = performance.now(); showTarget();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
@@ -208,6 +218,8 @@
     $('endTitle').textContent = T(won ? 'endWinTitle' : 'endLoseTitle');
     $('endStars').textContent = '⭐'.repeat(Math.min(12, s.stars)) || '—';
     $('endText').textContent = T('endText', s.stars, s.points, s.idx);
+    const nm = L.nearMiss(P, s.results);
+    $('endNear').textContent = nm ? T('nearMiss', nm.order + 1, nm.total, fmt(nm.got), nm.stars) : '';
     $('endBest').textContent = isBest && s.points > 0 ? T('newBest') : T('best', Math.max(prev, s.points));
     Juice.sfx(won ? 'win' : 'lose');
     $('end').hidden = false;

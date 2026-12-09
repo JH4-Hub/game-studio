@@ -89,8 +89,20 @@
     return { done: true, result: res };
   }
 
+  // 가장 아까웠던 한 판: 다음 별 기준까지 가장 조금 모자랐던 (별 3개 미만) 주문
+  function nearMiss(P, results) {
+    let best = null;
+    for (const r of results) {
+      if (r.stars >= 3) continue;
+      const next = r.stars === 2 ? P.tol3 : r.stars === 1 ? P.tol2 : P.tol1;
+      const gap = r.err - next;
+      if (!best || gap < best.gap) best = { gap, order: r.order, total: r.total, got: r.p1 + r.p2, stars: r.stars };
+    }
+    return best;
+  }
+
   // 날짜 → 오늘의 주문표 씨앗
   function dailySeed(d) { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
-  return { makeRng, paramsFrom, makeOrders, lengthAt, targetOf, autoCutAt, grade, newRun, cut, dailySeed };
+  return { makeRng, paramsFrom, makeOrders, lengthAt, targetOf, autoCutAt, grade, newRun, cut, nearMiss, dailySeed };
 });
