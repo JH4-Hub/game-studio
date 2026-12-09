@@ -82,7 +82,17 @@
     $('orderNo').textContent = T('orderNo', Math.min(s.idx + 1, s.orders.length), s.orders.length);
     $('hearts').textContent = '❤️'.repeat(Math.max(0, s.hearts)) + '🤍'.repeat(Math.max(0, P.hearts - Math.max(0, s.hearts)));
     $('points').textContent = s.points;
+    recGap();
     pips();
+  }
+  // 마지막 두 손님 동안 '최고 기록까지 +N점' (기록이 없으면 생략)
+  function recGap() {
+    const el2 = $('recGap'); if (!el2) return;
+    const rec = Juice.load(mode === 'daily' ? 'daily-' + L.dailySeed() : 'best', 0);
+    const last2 = s.idx >= s.orders.length - 2 && s.phase === 'order';
+    if (!rec || !last2) { el2.textContent = ''; return; }
+    const d = rec - s.points;
+    el2.textContent = d > 0 ? T('recordGap', d) : d === 0 ? T('recordTie') : T('recordPass');
   }
   function pips() {
     const H = P.healStreak, n = s.streak > 0 && s.streak % H === 0 ? H : s.streak % H;
@@ -196,7 +206,9 @@
     const res = r.result;
     setFace(res.stars);
     $('bubble').textContent = T('starsText', res.stars);
-    const errTxt = res.stars === 3 ? T('errLine3', fmt(res.err)) : T('errLine', fmt(res.err), res.stars, fmt(P.tol3));
+    const dd = Math.round((res.p1 + res.p2 - res.total) * 10) / 10;
+    const dir = dd > 0 ? T('dirLong', fmt(dd)) : dd < 0 ? T('dirShort', fmt(-dd)) : T('dirExact');
+    const errTxt = dir + ' · ' + (res.stars === 3 ? T('errLine3', fmt(res.err)) : T('errLine', fmt(res.err), res.stars, fmt(P.tol3)));
     $('bubbleHint').textContent = errTxt + (res.healed ? ' · ' + T('healed') : res.perfect ? ' · ' + T('perfectBonus') : '');
     hud();
     if (res.perfect) { toast(T('just')); Juice.sfx('win'); Juice.burst(innerWidth / 2, innerHeight * 0.35, '#ffd166', 26); Juice.flash('#fff8'); }
@@ -268,7 +280,7 @@
   function texts() {
     document.title = T('title');
     $('title').innerHTML = iconImg + ' ' + T('title');
-    $('lOrder').textContent = ''; $('lHearts').textContent = T('hearts'); $('lStreak').textContent = T('streakLabel'); $('lPoints').textContent = T('points');
+    $('lOrder').textContent = T('orderLabel'); $('lHearts').textContent = T('hearts'); $('lStreak').textContent = T('streakLabel'); $('lPoints').textContent = T('points');
     $('stTitle').innerHTML = iconImg + ' ' + T('title'); $('stTag').textContent = T('tagline');
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('cutBtn').textContent = T('cut');

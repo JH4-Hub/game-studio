@@ -10,7 +10,9 @@
   body { margin:0; background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 75%); color:var(--ink);
          font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; -webkit-user-select:none; user-select:none; touch-action:manipulation; }
   h1 { margin:0; font-size:20px; letter-spacing:-.5px; }
+  .recgap { text-align:center; font-size:16px; font-weight:800; color:var(--a3); } .recgap:empty { display:none; }
   .stat { text-align:center; line-height:1.15; } .stat small { display:block; font-size:12px; color:var(--dim); font-weight:600; } .stat b { font-size:22px; }
+  .hud .stat { white-space:nowrap; } .hud h1 { white-space:nowrap; }
   .hearts { font-size:20px; letter-spacing:2px; min-width:56px; }
   .cust { display:flex; gap:10px; align-items:center; padding:8px 12px; }
   .face { width:64px; height:64px; flex:none; } .face img { width:100%; height:100%; display:block; }
@@ -52,6 +54,7 @@
     <div class="stat"><small id="lStreak"></small><b class="pips" id="pips"></b></div>
     <div class="stat"><small id="lPoints"></small><b id="points"></b></div>
   </div>
+  <div class="recgap" id="recGap"></div>
   <div class="card cust"><div class="face" id="face"></div><div class="bubble"><span id="bubble"></span><small id="bubbleHint"></small></div></div>
   <svg class="scene" id="scene" viewBox="0 0 360 210" aria-label="belt"></svg>
  </div>
