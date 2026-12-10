@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" preserveAspectRatio="none">
+  <!-- 모래 결 -->
+  <rect width="360" height="80" fill="#e8d3a1"/>
+  <path d="M0 14 Q45 8 90 14 T180 14 T270 14 T360 14" stroke="#d9bd84" stroke-width="2" fill="none"/>
+  <path d="M0 42 Q45 36 90 42 T180 42 T270 42 T360 42" stroke="#d9bd84" stroke-width="2" fill="none"/>
+  <path d="M0 68 Q45 62 90 68 T180 68 T270 68 T360 68" stroke="#d9bd84" stroke-width="2" fill="none"/>
+  <!-- 조개 -->
+  <path d="M28 70 Q36 52 44 70 Z" fill="#ffe3d3"/>
+  <path d="M32 68 L36 58 M36 68 L36 57 M40 68 L38 58" stroke="#f3b59a" stroke-width="1" fill="none"/>
+  <!-- 작은 돌 -->
+  <ellipse cx="300" cy="66" rx="9" ry="4" fill="#c9a977"/>
+  <ellipse cx="312" cy="72" rx="5" ry="2.5" fill="#b8956a"/>
+</svg>

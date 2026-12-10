@@ -1,0 +1,186 @@
+// 녹는 빙수 수레 — 게임 규칙 (화면과 분리: 브라우저와 Node 시뮬레이터가 같은 코드를 씀)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ShavedIceLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  // 날씨: 녹는 속도·손님 수 배수
+  const WEATHER = {
+    sunny: { id: 'sunny', melt: 1, crowd: 1 },
+    heat: { id: 'heat', melt: 1.3, crowd: 1.25 },
+    rain: { id: 'rain', melt: 0.7, crowd: 0.7 },
+  };
+  const WEATHER_IDS = ['sunny', 'heat', 'rain'];
+  // 같은 날짜 → 같은 날씨 ('2026-12-10' 같은 문자열)
+  function weatherOfDate(str) {
+    let h = 0;
+    for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return WEATHER_IDS[h % 3];
+  }
+
+  // 가게 정비 카드. cost 는 기본값(P.costMul · 이미 산 횟수로 비싸짐)
+  const CARDS = {
+    truck:  { cost: 28, icon: 'truck' },
+    shade:  { cost: 30, icon: 'shade' },
+    syrup:  { cost: 30, icon: 'syrup' },
+    sharp:  { cost: 28, icon: 'blade' },
+    sign:   { cost: 26, icon: 'sign' },
+    cooler: { cost: 34, icon: 'cooler' },
+    flyer:  { cost: 26, icon: 'flyer' },
+    bag:    { cost: 12, icon: 'bag' },
+    tray:   { cost: 36, icon: 'tray' },
+  };
+  const CARD_IDS = Object.keys(CARDS);
+  // 조합 시너지: [카드A, 카드B, 문구키]
+  const SYNERGY = [
+    ['shade', 'cooler', 'synShade'],
+    ['syrup', 'flyer', 'synSyrup'],
+  ];
+
+  function newRun(P, seed, weather) {
+    const w = WEATHER[weather] || WEATHER.sunny;
+    return {
+      P, seed, rand: makeRng(seed), weather: w,
+      t: 0, phase: 'play', nextShop: P.shopEvery,
+      ice: P.startIce, restock: 0,
+      money: 0, bowls: 0, street: 0, lost: 0, melted: 0, vipServed: 0,
+      queue: [], arriveAcc: 0,
+      owned: {}, offer: [], shopNo: 0, log: [], bestMoneyMark: 0,
+    };
+  }
+
+  const own = (s, id) => s.owned[id] || 0;
+
+  function mods(s) {
+    const P = s.P;
+    let melt = 1, price = 1, arrive = 1, iceCost = 1, vip = P.vipChance, cap = P.iceCap;
+    melt *= Math.pow(P.shadeMelt, own(s, 'shade'));
+    melt *= Math.pow(P.coolerMelt, own(s, 'cooler'));
+    if (own(s, 'shade') && own(s, 'cooler')) melt *= P.synShadeMelt;
+    price *= Math.pow(P.syrupPrice, own(s, 'syrup'));
+    arrive *= Math.pow(P.signArrive, own(s, 'sign'));
+    iceCost *= Math.pow(P.sharpCost, own(s, 'sharp'));
+    vip += P.flyerVip * own(s, 'flyer');
+    cap += P.trayCap * own(s, 'tray');
+    let vipPay = P.vipPay;
+    if (own(s, 'syrup') && own(s, 'flyer')) vipPay += P.synSyrupPay;
+    return { melt, price, arrive, iceCost, vip: Math.min(0.8, vip), vipPay, cap };
+  }
+
+  function heat(s) { return 1 + s.P.heatGrowth * Math.min(1, s.t / s.P.duration); }
+  function meltRate(s) { return s.P.meltBase * heat(s) * s.weather.melt * mods(s).melt; }
+  function arriveRate(s) { return s.P.arriveBase * (1 + s.P.crowdGrowth * Math.min(1, s.t / s.P.duration)) * s.weather.crowd * mods(s).arrive; }
+  const bowlIce = (s) => s.P.bowlIce * mods(s).iceCost;
+  const bowlPrice = (s) => s.P.price * mods(s).price;
+
+  // 손님·녹기·새 얼음 (0.1초 단위로 쪼개 계산)
+  function step(s, dt) {
+    const P = s.P, m = mods(s);
+    // 얼음 녹기
+    if (s.ice > 0) {
+      const lost = Math.min(s.ice, meltRate(s) * dt);
+      s.ice -= lost; s.melted += lost;
+    }
+    if (s.ice < bowlIce(s)) {
+      // 한 그릇도 못 갈 만큼 남으면 장사 멈춤 → 새 얼음 기다림
+      if (s.restock <= 0) s.restock = P.restockDelay;
+      s.restock -= dt;
+      if (s.restock <= 0) { s.ice = Math.min(m.cap, s.ice + P.restockIce); s.restock = 0; }
+    }
+    // 손님
+    s.arriveAcc += arriveRate(s) * dt;
+    while (s.arriveAcc >= 1) {
+      s.arriveAcc -= 1;
+      if (s.queue.length < P.queueMax) {
+        const vip = s.rand() < m.vip;
+        s.queue.push({ vip, wait: 0 });
+      }
+    }
+    for (const c of s.queue) c.wait += dt;
+    const before = s.queue.length;
+    s.queue = s.queue.filter((c) => c.wait < (c.vip ? P.patience * 0.7 : P.patience));
+    s.lost += before - s.queue.length;
+    s.t += dt;
+  }
+
+  function tick(s, dt) {
+    let left = dt;
+    while (left > 1e-9 && s.phase === 'play') {
+      const d = Math.min(0.1, left);
+      step(s, d); left -= d;
+      if (s.t >= s.P.duration - 1e-9) { s.t = s.P.duration; s.phase = 'done'; break; }
+      if (s.t >= s.nextShop - 1e-9) { openShop(s); break; }
+    }
+    return s;
+  }
+
+  // 탭 = 한 그릇 갈기. 결과 {ok, gain, vip, street, reason}
+  function tap(s) {
+    if (s.phase !== 'play') return { ok: false, reason: 'phase' };
+    const need = bowlIce(s);
+    if (s.ice < need) return { ok: false, reason: 'empty' };
+    s.ice -= need;
+    const m = mods(s);
+    const c = s.queue.shift();
+    let gain, street = false;
+    if (c) { gain = bowlPrice(s) * (c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; }
+    else { gain = bowlPrice(s) * s.P.streetRate; street = true; s.street++; }
+    gain = Math.round(gain);
+    s.money += gain; s.bowls++;
+    return { ok: true, gain, vip: !!(c && c.vip), street };
+  }
+
+  function costOf(s, id) { return Math.round(CARDS[id].cost * s.P.costMul * (1 + 0.3 * own(s, id)) / 1) ; }
+
+  function openShop(s) {
+    s.shopNo++;
+    const pool = CARD_IDS.slice(), offer = [];
+    while (offer.length < 3) offer.push(pool.splice(Math.floor(s.rand() * pool.length), 1)[0]);
+    // 하나도 못 사면 막히니까, 가장 싼 카드 한 장은 꼭 끼워 준다
+    if (!offer.some((id) => costOf(s, id) <= s.money)) {
+      const cheap = CARD_IDS.slice().sort((a, b) => costOf(s, a) - costOf(s, b))[0];
+      if (!offer.includes(cheap)) offer[2] = cheap;
+    }
+    s.offer = offer; s.phase = 'shop';
+  }
+
+  // id 를 고르거나(null = 안 사고 넘기기). 결과 {ok, synergy, reason}
+  function choose(s, id) {
+    if (s.phase !== 'shop') return { ok: false, reason: 'phase' };
+    let synergy = null;
+    if (id) {
+      if (!s.offer.includes(id)) return { ok: false, reason: 'notoffered' };
+      const cost = costOf(s, id);
+      if (cost > s.money) return { ok: false, reason: 'poor' };
+      s.money -= cost;
+      s.owned[id] = own(s, id) + 1;
+      if (id === 'truck') s.ice = Math.min(mods(s).cap, s.ice + s.P.truckIce);
+      if (id === 'bag') s.ice = Math.min(mods(s).cap, s.ice + s.P.bagIce);
+      if (id === 'cooler') s.ice = Math.min(mods(s).cap, s.ice + s.P.coolerIce);
+      for (const [a, b, key] of SYNERGY) if ((id === a || id === b) && own(s, a) && own(s, b) && !s.log.includes(key)) { synergy = key; s.log.push(key); }
+    }
+    s.offer = []; s.nextShop += s.P.shopEvery; s.phase = 'play';
+    if (s.nextShop >= s.P.duration - 1e-9) s.nextShop = Infinity;
+    return { ok: true, synergy, id: id || null };
+  }
+
+  return { makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
+    newRun, mods, heat, meltRate, arriveRate, bowlIce, bowlPrice, tick, tap, costOf, openShop, choose };
+});

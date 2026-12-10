@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <ellipse cx="60" cy="95" rx="38" ry="4" fill="#0003"/>
+  <!-- 빙수 그릇 -->
+  <path d="M30 60 H90 L82 90 Q60 96 38 90 Z" fill="#ff6b6b"/>
+  <path d="M30 60 H90 L89 66 H31 Z" fill="#fff6"/>
+  <!-- 쌓인 얼음 -->
+  <path d="M28 62 Q32 22 60 16 Q88 22 92 62 Z" fill="#bdf0ff" stroke="#e6faff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 54 Q42 34 52 27" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+  <!-- 시럽 -->
+  <path d="M34 62 Q44 70 52 62 Q60 72 68 62 Q78 70 86 62" stroke="#ff4f8b" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- 얼굴 (수레 주인) -->
+  <circle cx="60" cy="40" r="2.6" fill="#222"/>
+  <circle cx="72" cy="40" r="2.6" fill="#222"/>
+  <circle cx="61" cy="39" r=".9" fill="#fff"/>
+  <circle cx="73" cy="39" r=".9" fill="#fff"/>
+  <ellipse cx="54" cy="46" rx="3" ry="2" fill="#ff9e9e" opacity=".7"/>
+  <ellipse cx="78" cy="46" rx="3" ry="2" fill="#ff9e9e" opacity=".7"/>
+  <path d="M60 46 Q66 52 72 46" stroke="#333" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 모자 -->
+  <path d="M46 26 Q66 6 86 26 Z" fill="#ffd166"/>
+  <rect x="42" y="25" width="48" height="5" rx="2.5" fill="#ff9f43"/>
+  <circle cx="66" cy="12" r="3" fill="#ff6b6b"/>
+  <!-- 하이라이트 -->
+  <path d="M34 60 Q33 45 40 36" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>
+</svg>

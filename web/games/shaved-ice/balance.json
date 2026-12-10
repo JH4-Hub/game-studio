@@ -1,0 +1,254 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다. (체험판 단계 첫 수치 — 봇 점검 전)",
+  "params": {
+    "startIce": {
+      "value": 120,
+      "min": 40,
+      "max": 200,
+      "step": 5,
+      "tune": true,
+      "desc": "시작 얼음 양"
+    },
+    "meltBase": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "tune": true,
+      "desc": "초당 녹는 양(해가 약할 때)"
+    },
+    "heatGrowth": {
+      "value": 1.2,
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "tune": true,
+      "desc": "하루 끝에서 늘어나는 열기(1.2면 녹는 속도 2.2배)"
+    },
+    "bowlIce": {
+      "value": 2.5,
+      "min": 1,
+      "max": 6,
+      "step": 0.5,
+      "tune": true,
+      "desc": "한 그릇에 드는 얼음"
+    },
+    "price": {
+      "value": 5,
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "tune": false,
+      "desc": "한 그릇 기본 값"
+    },
+    "streetRate": {
+      "value": 0.4,
+      "min": 0.1,
+      "max": 1,
+      "step": 0.1,
+      "tune": true,
+      "desc": "줄 선 손님 없을 때 길에서 파는 값 비율"
+    },
+    "arriveBase": {
+      "value": 0.5,
+      "min": 0.2,
+      "max": 2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "초당 손님 수(아침)"
+    },
+    "crowdGrowth": {
+      "value": 1.0,
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "tune": true,
+      "desc": "하루 끝에서 늘어나는 손님 몰림"
+    },
+    "queueMax": {
+      "value": 5,
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "tune": false,
+      "desc": "줄 최대 길이"
+    },
+    "patience": {
+      "value": 9,
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "tune": false,
+      "desc": "손님 참는 시간(초)"
+    },
+    "vipChance": {
+      "value": 0.15,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "tune": true,
+      "desc": "비싸게 사는 단골 손님 확률"
+    },
+    "vipPay": {
+      "value": 3,
+      "min": 2,
+      "max": 5,
+      "step": 0.5,
+      "tune": true,
+      "desc": "단골 손님이 내는 값 배수"
+    },
+    "restockDelay": {
+      "value": 5,
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "tune": true,
+      "desc": "얼음이 떨어진 뒤 새 얼음까지 걸리는 초"
+    },
+    "restockIce": {
+      "value": 40,
+      "min": 6,
+      "max": 60,
+      "step": 2,
+      "tune": true,
+      "desc": "새로 오는 얼음 양"
+    },
+    "iceCap": {
+      "value": 150,
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "tune": false,
+      "desc": "얼음 최대치"
+    },
+    "costMul": {
+      "value": 1,
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "카드 값 배수"
+    },
+    "truckIce": {
+      "value": 110,
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "tune": true,
+      "desc": "큰 얼음 트럭이 주는 얼음"
+    },
+    "bagIce": {
+      "value": 25,
+      "min": 5,
+      "max": 80,
+      "step": 5,
+      "tune": true,
+      "desc": "얼음 한 봉지"
+    },
+    "coolerIce": {
+      "value": 20,
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "tune": true,
+      "desc": "아이스박스가 주는 얼음"
+    },
+    "shadeMelt": {
+      "value": 0.7,
+      "min": 0.5,
+      "max": 0.95,
+      "step": 0.05,
+      "tune": true,
+      "desc": "그늘막 녹는 속도 배수"
+    },
+    "coolerMelt": {
+      "value": 0.85,
+      "min": 0.6,
+      "max": 1,
+      "step": 0.02,
+      "tune": true,
+      "desc": "아이스박스 녹는 속도 배수"
+    },
+    "synShadeMelt": {
+      "value": 0.9,
+      "min": 0.7,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "그늘막+아이스박스 시너지 배수"
+    },
+    "syrupPrice": {
+      "value": 1.2,
+      "min": 1.1,
+      "max": 2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "시럽 토핑 값 배수"
+    },
+    "sharpCost": {
+      "value": 0.8,
+      "min": 0.5,
+      "max": 0.95,
+      "step": 0.05,
+      "tune": true,
+      "desc": "날 갈기: 한 그릇에 드는 얼음 배수"
+    },
+    "signArrive": {
+      "value": 1.2,
+      "min": 1.1,
+      "max": 2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "간판 손님 수 배수"
+    },
+    "flyerVip": {
+      "value": 0.15,
+      "min": 0.05,
+      "max": 0.4,
+      "step": 0.05,
+      "tune": true,
+      "desc": "전단지 단골 확률 증가"
+    },
+    "synSyrupPay": {
+      "value": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "tune": true,
+      "desc": "시럽+전단지 시너지: 단골 값 배수 증가"
+    },
+    "trayCap": {
+      "value": 60,
+      "min": 20,
+      "max": 150,
+      "step": 10,
+      "tune": true,
+      "desc": "큰 쟁반: 얼음 최대치 증가"
+    }
+  },
+  "fixed": {
+    "duration": 180,
+    "shopEvery": 20
+  },
+  "targets": {
+    "avgMoney": {
+      "min": 700,
+      "max": 1600,
+      "why": "봇 평균 매출. 한 판 3분에 점수가 한 자리 숫자가 아니도록"
+    },
+    "emptyTimeRatio": {
+      "min": 0.05,
+      "max": 0.3,
+      "why": "얼음이 바닥나 멈춘 시간 5~30% — 긴장은 있되 계속 굶지 않게"
+    },
+    "buildGap": {
+      "min": 1,
+      "max": 1.5,
+      "why": "카드 빌드별 매출 격차(최고/최저)가 1.5배 안쪽 — 한 카드만 정답이 되지 않게"
+    }
+  },
+  "sim": {
+    "runs": 500,
+    "seed": 7
+  }
+}

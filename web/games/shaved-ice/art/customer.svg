@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36">
+  <ellipse cx="14" cy="34" rx="9" ry="2" fill="#0003"/>
+  <!-- 몸 -->
+  <path d="M5 34 Q5 22 14 21 Q23 22 23 34 Z" fill="#5aa9ff"/>
+  <!-- 머리 -->
+  <circle cx="14" cy="14" r="10" fill="#f3c9a0"/>
+  <path d="M4 13 Q5 3 14 3 Q23 3 24 13 Q20 8 14 8 Q8 8 4 13 Z" fill="#4a3428"/>
+  <circle cx="10.5" cy="14" r="1.4" fill="#222"/>
+  <circle cx="17.5" cy="14" r="1.4" fill="#222"/>
+  <circle cx="11" cy="13.5" r=".4" fill="#fff"/>
+  <circle cx="18" cy="13.5" r=".4" fill="#fff"/>
+  <path d="M11 18 Q14 20 17 18" stroke="#333" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="8.5" cy="17" rx="1.4" ry="1" fill="#ff9e9e" opacity=".7"/>
+  <ellipse cx="19.5" cy="17" rx="1.4" ry="1" fill="#ff9e9e" opacity=".7"/>
+</svg>

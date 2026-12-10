@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>녹는 빙수 수레</title>
+<meta name="description" content="녹기 전에 갈아 팔고, 번 돈으로 수레를 키우는 3분 여름 하루 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  body { margin:0; font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; touch-action:manipulation; }
+  h1 { margin:0; font-size:19px; letter-spacing:-.5px; white-space:nowrap; }
+  .stat { text-align:center; line-height:1.15; white-space:nowrap; } .stat small { display:block; font-size:12px; color:var(--dim); font-weight:600; } .stat b { font-size:21px; }
+  .daybar { height:10px; } .daybar > i { background:linear-gradient(90deg,#ffe066,#ff9f43,#ff5e5b); transition:width .2s linear; }
+  .scene { width:100%; display:block; border-radius:16px; background:#0003; cursor:pointer; touch-action:manipulation; }
+  .scene .ice { transform-box:fill-box; transform-origin:50% 100%; transition:transform .15s; }
+  .scene.hit .ice { transform:scale(.96,.93); }
+  .icebar { height:14px; } .icebar > i { background:linear-gradient(90deg,#8fe3ff,#e6faff); }
+  .row2 { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); font-weight:600; }
+  .row2 b { color:var(--ink); }
+  .warn { text-align:center; font-weight:800; color:var(--a1); min-height:22px; font-size:16px; }
+  .btn.tapbtn { min-height:84px; font-size:26px; background:var(--a2); color:#fff; box-shadow:0 6px 0 #0005; }
+  .btn.tapbtn[disabled] { opacity:.45; }
+  .cart { font-size:14px; color:var(--ink); line-height:1.7; min-height:24px; } .cart span { display:inline-block; background:#0003; border-radius:10px; padding:1px 8px; margin:0 4px 4px 0; }
+  .hint { text-align:center; font-size:13px; color:var(--dim); margin:0; }
+  .kit details.howto { padding:10px 14px; } .kit details.howto p { margin:6px 0; }
+  .shopcards { display:flex; flex-direction:column; gap:10px; margin:10px 0; }
+  .sc { display:flex; align-items:center; gap:12px; text-align:left; background:var(--bg2); border:0; border-radius:14px; padding:10px 12px; color:var(--ink); font:inherit; cursor:pointer; box-shadow:0 4px 0 #0005; }
+  .sc:active { transform:translateY(2px); }
+  .sc[disabled] { opacity:.4; cursor:not-allowed; }
+  .sc img { width:46px; height:46px; flex:none; } .sc .nm { font-weight:800; font-size:17px; } .sc .ds { font-size:13px; color:var(--dim); } .sc .pr { margin-left:auto; font-weight:900; color:var(--a3); white-space:nowrap; }
+  .overlay .sub { font-size:13px; color:var(--dim); margin:2px 0 0; }
+  .toast { position:fixed; left:50%; top:30%; transform:translateX(-50%); z-index:35; font-size:min(30px,6vw); font-weight:900; color:var(--a3); text-shadow:0 3px 0 #000a; pointer-events:none; width:max-content; max-width:92vw; text-align:center; animation:tst 1.6s ease-out forwards; }
+  @keyframes tst { 0%{opacity:0; transform:translateX(-50%) scale(.5)} 15%{opacity:1; transform:translateX(-50%) scale(1.1)} 80%{opacity:1} 100%{opacity:0; transform:translateX(-50%) translateY(-30px)} }
+  .near { color:var(--a3); font-weight:700; }
+  html.land .btn.tapbtn { min-height:70px; } html.land details.howto { max-height:130px; overflow:auto; } html.land details.howto p { font-size:13px; margin:3px 0; }
+  html.land .cart { font-size:13px; }
+</style>
+</head>
+<body class="kit pal-ocean">
+<main class="stage">
+ <div class="zone-play">
+  <div class="hud">
+    <h1 id="title"></h1>
+    <div class="stat"><small id="lMoney"></small><b id="money"></b></div>
+    <div class="stat"><small id="lTime"></small><b id="time"></b></div>
+  </div>
+  <div class="bar daybar"><i id="day"></i></div>
+  <svg class="scene" id="scene" viewBox="0 0 360 250" aria-label="cart"></svg>
+ </div>
+ <div class="zone-side">
+  <div class="row2"><span><span id="lIce"></span> <b id="iceNum"></b></span><span><span id="lMelt"></span> <b id="meltNum"></b></span></div>
+  <div class="bar icebar"><i id="iceBar"></i></div>
+  <div class="warn" id="warn"></div>
+  <button class="btn tapbtn wide" id="tapBtn"></button>
+  <p class="hint" id="hint"></p>
+  <div class="cart" id="cart"></div>
+  <details class="howto card" id="howto"><summary id="rulesTitle"></summary><div id="rules"></div></details>
+  <button class="btn ghost wide" id="mute"></button>
+ </div>
+</main>
+<div class="overlay" id="startOv">
+  <div class="card"><svg viewBox="0 0 120 100" style="width:110px;display:block;margin:0 auto" id="heroArt"></svg><h2 id="stTitle"></h2><p id="stTag"></p><p class="near" id="stWeather"></p>
+    <button class="btn a1 wide" id="startBtn"></button><p class="sub" id="stBest"></p></div>
+</div>
+<div class="overlay" id="shopOv" hidden>
+  <div class="card"><h2 id="shopTitle"></h2><p id="shopSub"></p><div class="shopcards" id="shopCards"></div>
+    <div class="near" id="shopMoney"></div><button class="btn ghost wide" id="skipBtn"></button></div>
+</div>
+<div class="overlay" id="end" hidden>
+  <div class="card"><h2 id="endTitle"></h2><p id="endText"></p><p class="near" id="endNew"></p><p id="endMelt"></p>
+    <button class="btn wide" id="copyBtn"></button><button class="btn a1 wide" id="again"></button></div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
