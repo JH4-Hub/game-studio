@@ -67,6 +67,7 @@
       t: 0, phase: 'play', nextShop: P.shopEvery,
       ice: P.startIce, restock: 0,
       money: 0, bowls: 0, street: 0, lost: 0, melted: 0, vipServed: 0,
+      nextGold: P.goldEvery, goldSpawned: 0, goldHit: 0, goldMissed: 0, biggest: 0, missLoss: 0,
       queue: [], arriveAcc: 0,
       owned: {}, skipUntil: 0, skips: 0, offer: [], shopNo: 0, log: [], bestMoneyMark: 0,
     };
@@ -117,23 +118,38 @@
       s.restock -= dt;
       if (s.restock <= 0) { s.ice = Math.min(m.cap, s.ice + P.restockIce); s.restock = 0; }
     }
+    // 금빛 손님: 줄 끝에 와서 goldSecs 안에 눌러야 값이 goldMul 배 (못 누르면 그냥 떠남)
+    for (const c of s.queue) if (c.gold) c.left -= dt;
+    if (s.queue.some((c) => c.gold && c.left <= 0)) {
+      s.queue = s.queue.filter((c, i) => {
+        if (!(c.gold && c.left <= 0)) return true;
+        s.goldMissed++; s.missLoss += Math.round(bowlPrice(s) * P.goldMul);
+        (s.gone = s.gone || []).push({ vip: false, gold: true, i });
+        return false;
+      });
+    }
+    if (s.t >= s.nextGold - 1e-9) {
+      s.nextGold += P.goldEvery;
+      s.queue.push({ vip: false, gold: true, wait: 0, left: P.goldSecs }); s.goldSpawned++;
+    }
     // 손님
     s.arriveAcc += arriveRate(s) * dt;
     while (s.arriveAcc >= 1) {
       s.arriveAcc -= 1;
       const vip = s.rand() < m.vip; // 줄이 차도 난수는 쓴다 → 같은 씨앗이면 손님 순서 동일
-      if (s.queue.length < P.queueMax) s.queue.push({ vip, wait: 0 });
+      if (s.queue.filter((c) => !c.gold).length < P.queueMax) s.queue.push({ vip, wait: 0 });
     }
     // 얼음 바닥 멈춤 중에는 손님이 기다려 준다 (줄 유지)
     if (s.ice >= bowlIce(s)) {
       for (const c of s.queue) c.wait += dt;
-      const before = s.queue.length;
+      const before = s.queue.filter((c) => !c.gold).length;
       s.queue = s.queue.filter((c, i) => {
+        if (c.gold) return true;
         const keep = c.wait < (c.vip ? P.patience * 0.7 : P.patience);
-        if (!keep) (s.gone = s.gone || []).push({ vip: !!c.vip, i });
+        if (!keep) { (s.gone = s.gone || []).push({ vip: !!c.vip, i }); if (c.vip) s.missLoss += Math.round(bowlPrice(s) * m.vipPay); }
         return keep;
       });
-      s.lost += before - s.queue.length;
+      s.lost += before - s.queue.filter((c) => !c.gold).length;
     }
     s.t += dt;
   }
@@ -157,14 +173,14 @@
     if (s.ice < need) return { ok: false, reason: 'empty' };
     s.ice -= need;
     const m = mods(s);
-    const k = Number.isInteger(idx) && idx >= 0 && idx < s.queue.length ? idx : 0;
-    const c = s.queue.splice(k, 1)[0];
+    let k = Number.isInteger(idx) && idx >= 0 && idx < s.queue.length ? idx : s.queue.findIndex((q) => !q.gold); // 금빛 손님은 직접 눌러야 함
+    const c = k >= 0 ? s.queue.splice(k, 1)[0] : undefined;
     let gain, street = false;
-    if (c) { gain = bowlPrice(s) * (c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; }
+    if (c) { gain = bowlPrice(s) * (c.gold ? s.P.goldMul : c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; if (c.gold) s.goldHit++; }
     else { gain = bowlPrice(s) * s.P.streetRate; street = true; s.street++; }
     gain = Math.round(gain);
-    s.money += gain; s.bowls++;
-    return { ok: true, gain, vip: !!(c && c.vip), street };
+    s.money += gain; s.bowls++; if (gain > s.biggest) s.biggest = gain;
+    return { ok: true, gain, vip: !!(c && c.vip), gold: !!(c && c.gold), street };
   }
 
   function costOf(s, id) { return Math.round(CARDS[id].cost * s.P.costMul * (1 + 0.3 * own(s, id)) / 1) ; }
