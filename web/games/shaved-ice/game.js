@@ -14,6 +14,7 @@
   }
 
   // 장면 그리기 (판 밖에서도 보이도록 s 가 없으면 얼음이 가득한 빈 수레를 그린다)
+  const bubbles = [];
   function drawScene() {
     const live = !!s;
     const heat = live ? L.heat(s) : 1;
@@ -32,6 +33,13 @@
       const x = 40 + i * 30, angry = c.wait > P.patience * 0.6;
       q += `<g transform="translate(${x},${208})"><ellipse cy="14" rx="11" ry="3" fill="#0002"/><image href="art/${c.vip ? 'customer-vip' : 'customer'}.svg" x="-14" y="-22" width="28" height="36"/>${angry ? '<circle cx="12" cy="-18" r="4" fill="#ff5555"/><text x="12" y="-16" font-size="6" font-weight="900" text-anchor="middle" fill="#fff">!</text>' : ''}</g>`;
     });
+    const nowMs = performance.now();
+    for (let b = bubbles.length - 1; b >= 0; b--) if (bubbles[b].until < nowMs) bubbles.splice(b, 1);
+    for (const b of bubbles) {
+      // 말풍선은 줄 위(손님 머리 위)에 띄워 글자를 12 이상으로 — 휴대폰에서 읽히도록
+      const bx = 40 + b.i * 30, col = b.vip ? '#d62828' : '#fff';
+      q += `<g transform="translate(${bx},158)"><rect x="-32" y="-10" width="64" height="20" rx="10" fill="${col}" stroke="${b.vip ? '#7a0000' : '#999'}" stroke-width="1.5"/><path d="M-4 10 L0 15 L4 10 Z" fill="${col}"/><text y="4.5" font-size="12" font-weight="900" text-anchor="middle" fill="${b.vip ? '#fff' : '#333'}">${T('missed')}</text></g>`;
+    }
     const awning = melt < 0.99 && own('shade') ? `<path d="M${ix - 100} 96 Q${ix} 40 ${ix + 100} 96 Z" fill="#ff6b6b"/><path d="M${ix - 70} 90 Q${ix} 55 ${ix + 70} 90" stroke="#fff8" stroke-width="5" fill="none"/>` : '';
     const rain = weather === 'rain' ? Array.from({ length: 14 }, (_, i) => `<line x1="${i * 27 + 8}" y1="0" x2="${i * 27}" y2="22" stroke="#cfe8ff" stroke-width="2"><animate attributeName="y1" values="-20;250" dur="${0.7 + (i % 4) * 0.12}s" repeatCount="indefinite"/><animate attributeName="y2" values="2;272" dur="${0.7 + (i % 4) * 0.12}s" repeatCount="indefinite"/></line>`).join('') : '';
     const drips = ice > 0 ? [0, 1, 2].map((i) => `<circle cx="${ix - iw / 3 + i * iw / 3}" cy="${by - 4}" r="3" fill="#bdf0ff"><animate attributeName="cy" values="${by - 14};${by + 4}" dur="${(1.3 - 0.3 * hot) + i * 0.2}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="${(1.3 - 0.3 * hot) + i * 0.2}s" repeatCount="indefinite"/></circle>`).join('') : '';
@@ -66,8 +74,9 @@
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     if (L.skipActive(s) && !out && !L.lowIce(s)) $('warn').textContent = T('skipChip', s.skipUntil - s.t);
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
-    const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n > 2 ? ' ×' + n : ''}</span>`).join('');
+    const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n > 2 ? ' ×' + n : ''} · ${T('effect')[id]}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
+    for (const g of (s.gone || []).splice(0)) bubbles.push({ ...g, until: performance.now() + 1500 });
     drawScene();
   }
 

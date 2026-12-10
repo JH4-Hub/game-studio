@@ -58,6 +58,8 @@ window.TEXT = { ko: {
   copy: '📤 결과 카드 공유', copied: '복사했어요!',
   share: (m) => `녹는 빙수 수레 매출 ${m}원`,
   upgrades: '내 수레',
+  missed: '놓쳤어요',
+  effect: { truck: '얼음 대량', shade: '녹는 속도 줄임', syrup: '값 올림', sharp: '얼음 덜 씀', sign: '손님 늘림', cooler: '덜 녹음', flyer: '단골 늘림', bag: '얼음 보충', tray: '얼음 더 쌓음' },
   none: '아직 없어요',
 } };
 window.T = (k, ...a) => { const v = window.TEXT.ko[k]; return typeof v === 'function' ? v(...a) : v; };

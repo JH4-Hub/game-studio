@@ -124,7 +124,11 @@
     if (s.ice >= bowlIce(s)) {
       for (const c of s.queue) c.wait += dt;
       const before = s.queue.length;
-      s.queue = s.queue.filter((c) => c.wait < (c.vip ? P.patience * 0.7 : P.patience));
+      s.queue = s.queue.filter((c, i) => {
+        const keep = c.wait < (c.vip ? P.patience * 0.7 : P.patience);
+        if (!keep) (s.gone = s.gone || []).push({ vip: !!c.vip, i });
+        return keep;
+      });
       s.lost += before - s.queue.length;
     }
     s.t += dt;
