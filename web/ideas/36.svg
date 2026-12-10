@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#0d1020"/></linearGradient>
+<radialGradient id="r" cx="0.35" cy="0.35" r="0.8"><stop offset="0" stop-color="#ffb0b0"/><stop offset="1" stop-color="#e03a4e"/></radialGradient>
+<radialGradient id="b" cx="0.35" cy="0.35" r="0.8"><stop offset="0" stop-color="#b0d4ff"/><stop offset="1" stop-color="#2f6be0"/></radialGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<text x="16" y="34" font-size="16" fill="#fff" font-family="sans-serif" font-weight="bold">콤보 ×4</text>
+<text x="250" y="34" font-size="16" fill="#ff7a8a" font-family="sans-serif">♥ ♥ ♥</text>
+<circle cx="90" cy="110" r="14" fill="url(#r)"/>
+<circle cx="250" cy="150" r="14" fill="url(#b)"/>
+<circle cx="140" cy="260" r="14" fill="url(#b)"/>
+<path d="M150 290 Q 175 330 190 360" stroke="#fff" stroke-opacity="0.4" stroke-dasharray="4 4" fill="none" stroke-width="2"/>
+<circle cx="205" cy="230" r="14" fill="url(#r)"/>
+<path d="M205 245 Q 225 300 215 360" stroke="#fff" stroke-opacity="0.4" stroke-dasharray="4 4" fill="none" stroke-width="2"/>
+<g>
+<path d="M150 360 h60 v14 a30 30 0 0 1 -60 0 z" fill="#c9ccd8"/>
+<rect x="150" y="360" width="30" height="28" fill="#e03a4e"/>
+<rect x="180" y="360" width="30" height="28" fill="#2f6be0"/>
+<text x="159" y="381" font-size="14" fill="#fff" font-family="sans-serif" font-weight="bold">N</text>
+<text x="189" y="381" font-size="14" fill="#fff" font-family="sans-serif" font-weight="bold">S</text>
+</g>
+<path d="M30 520 h90 l-8 70 h-74 z" fill="#3a1a24" stroke="#e03a4e" stroke-width="3"/>
+<path d="M240 520 h90 l-8 70 h-74 z" fill="#14233f" stroke="#2f6be0" stroke-width="3"/>
+<circle cx="60" cy="570" r="12" fill="url(#r)"/><circle cx="92" cy="575" r="12" fill="url(#r)"/>
+<circle cx="285" cy="575" r="12" fill="url(#b)"/>
+<text x="52" y="612" font-size="13" fill="#ff9aa8" font-family="sans-serif">빨강 통</text>
+<text x="262" y="612" font-size="13" fill="#9ac4ff" font-family="sans-serif">파랑 통</text>
+<circle cx="180" cy="415" r="26" fill="#fff" fill-opacity="0.18"/>
+<circle cx="180" cy="415" r="10" fill="#fff" fill-opacity="0.6"/>
+<g>
+<rect x="30" y="70" width="140" height="34" rx="17" fill="#ffe27a"/>
+<text x="42" y="92" font-size="13" fill="#333" font-family="sans-serif">탭 = 자석 N↔S 뒤집기</text>
+<rect x="196" y="440" width="150" height="34" rx="17" fill="#ffe27a"/>
+<text x="208" y="462" font-size="13" fill="#333" font-family="sans-serif">같은 극은 밀고, 다른 극은 당겨요</text>
+<rect x="20" y="470" width="160" height="30" rx="15" fill="#ffe27a"/>
+<text x="32" y="490" font-size="13" fill="#333" font-family="sans-serif">빨강→왼쪽, 파랑→오른쪽</text>
+</g>
+</svg>

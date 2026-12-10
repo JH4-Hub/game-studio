@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7cf"/><stop offset="1" stop-color="#e2c79c"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<text x="16" y="34" font-size="16" fill="#5a3a1a" font-family="sans-serif" font-weight="bold">점수 1,240</text>
+<text x="240" y="34" font-size="14" fill="#8a5a2a" font-family="sans-serif">최고 3,010</text>
+<text x="16" y="66" font-size="12" fill="#5a3a1a" font-family="sans-serif">다음 기울기</text>
+<rect x="100" y="48" width="36" height="26" rx="6" fill="#fff"/><text x="110" y="68" font-size="18" fill="#c0392b" font-family="sans-serif" font-weight="bold">←</text>
+<rect x="142" y="48" width="36" height="26" rx="6" fill="#fff" fill-opacity="0.7"/><text x="152" y="68" font-size="18" fill="#555" font-family="sans-serif">↓</text>
+<rect x="184" y="48" width="36" height="26" rx="6" fill="#fff" fill-opacity="0.5"/><text x="194" y="68" font-size="18" fill="#555" font-family="sans-serif">↓</text>
+<rect x="30" y="100" width="300" height="300" rx="14" fill="#8a5a2a"/>
+<rect x="38" y="108" width="284" height="284" rx="8" fill="#c99b5c"/>
+<g stroke="#a67a3e" stroke-width="1.5">
+<path d="M85 108v284M132 108v284M180 108v284M227 108v284M275 108v284"/>
+<path d="M108 108h0M38 155h284M38 203h284M38 250h284M38 297h284M38 345h284"/>
+</g>
+<rect x="40" y="110" width="44" height="44" rx="6" fill="#e0564a"/>
+<rect x="40" y="157" width="44" height="44" rx="6" fill="#e0564a"/>
+<rect x="87" y="157" width="44" height="44" rx="6" fill="#4a9be0"/>
+<rect x="40" y="205" width="92" height="44" rx="6" fill="#58b368"/>
+<rect x="40" y="252" width="44" height="44" rx="6" fill="#e8b93a"/>
+<rect x="87" y="252" width="44" height="44" rx="6" fill="#e0564a"/>
+<rect x="134" y="252" width="44" height="44" rx="6" fill="#4a9be0"/>
+<rect x="40" y="299" width="44" height="44" rx="6" fill="#58b368"/>
+<rect x="87" y="299" width="44" height="44" rx="6" fill="#e8b93a"/>
+<rect x="134" y="299" width="44" height="44" rx="6" fill="#58b368"/>
+<rect x="181" y="299" width="44" height="44" rx="6" fill="#e0564a"/>
+<rect x="40" y="346" width="44" height="44" rx="6" fill="#4a9be0"/>
+<rect x="87" y="346" width="44" height="44" rx="6" fill="#4a9be0"/>
+<rect x="134" y="346" width="44" height="44" rx="6" fill="#e8b93a"/>
+<rect x="181" y="346" width="44" height="44" rx="6" fill="#58b368"/>
+<rect x="228" y="346" width="44" height="44" rx="6" fill="#e0564a"/>
+<rect x="275" y="346" width="44" height="44" rx="6" fill="#6b6b6b"/>
+<rect x="275" y="299" width="44" height="44" rx="6" fill="#6b6b6b"/>
+<rect x="330" y="205" width="24" height="44" rx="4" fill="#4a9be0" fill-opacity="0.6"/>
+<path d="M326 227 h-60" stroke="#c0392b" stroke-width="4" stroke-dasharray="6 5"/>
+<path d="M270 219 l-12 8 l12 8 z" fill="#c0392b"/>
+<text x="100" y="430" font-size="13" fill="#5a3a1a" font-family="sans-serif">대기 조각 (하나 고르기)</text>
+<rect x="50" y="445" width="80" height="50" rx="10" fill="#fff" fill-opacity="0.6"/>
+<rect x="60" y="455" width="28" height="28" rx="4" fill="#4a9be0"/><rect x="90" y="455" width="28" height="28" rx="4" fill="#4a9be0"/>
+<rect x="140" y="445" width="80" height="50" rx="10" fill="#fff" stroke="#c0392b" stroke-width="3"/>
+<rect x="150" y="455" width="28" height="28" rx="4" fill="#e8b93a"/><rect x="180" y="455" width="28" height="28" rx="4" fill="#e8b93a"/>
+<rect x="230" y="445" width="80" height="50" rx="10" fill="#fff" fill-opacity="0.6"/>
+<rect x="250" y="450" width="28" height="18" rx="4" fill="#58b368"/><rect x="250" y="470" width="28" height="18" rx="4" fill="#58b368"/>
+<circle cx="344" cy="228" r="14" fill="#fff" fill-opacity="0.8"/>
+<rect x="14" y="520" width="176" height="46" rx="20" fill="#ffe27a"/>
+<text x="24" y="540" font-size="12" fill="#333" font-family="sans-serif">가장자리 줄을 탭 → 기울기 쪽</text>
+<text x="24" y="556" font-size="12" fill="#333" font-family="sans-serif">끝까지 미끄러져요</text>
+<rect x="196" y="520" width="150" height="46" rx="20" fill="#ffe27a"/>
+<text x="206" y="540" font-size="12" fill="#333" font-family="sans-serif">회색 굳은 칸은 막혀요</text>
+<text x="206" y="556" font-size="12" fill="#333" font-family="sans-serif">줄이 차면 펑!</text>
+<rect x="14" y="584" width="332" height="36" rx="18" fill="#fff" fill-opacity="0.5"/>
+<text x="60" y="607" font-size="13" fill="#5a3a1a" font-family="sans-serif">다음 ← 이니 오른쪽 줄에 먼저 넣자!</text>
+</svg>
