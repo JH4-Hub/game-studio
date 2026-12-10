@@ -62,7 +62,7 @@
       ice: P.startIce, restock: 0,
       money: 0, bowls: 0, street: 0, lost: 0, melted: 0, vipServed: 0,
       queue: [], arriveAcc: 0,
-      owned: {}, offer: [], shopNo: 0, log: [], bestMoneyMark: 0,
+      owned: {}, skipUntil: 0, skips: 0, offer: [], shopNo: 0, log: [], bestMoneyMark: 0,
     };
   }
 
@@ -77,6 +77,7 @@
     melt *= Math.pow(P.shadeMelt, eff(s, 'shade'));
     melt *= Math.pow(P.coolerMelt, eff(s, 'cooler'));
     if (own(s, 'shade') && own(s, 'cooler')) melt *= P.synShadeMelt;
+    if (s.t < s.skipUntil) melt *= P.skipMelt; // 카드를 안 사고 넘긴 뒤 한동안 덜 녹음
     price *= Math.pow(P.syrupPrice, eff(s, 'syrup'));
     arrive *= Math.pow(P.signArrive, eff(s, 'sign'));
     iceCost *= Math.pow(P.sharpCost, eff(s, 'sharp'));
@@ -185,11 +186,12 @@
       if (id === 'cooler') s.ice = Math.min(mods(s).cap, s.ice + s.P.coolerIce * (evolved(s, 'cooler') && own(s, 'cooler') === 2 ? 1 + s.P.upBonus : 1));
       for (const [a, b, key] of SYNERGY) if ((id === a || id === b) && own(s, a) && own(s, b) && !s.log.includes(key)) { synergy = key; s.log.push(key); }
     }
+    if (!id) { s.skips++; s.skipUntil = s.t + s.P.skipSecs; }
     s.offer = []; s.nextShop += s.P.shopEvery; s.phase = 'play';
     if (s.nextShop >= s.P.duration - 1e-9) s.nextShop = Infinity;
-    return { ok: true, synergy, id: id || null, up: !!(id && own(s, id) === 2) };
+    return { ok: true, skipped: !id, synergy, id: id || null, up: !!(id && own(s, id) === 2) };
   }
 
   return { makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
-    newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose };
+    newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose, skipActive: (s) => s.t < s.skipUntil };
 });

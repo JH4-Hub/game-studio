@@ -225,6 +225,22 @@
       "tune": false,
       "desc": "같은 카드 2장이 되면 한 단계 위 카드: 효과가 이만큼 장 더 붙음"
     },
+    "skipMelt": {
+      "value": 0.9,
+      "min": 0.6,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "카드를 안 사고 넘기면 다음 skipSecs 초 동안 녹는 속도 배수"
+    },
+    "skipSecs": {
+      "value": 20,
+      "min": 5,
+      "max": 40,
+      "step": 5,
+      "tune": false,
+      "desc": "넘기기 보너스가 이어지는 시간(초)"
+    },
     "trayCap": {
       "value": 60,
       "min": 20,

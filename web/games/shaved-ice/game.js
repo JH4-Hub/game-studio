@@ -64,6 +64,7 @@
     $('warn').textContent = out ? `${T('empty')} ${T('restock', s.restock)} ${T('queueHeld')}` : L.lowIce(s) ? T('lowIce') : (s.queue.length ? '' : T('streetNote'));
     $('tapBtn').disabled = out;
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
+    if (L.skipActive(s) && !out && !L.lowIce(s)) $('warn').textContent = T('skipChip', s.skipUntil - s.t);
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
     const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n > 2 ? ' ×' + n : ''}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
@@ -120,7 +121,7 @@
     last = performance.now();
     render();
   }
-  $('skipBtn').onclick = () => { L.choose(s, null); closeShop(); };
+  $('skipBtn').onclick = () => { L.choose(s, null); closeShop(); toast(T('skipOn')); };
 
   function finish() {
     running = false;
@@ -130,7 +131,7 @@
     $('endTitle').textContent = T('endTitle');
     $('endText').textContent = T('endText', s.money, s.bowls);
     $('endNew').textContent = isBest ? T('newBest') : T('yesterday', gap);
-    $('endMelt').textContent = T('endMelt', Math.round(s.melted));
+    $('endMelt').textContent = T('endMelt', Math.round(s.melted)) + ' · ' + T('endMissed', s.lost, s.vipServed);
     $('copyBtn').textContent = T('copy'); $('again').textContent = T('again');
     $('card').innerHTML = cardSvg();
     $('end').hidden = false;
