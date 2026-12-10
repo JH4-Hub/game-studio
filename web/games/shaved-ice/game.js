@@ -15,6 +15,7 @@
 
   // 장면 그리기 (판 밖에서도 보이도록 s 가 없으면 얼음이 가득한 빈 수레를 그린다)
   const bubbles = [];
+  const QSTEP = 36; // 줄 손님 간격 (그림 34폭 + 여백, 탭 위치 계산과 같은 값)
   function drawScene() {
     const live = !!s;
     const heat = live ? L.heat(s) : 1;
@@ -30,15 +31,15 @@
     const sunR = 20 + 14 * hot, sunC = hot < 0.5 ? '#ffe066' : hot < 0.8 ? '#ff9f43' : '#ff4d3d';
     let q = '';
     queue.forEach((c, i) => {
-      const x = 40 + i * 30, angry = c.wait > P.patience * 0.6;
-      q += `<g transform="translate(${x},${208})"><ellipse cy="14" rx="11" ry="3" fill="#0002"/><image href="art/${c.vip ? 'customer-vip' : 'customer'}.svg" x="-14" y="-22" width="28" height="36"/>${angry ? '<circle cx="12" cy="-18" r="4" fill="#ff5555"/><text x="12" y="-16" font-size="6" font-weight="900" text-anchor="middle" fill="#fff">!</text>' : ''}</g>`;
+      const x = 40 + i * QSTEP, angry = c.wait > P.patience * 0.6;
+      q += `<g transform="translate(${x},${208})"><ellipse cy="14" rx="14" ry="3.5" fill="#0002"/><image href="art/${c.vip ? 'customer-vip' : 'customer'}.svg" x="-17" y="-30" width="34" height="44"/>${angry ? '<circle cx="15" cy="-26" r="5.5" fill="#ff5555"/><text x="15" y="-22.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">!</text>' : ''}</g>`;
     });
     const nowMs = performance.now();
     for (let b = bubbles.length - 1; b >= 0; b--) if (bubbles[b].until < nowMs) bubbles.splice(b, 1);
     for (const b of bubbles) {
       // 말풍선은 줄 위(손님 머리 위)에 띄워 글자를 12 이상으로 — 휴대폰에서 읽히도록
-      const bx = 40 + b.i * 30, col = b.vip ? '#d62828' : '#fff';
-      q += `<g transform="translate(${bx},158)"><rect x="-32" y="-10" width="64" height="20" rx="10" fill="${col}" stroke="${b.vip ? '#7a0000' : '#999'}" stroke-width="1.5"/><path d="M-4 10 L0 15 L4 10 Z" fill="${col}"/><text y="4.5" font-size="12" font-weight="900" text-anchor="middle" fill="${b.vip ? '#fff' : '#333'}">${T('missed')}</text></g>`;
+      const bx = 40 + b.i * QSTEP, col = b.vip ? '#d62828' : '#fff';
+      q += `<g transform="translate(${bx},152)"><rect x="-40" y="-12" width="80" height="24" rx="12" fill="${col}" stroke="${b.vip ? '#7a0000' : '#999'}" stroke-width="1.5"/><path d="M-4 12 L0 17 L4 12 Z" fill="${col}"/><text y="5" font-size="14" font-weight="900" text-anchor="middle" fill="${b.vip ? '#fff' : '#333'}">${T('missed')}</text></g>`;
     }
     const awning = melt < 0.99 && own('shade') ? `<path d="M${ix - 100} 96 Q${ix} 40 ${ix + 100} 96 Z" fill="#ff6b6b"/><path d="M${ix - 70} 90 Q${ix} 55 ${ix + 70} 90" stroke="#fff8" stroke-width="5" fill="none"/>` : '';
     const rain = weather === 'rain' ? Array.from({ length: 14 }, (_, i) => `<line x1="${i * 27 + 8}" y1="0" x2="${i * 27}" y2="22" stroke="#cfe8ff" stroke-width="2"><animate attributeName="y1" values="-20;250" dur="${0.7 + (i % 4) * 0.12}s" repeatCount="indefinite"/><animate attributeName="y2" values="2;272" dur="${0.7 + (i % 4) * 0.12}s" repeatCount="indefinite"/></line>`).join('') : '';
@@ -73,7 +74,7 @@
     $('tapBtn').disabled = out;
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     if (L.skipActive(s) && !out && !L.lowIce(s)) $('warn').textContent = T('skipChip', s.skipUntil - s.t);
-    $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
+    $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : (s.bowls < 12 && s.queue.some((c) => c.vip) ? T('pickHint') : '');
     const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n >= 2 ? ' ×' + n : ''} · ${L.effectNum(s, id)}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
     for (const g of (s.gone || []).splice(0)) bubbles.push({ ...g, until: performance.now() + 1500 });
@@ -85,9 +86,21 @@
     document.body.appendChild(el); setTimeout(() => el.remove(), 1650);
   }
 
-  function doTap(e) {
+  const today = () => new Date().toISOString().slice(0, 10);
+  const todayBest = () => { const d = J.load('daily', {}) || {}; return d.date === today() ? d.n || 0 : 0; };
+  // 장면을 눌렀을 때 줄의 몇 번째 손님인지 (없으면 맨 앞)
+  function pickAt(e) {
+    if (!e || !e.clientX || !s) return undefined;
+    const rc = $('scene').getBoundingClientRect();
+    const x = (e.clientX - rc.left) * 360 / rc.width, y = (e.clientY - rc.top) * 250 / rc.height;
+    if (y < 180) return undefined;
+    let bi, bd = 1e9;
+    s.queue.forEach((c, i) => { const d = Math.abs(x - (40 + i * QSTEP)); if (d < bd) { bd = d; bi = i; } });
+    return bd <= 17 ? bi : undefined;
+  }
+  function doTap(e, idx) {
     if (!s || s.phase !== 'play') return;
-    const r = L.tap(s);
+    const r = L.tap(s, idx);
     const rc = $('scene').getBoundingClientRect();
     const x = e && e.clientX ? e.clientX : rc.left + rc.width / 2, y = e && e.clientY ? e.clientY : rc.top + rc.height * 0.45;
     if (!r.ok) { J.sfx('error'); return; }
@@ -98,7 +111,7 @@
     if (r.vip) toast(T('vip') + '! +' + r.gain);
     render();
   }
-  $('scene').addEventListener('pointerdown', doTap);
+  $('scene').addEventListener('pointerdown', (e) => doTap(e, pickAt(e)));
   $('tapBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); doTap(e); });
 
   function openShop() {
@@ -138,10 +151,12 @@
     running = false;
     const isBest = s.money > best;
     const gap = best - s.money;
+    const tb = todayBest(), isToday = s.money > tb;
+    if (isToday) J.save('daily', { date: today(), n: s.money });
     if (isBest) { best = s.money; J.save('best', { n: best }); J.sfx('win'); J.burst(null, null, '#ffd166', 40); } else J.sfx('lose');
     $('endTitle').textContent = T('endTitle');
     $('endText').textContent = T('endText', s.money, s.bowls);
-    $('endNew').textContent = isBest ? T('newBest') : T('yesterday', gap);
+    $('endNew').textContent = (isBest ? T('newBest') : T('yesterday', gap)) + ' · ' + T('endToday', Math.max(tb, s.money));
     $('endMelt').textContent = T('endMelt', Math.round(s.melted)) + ' · ' + T('endMissed', s.lost, s.vipServed);
     $('copyBtn').textContent = T('copy'); $('again').textContent = T('again');
     $('card').innerHTML = cardSvg();
@@ -190,9 +205,8 @@
       const res = await fetch('balance.json', { cache: 'no-store' });
       P = L.paramsFrom(await res.json());
     }
-    const today = new Date().toISOString().slice(0, 10);
-    weather = L.weatherOfDate(today);
-    s = L.newRun(P, (Math.random() * 2 ** 31) | 0, weather);
+    weather = L.weatherOfDate(today());
+    s = L.newRun(P, L.seedOfDate(today()), weather);
     $('startOv').hidden = true; $('end').hidden = true; $('shopOv').hidden = true;
     running = true; last = performance.now();
     J.sfx('tap'); render();
@@ -215,7 +229,8 @@
   setMute();
   best = (J.load('best', { n: 0 }) || {}).n || 0;
   $('stBest').textContent = T('best', best);
-  weather = L.weatherOfDate(new Date().toISOString().slice(0, 10));
+  weather = L.weatherOfDate(today());
+  $('stToday').textContent = T('todayBest', todayBest());
   $('stWeather').textContent = T('weather')[weather];
   drawScene();
   fetch('balance.json').then((r) => r.json()).then((b) => { P = L.paramsFrom(b); }).catch(() => {});

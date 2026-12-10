@@ -28,6 +28,12 @@
     rain: { id: 'rain', melt: 0.7, crowd: 0.7 },
   };
   const WEATHER_IDS = ['sunny', 'heat', 'rain'];
+  // 같은 날짜 → 같은 씨앗 (오늘의 판)
+  function seedOfDate(str) {
+    let h = 2166136261;
+    for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return h & 0x7fffffff;
+  }
   // 같은 날짜 → 같은 날씨 ('2026-12-10' 같은 문자열)
   function weatherOfDate(str) {
     let h = 0;
@@ -57,7 +63,7 @@
   function newRun(P, seed, weather) {
     const w = WEATHER[weather] || WEATHER.sunny;
     return {
-      P, seed, rand: makeRng(seed), weather: w,
+      P, seed, rand: makeRng(seed), shopRand: makeRng((seed ^ 0x5bd1e995) >>> 0), weather: w,
       t: 0, phase: 'play', nextShop: P.shopEvery,
       ice: P.startIce, restock: 0,
       money: 0, bowls: 0, street: 0, lost: 0, melted: 0, vipServed: 0,
@@ -115,10 +121,8 @@
     s.arriveAcc += arriveRate(s) * dt;
     while (s.arriveAcc >= 1) {
       s.arriveAcc -= 1;
-      if (s.queue.length < P.queueMax) {
-        const vip = s.rand() < m.vip;
-        s.queue.push({ vip, wait: 0 });
-      }
+      const vip = s.rand() < m.vip; // 줄이 차도 난수는 쓴다 → 같은 씨앗이면 손님 순서 동일
+      if (s.queue.length < P.queueMax) s.queue.push({ vip, wait: 0 });
     }
     // 얼음 바닥 멈춤 중에는 손님이 기다려 준다 (줄 유지)
     if (s.ice >= bowlIce(s)) {
@@ -146,13 +150,15 @@
   }
 
   // 탭 = 한 그릇 갈기. 결과 {ok, gain, vip, street, reason}
-  function tap(s) {
+  // idx = 줄에서 직접 고른 손님 번호 (없으면 맨 앞)
+  function tap(s, idx) {
     if (s.phase !== 'play') return { ok: false, reason: 'phase' };
     const need = bowlIce(s);
     if (s.ice < need) return { ok: false, reason: 'empty' };
     s.ice -= need;
     const m = mods(s);
-    const c = s.queue.shift();
+    const k = Number.isInteger(idx) && idx >= 0 && idx < s.queue.length ? idx : 0;
+    const c = s.queue.splice(k, 1)[0];
     let gain, street = false;
     if (c) { gain = bowlPrice(s) * (c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; }
     else { gain = bowlPrice(s) * s.P.streetRate; street = true; s.street++; }
@@ -166,7 +172,7 @@
   function openShop(s) {
     s.shopNo++;
     const pool = CARD_IDS.slice(), offer = [];
-    while (offer.length < 3) offer.push(pool.splice(Math.floor(s.rand() * pool.length), 1)[0]);
+    while (offer.length < 3) offer.push(pool.splice(Math.floor(s.shopRand() * pool.length), 1)[0]);
     // 하나도 못 사면 막히니까, 가장 싼 카드 한 장은 꼭 끼워 준다
     if (!offer.some((id) => costOf(s, id) <= s.money)) {
       const cheap = CARD_IDS.slice().sort((a, b) => costOf(s, a) - costOf(s, b))[0];
@@ -213,6 +219,6 @@
     }
   }
 
-  return { effectNum, makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
+  return { effectNum, makeRng, paramsFrom, WEATHER, weatherOfDate, seedOfDate, CARDS, CARD_IDS, SYNERGY,
     newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose, skipActive: (s) => s.t < s.skipUntil };
 });
