@@ -90,6 +90,9 @@
   const bowlIce = (s) => s.P.bowlIce * mods(s).iceCost;
   const bowlPrice = (s) => s.P.price * mods(s).price;
 
+  // 한 그릇 이하만 남음 (곧 바닥) — 화면에서 붉게 깜빡임
+  const lowIce = (s) => s.ice >= bowlIce(s) && s.ice < bowlIce(s) * 2;
+
   // 손님·녹기·새 얼음 (0.1초 단위로 쪼개 계산)
   function step(s, dt) {
     const P = s.P, m = mods(s);
@@ -113,10 +116,13 @@
         s.queue.push({ vip, wait: 0 });
       }
     }
-    for (const c of s.queue) c.wait += dt;
-    const before = s.queue.length;
-    s.queue = s.queue.filter((c) => c.wait < (c.vip ? P.patience * 0.7 : P.patience));
-    s.lost += before - s.queue.length;
+    // 얼음 바닥 멈춤 중에는 손님이 기다려 준다 (줄 유지)
+    if (s.ice >= bowlIce(s)) {
+      for (const c of s.queue) c.wait += dt;
+      const before = s.queue.length;
+      s.queue = s.queue.filter((c) => c.wait < (c.vip ? P.patience * 0.7 : P.patience));
+      s.lost += before - s.queue.length;
+    }
     s.t += dt;
   }
 
@@ -182,5 +188,5 @@
   }
 
   return { makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
-    newRun, mods, heat, meltRate, arriveRate, bowlIce, bowlPrice, tick, tap, costOf, openShop, choose };
+    newRun, mods, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose };
 });

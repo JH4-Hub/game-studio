@@ -17,6 +17,7 @@
     const live = !!s;
     const heat = live ? L.heat(s) : 1;
     const hot = live ? Math.min(1, (heat - 1) / Math.max(0.01, P.heatGrowth)) : 0;
+    const low = live && L.lowIce(s) && Math.floor(performance.now() / 280) % 2 === 0;
     const ice = live ? s.ice : 150, owned = live ? s.owned : {}, queue = live ? s.queue : [];
     const melt = live ? L.mods(s).melt : 1;
     const own = (id) => (owned[id] || 0) > 0;
@@ -40,7 +41,7 @@
       <rect x="${ix - 110}" y="${by}" width="220" height="14" rx="5" fill="#8d6e63"/><rect x="${ix - 100}" y="${by + 14}" width="8" height="36" fill="#6d4c41"/><rect x="${ix + 92}" y="${by + 14}" width="8" height="36" fill="#6d4c41"/>
       ${awning}
       <ellipse cx="${ix}" cy="${by}" rx="${40 + 60 * k}" ry="6" fill="#8fe3ff55"/>
-      <g class="ice"><polygon points="${ix - iw / 2},${by} ${ix - iw / 2 + iw * 0.1},${by - ih * 0.8} ${ix - iw * 0.1},${by - ih} ${ix + iw * 0.25},${by - ih * 0.92} ${ix + iw / 2},${by - ih * 0.3} ${ix + iw / 2},${by}" fill="#bdf0ff" stroke="#e6faff" stroke-width="3" stroke-linejoin="round"/>
+      <g class="ice"><polygon points="${ix - iw / 2},${by} ${ix - iw / 2 + iw * 0.1},${by - ih * 0.8} ${ix - iw * 0.1},${by - ih} ${ix + iw * 0.25},${by - ih * 0.92} ${ix + iw / 2},${by - ih * 0.3} ${ix + iw / 2},${by}" fill="${low ? '#ff8a8a' : '#bdf0ff'}" stroke="${low ? '#ff3b3b' : '#e6faff'}" stroke-width="3" stroke-linejoin="round"/>
       <polygon points="${ix - iw * 0.3},${by - ih * 0.15} ${ix - iw * 0.2},${by - ih * 0.7} ${ix - iw * 0.05},${by - ih * 0.8}" fill="#fff7"/></g>
       ${drips}
       ${live && s.ice <= 0 ? '<text x="180" y="130" font-size="22" font-weight="900" text-anchor="middle" fill="#fff">💧</text>' : ''}
@@ -58,7 +59,8 @@
     $('iceBar').style.width = Math.min(100, 100 * s.ice / m.cap) + '%';
     $('meltNum').textContent = T('meltInfo', L.meltRate(s));
     const out = s.ice < L.bowlIce(s);
-    $('warn').textContent = out ? `${T('empty')} ${T('restock', s.restock)}` : (s.queue.length ? '' : T('streetNote'));
+    $('iceBar').style.background = L.lowIce(s) ? 'linear-gradient(90deg,#ff5e5b,#ffb3a8)' : '';
+    $('warn').textContent = out ? `${T('empty')} ${T('restock', s.restock)} ${T('queueHeld')}` : L.lowIce(s) ? T('lowIce') : (s.queue.length ? '' : T('streetNote'));
     $('tapBtn').disabled = out;
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
@@ -126,12 +128,33 @@
     $('endNew').textContent = isBest ? T('newBest') : T('yesterday', gap);
     $('endMelt').textContent = T('endMelt', Math.round(s.melted));
     $('copyBtn').textContent = T('copy'); $('again').textContent = T('again');
+    $('card').innerHTML = cardSvg();
     $('end').hidden = false;
+  }
+  function cardSvg() {
+    const syn = s.log.length ? T('syn')[s.log[s.log.length - 1]].replace(/^💡 시너지! /, '') : T('noSyn');
+    const esc = (x) => String(x).replace(/[<&>]/g, '');
+    return `<svg id="cardSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%"><rect width="320" height="200" rx="16" fill="${s.weather.id === 'heat' ? '#ef6f5b' : s.weather.id === 'rain' ? '#6d8fb3' : '#79c8f0'}"/><rect y="150" width="320" height="50" fill="#f3d9a0"/><circle cx="270" cy="40" r="22" fill="#ffe066"/><polygon points="40,150 50,100 75,90 100,110 110,150" fill="#bdf0ff" stroke="#e6faff" stroke-width="3"/><text x="16" y="30" font-size="16" font-weight="900" fill="#fff" font-family="sans-serif">${esc(T('title'))}</text><text x="130" y="90" font-size="34" font-weight="900" fill="#fff" font-family="sans-serif">${s.money}원</text><text x="130" y="116" font-size="14" fill="#fff" font-family="sans-serif">${esc(T('weatherShort')[s.weather.id])} · ${s.bowls}그릇</text><text x="16" y="178" font-size="12" font-weight="800" fill="#5a3b1a" font-family="sans-serif">💡 ${esc(syn)}</text></svg>`;
   }
   $('copyBtn').onclick = () => {
     const txt = T('share', s.money);
-    try { navigator.clipboard.writeText(txt); } catch (e) { /* 복사 실패는 조용히 */ }
-    $('copyBtn').textContent = T('copied');
+    const done = () => { $('copyBtn').textContent = T('copied'); };
+    const fallback = () => { try { navigator.clipboard.writeText(txt); } catch (e) { /* 복사 실패는 조용히 */ } done(); };
+    try {
+      const svg = new XMLSerializer().serializeToString($('cardSvg'));
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 640; c.height = 400;
+        c.getContext('2d').drawImage(img, 0, 0, 640, 400);
+        c.toBlob((b) => {
+          const f = b && new File([b], 'shaved-ice.png', { type: 'image/png' });
+          if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: txt }).then(done, fallback);
+          else fallback();
+        });
+      };
+      img.onerror = fallback;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (e) { fallback(); }
   };
 
   function loop(now) {
