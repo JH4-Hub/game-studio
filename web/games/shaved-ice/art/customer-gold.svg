@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36">
+  <!-- 금빛 손님: 금빛 옷·금빛 머리·반짝이 (단골 노란 셔츠·리본과 다르게) -->
+  <ellipse cx="14" cy="34" rx="9" ry="2" fill="#0003"/>
+  <!-- 몸 (금빛 셔츠, 테두리 진한 금색) -->
+  <path d="M5 34 Q5 22 14 21 Q23 22 23 34 Z" fill="#fff0a8" stroke="#c98a1b" stroke-width="1.2"/>
+  <path d="M10 25 L14 31 L18 25" fill="none" stroke="#c98a1b" stroke-width="1.2"/>
+  <!-- 머리 -->
+  <circle cx="14" cy="14" r="10" fill="#f6d2b0"/>
+  <path d="M4 14 Q3 2 14 2 Q25 2 24 14 Q22 7 14 7 Q7 7 4 14 Z" fill="#e0a526"/>
+  <path d="M9 6 Q14 3 19 6" stroke="#fff4c2" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <!-- 눈 -->
+  <circle cx="10.5" cy="14" r="1.4" fill="#222"/>
+  <circle cx="17.5" cy="14" r="1.4" fill="#222"/>
+  <circle cx="11" cy="13.5" r=".4" fill="#fff"/>
+  <circle cx="18" cy="13.5" r=".4" fill="#fff"/>
+  <path d="M10.5 18 Q14 22 17.5 18" stroke="#333" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="8.5" cy="17" rx="1.6" ry="1.1" fill="#ff7aa2" opacity=".8"/>
+  <ellipse cx="19.5" cy="17" rx="1.6" ry="1.1" fill="#ff7aa2" opacity=".8"/>
+  <!-- 반짝이 -->
+  <path d="M2 6 L3 8.5 L5.5 9 L3 9.5 L2 12 L1 9.5 L-1.5 9 L1 8.5 Z" fill="#ffe066" stroke="#a66a00" stroke-width=".5"/>
+  <path d="M25 3 L25.6 4.6 L27.2 5.2 L25.6 5.8 L25 7.4 L24.4 5.8 L22.8 5.2 L24.4 4.6 Z" fill="#fff8d0" stroke="#a66a00" stroke-width=".5"/>
+  <path d="M24 26 L24.5 27.3 L25.8 27.8 L24.5 28.3 L24 29.6 L23.5 28.3 L22.2 27.8 L23.5 27.3 Z" fill="#ffe066"/>
+</svg>

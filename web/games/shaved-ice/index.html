@@ -40,6 +40,8 @@
   .near { color:var(--a3); font-weight:700; }
   html.land .btn.tapbtn { min-height:70px; } html.land details.howto { max-height:130px; overflow:auto; } html.land details.howto p { font-size:13px; margin:3px 0; }
   html.land .cart { font-size:13px; }
+.combo{min-height:18px;text-align:center;font-weight:900;font-size:14px;color:#a66a00}.combo.hot{color:#d62828}
+.orders{text-align:left;font-size:14px;margin:8px auto;display:inline-block}.orders b{display:block}.orders div.ok{color:#2a9d4a;font-weight:800}
 </style>
 </head>
 <body class="kit pal-ocean">
@@ -57,6 +59,7 @@
   <div class="row2"><span><span id="lIce"></span> <b id="iceNum"></b></span><span><span id="lMelt"></span> <b id="meltNum"></b></span></div>
   <div class="bar icebar"><i id="iceBar"></i></div>
   <div class="warn" id="warn"></div>
+  <div class="combo" id="combo"></div>
   <button class="btn tapbtn wide" id="tapBtn"></button>
   <p class="hint" id="hint"></p>
   <div class="cart" id="cart"></div>
@@ -66,7 +69,7 @@
 </main>
 <div class="overlay" id="startOv">
   <div class="card"><svg viewBox="0 0 120 100" style="width:110px;display:block;margin:0 auto" id="heroArt"></svg><h2 id="stTitle"></h2><p id="stTag"></p><p class="near" id="stWeather"></p>
-    <button class="btn a1 wide" id="startBtn"></button><p class="sub" id="stToday"></p><p class="sub" id="stBest"></p></div>
+    <button class="btn a1 wide" id="startBtn"></button><div class="orders" id="stOrders"></div><p class="sub" id="stToday"></p><p class="sub" id="stBest"></p></div>
 </div>
 <div class="overlay" id="shopOv" hidden>
   <div class="card"><h2 id="shopTitle"></h2><p id="shopSub"></p><div class="shopcards" id="shopCards"></div>

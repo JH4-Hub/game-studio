@@ -60,6 +60,24 @@
     ['syrup', 'flyer', 'synSyrup'],
   ];
 
+
+  // 오늘의 주문표: 날짜로 정한 목표 3개 (재화·보상 없이 체크만)
+  function dailyOrders(dateStr) {
+    const r = makeRng(seedOfDate('orders' + dateStr));
+    const pool = [
+      () => ({ key: 'vip', n: 4 + Math.floor(r() * 3) }),
+      () => ({ key: 'gold', n: 1 + Math.floor(r() * 2) }),
+      () => ({ key: 'loss', n: 2000 + 500 * Math.floor(r() * 5) }),
+      () => ({ key: 'combo', n: 3 + 3 * Math.floor(r() * 2) }),
+    ];
+    const order = [];
+    while (order.length < 3) order.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    return order.map((f) => f());
+  }
+  function ordersDone(s, orders) {
+    return orders.map((o) => o.key === 'vip' ? s.vipServed >= o.n : o.key === 'gold' ? s.goldHit >= o.n : o.key === 'combo' ? s.comboBest >= o.n : s.missLoss <= o.n);
+  }
+
   function newRun(P, seed, weather) {
     const w = WEATHER[weather] || WEATHER.sunny;
     return {
@@ -68,6 +86,7 @@
       ice: P.startIce, restock: 0,
       money: 0, bowls: 0, street: 0, lost: 0, melted: 0, vipServed: 0,
       nextGold: P.goldEvery, goldSpawned: 0, goldHit: 0, goldMissed: 0, biggest: 0, missLoss: 0,
+      combo: 0, comboBest: 0, comboReady: false, comboHits: 0, comboBroke: false,
       queue: [], arriveAcc: 0,
       owned: {}, skipUntil: 0, skips: 0, offer: [], shopNo: 0, log: [], bestMoneyMark: 0,
     };
@@ -123,7 +142,7 @@
     if (s.queue.some((c) => c.gold && c.left <= 0)) {
       s.queue = s.queue.filter((c, i) => {
         if (!(c.gold && c.left <= 0)) return true;
-        s.goldMissed++; s.missLoss += Math.round(bowlPrice(s) * P.goldMul);
+        s.combo = 0; s.comboReady = false; s.comboBroke = true; s.goldMissed++; s.missLoss += Math.round(bowlPrice(s) * P.goldMul);
         (s.gone = s.gone || []).push({ vip: false, gold: true, i });
         return false;
       });
@@ -146,7 +165,7 @@
       s.queue = s.queue.filter((c, i) => {
         if (c.gold) return true;
         const keep = c.wait < (c.vip ? P.patience * 0.7 : P.patience);
-        if (!keep) { (s.gone = s.gone || []).push({ vip: !!c.vip, i }); if (c.vip) s.missLoss += Math.round(bowlPrice(s) * m.vipPay); }
+        if (!keep) { s.combo = 0; s.comboReady = false; s.comboBroke = true; (s.gone = s.gone || []).push({ vip: !!c.vip, i }); if (c.vip) s.missLoss += Math.round(bowlPrice(s) * m.vipPay); }
         return keep;
       });
       s.lost += before - s.queue.filter((c) => !c.gold).length;
@@ -176,11 +195,17 @@
     let k = Number.isInteger(idx) && idx >= 0 && idx < s.queue.length ? idx : s.queue.findIndex((q) => !q.gold); // 금빛 손님은 직접 눌러야 함
     const c = k >= 0 ? s.queue.splice(k, 1)[0] : undefined;
     let gain, street = false;
-    if (c) { gain = bowlPrice(s) * (c.gold ? s.P.goldMul : c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; if (c.gold) s.goldHit++; }
-    else { gain = bowlPrice(s) * s.P.streetRate; street = true; s.street++; }
+    let bonus = false, combo = 0;
+    if (c) {
+      gain = bowlPrice(s) * (c.gold ? s.P.goldMul : c.vip ? m.vipPay : 1); if (c.vip) s.vipServed++; if (c.gold) s.goldHit++;
+      if (s.comboReady) { gain *= s.P.comboMul; bonus = true; s.comboReady = false; s.comboHits++; } // 연속 보너스는 한 그릇에만
+      s.combo++; if (s.combo > s.comboBest) s.comboBest = s.combo;
+      if (s.combo % s.P.comboEvery === 0) s.comboReady = true;
+      combo = s.combo;
+    } else { gain = bowlPrice(s) * s.P.streetRate; street = true; s.street++; s.combo = 0; s.comboReady = false; s.comboBroke = true; }
     gain = Math.round(gain);
     s.money += gain; s.bowls++; if (gain > s.biggest) s.biggest = gain;
-    return { ok: true, gain, vip: !!(c && c.vip), gold: !!(c && c.gold), street };
+    return { ok: true, gain, vip: !!(c && c.vip), gold: !!(c && c.gold), street, bonus, combo, ready: s.comboReady };
   }
 
   function costOf(s, id) { return Math.round(CARDS[id].cost * s.P.costMul * (1 + 0.3 * own(s, id)) / 1) ; }
@@ -235,6 +260,6 @@
     }
   }
 
-  return { effectNum, makeRng, paramsFrom, WEATHER, weatherOfDate, seedOfDate, CARDS, CARD_IDS, SYNERGY,
+  return { dailyOrders, ordersDone, effectNum, makeRng, paramsFrom, WEATHER, weatherOfDate, seedOfDate, CARDS, CARD_IDS, SYNERGY,
     newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose, skipActive: (s) => s.t < s.skipUntil };
 });

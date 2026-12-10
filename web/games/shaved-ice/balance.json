@@ -272,6 +272,22 @@
       "step": 0.5,
       "tune": false,
       "desc": "금빛 손님이 내는 값 배수"
+    },
+    "comboMul": {
+      "value": 1.2,
+      "min": 1,
+      "max": 1.6,
+      "step": 0.05,
+      "tune": false,
+      "desc": "연속 응대 보너스 한 그릇 배수"
+    },
+    "comboEvery": {
+      "value": 3,
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "tune": false,
+      "desc": "몇 명 연속 응대마다 보너스"
     }
   },
   "fixed": {

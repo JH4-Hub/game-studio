@@ -34,7 +34,7 @@
     queue.forEach((c, i) => {
       const x = 40 + i * QSTEP, angry = c.wait > P.patience * 0.6;
       const gl = c.gold ? `<circle cy="-8" r="${21 + (Math.floor(performance.now() / 200) % 2)}" fill="#ffd166" opacity=".55"/><text x="0" y="-36" font-size="14" font-weight="900" text-anchor="middle" fill="#fff" stroke="#a66a00" stroke-width="3" paint-order="stroke">✨${Math.ceil(c.left)}</text>` : '';
-      q += `<g transform="translate(${x},${208})"><ellipse cy="14" rx="14" ry="3.5" fill="#0002"/>${gl}<image href="art/${c.vip || c.gold ? 'customer-vip' : 'customer'}.svg" x="-17" y="-30" width="34" height="44"/>${angry ? '<circle cx="15" cy="-26" r="5.5" fill="#ff5555"/><text x="15" y="-22.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">!</text>' : ''}</g>`;
+      q += `<g transform="translate(${x},${208})"><ellipse cy="14" rx="14" ry="3.5" fill="#0002"/>${gl}<image href="art/${c.gold ? 'customer-gold' : c.vip ? 'customer-vip' : 'customer'}.svg" x="-17" y="-30" width="34" height="44"/>${angry ? '<circle cx="15" cy="-26" r="5.5" fill="#ff5555"/><text x="15" y="-22.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">!</text>' : ''}</g>`;
     });
     const nowMs = performance.now();
     for (let b = bubbles.length - 1; b >= 0; b--) if (bubbles[b].until < nowMs) bubbles.splice(b, 1);
@@ -76,6 +76,7 @@
     $('tapBtn').disabled = out;
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     if (L.skipActive(s) && !out && !L.lowIce(s)) $('warn').textContent = T('skipChip', s.skipUntil - s.t);
+    $('combo').textContent = s.combo >= 1 || s.comboBroke ? (s.combo ? T('comboNow', s.combo, s.comboReady) : T('comboBreak')) : ''; $('combo').className = 'combo' + (s.comboReady ? ' hot' : '');
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : (s.bowls < 12 && s.queue.some((c) => c.vip) ? T('pickHint') : '');
     const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n >= 2 ? ' ×' + n : ''} · ${L.effectNum(s, id)}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
@@ -91,6 +92,10 @@
 
   const today = () => new Date().toISOString().slice(0, 10);
   const todayBest = () => { const d = J.load('daily', {}) || {}; return d.date === today() ? d.n || 0 : 0; };
+  function showOrders() {
+    const od = L.dailyOrders(today()), sv = J.load('orders', {}) || {}, dn = sv.date === today() ? sv.done || [] : [];
+    $('stOrders').innerHTML = '<b>' + T('ordersTitle') + '</b>' + od.map((o, i) => `<div class="${dn[i] ? 'ok' : ''}">${dn[i] ? '✅' : '⬜'} ${T('orderLine', o)}</div>`).join('');
+  }
   // 장면을 눌렀을 때 줄의 몇 번째 손님인지 (없으면 맨 앞)
   function pickAt(e) {
     if (!e || !e.clientX || !s) return undefined;
@@ -111,6 +116,7 @@
     J.pop('+' + r.gain, x, y - 20, r.vip || r.gold ? '#ffd166' : r.street ? '#bfe' : '#fff');
     J.burst(x, y, '#e6faff', r.vip ? 14 : 6);
     J.sfx(r.vip || r.gold ? 'coin' : 'tap');
+    if (r.bonus) { toast(T('comboHit', r.gain)); J.sfx('win'); J.burst(x, y, '#ff8a3d', 18); }
     if (r.gold) { toast(T('goldHit', r.gain)); J.sfx('win'); J.burst(x, y, '#ffd166', 24); }
     else if (r.vip) toast(T('vip') + '! +' + r.gain);
     render();
@@ -162,8 +168,13 @@
     $('endText').textContent = T('endText', s.money, s.bowls);
     $('endNew').textContent = (isBest ? T('newBest') : T('yesterday', gap)) + ' · ' + T('endToday', Math.max(tb, s.money));
     $('endMelt').textContent = T('endMelt', Math.round(s.melted)) + ' · ' + T('endMissed', s.lost, s.vipServed) + ' · ' + T('endGold', s.goldHit, s.goldSpawned) + '\n' + T('endBig', s.biggest, s.missLoss);
+    const od = L.dailyOrders(today()), dn = L.ordersDone(s, od), sv = J.load('orders', {}) || {};
+    const prev = sv.date === today() ? sv.done || [] : [];
+    J.save('orders', { date: today(), done: dn.map((d, i) => d || !!prev[i]) });
+    $('endMelt').textContent += '\n' + T('endCombo', s.comboBest, s.comboHits) + '\n' + T('ordersTitle') + ': ' + od.map((o, i) => (dn[i] ? '✅ ' : '⬜ ') + T('orderLine', o)).join(' · ');
     $('copyBtn').textContent = T('copy'); $('again').textContent = T('again');
     $('card').innerHTML = cardSvg();
+    showOrders();
     $('end').hidden = false;
   }
   function cardSvg() {
@@ -236,6 +247,7 @@
   weather = L.weatherOfDate(today());
   $('stToday').textContent = T('todayBest', todayBest());
   $('stWeather').textContent = T('weather')[weather];
+  showOrders();
   drawScene();
   fetch('balance.json').then((r) => r.json()).then((b) => { P = L.paramsFrom(b); }).catch(() => {});
 })();
