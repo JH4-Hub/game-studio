@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a44"/><stop offset="1" stop-color="#0f1626"/></linearGradient></defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<text x="20" y="40" font-size="16" fill="#cfd8ff" font-family="sans-serif">줄 3</text>
+<text x="340" y="40" font-size="20" fill="#ffd54a" text-anchor="end" font-family="sans-serif" font-weight="bold">점수 1240</text>
+<rect x="50" y="94" width="260" height="300" rx="8" fill="#16203a" stroke="#3b4c7a" stroke-width="2"/>
+<g fill="#1d2a4d">
+<rect x="54" y="98" width="36" height="36" rx="4"/><rect x="90" y="98" width="36" height="36" rx="4"/><rect x="126" y="98" width="36" height="36" rx="4"/><rect x="198" y="98" width="36" height="36" rx="4"/><rect x="234" y="98" width="36" height="36" rx="4"/><rect x="270" y="98" width="36" height="36" rx="4"/>
+</g>
+<rect x="162" y="94" width="36" height="300" fill="#ffffff" opacity="0.08"/>
+<line x1="180" y1="94" x2="180" y2="394" stroke="#9fd8ff" stroke-width="2" stroke-dasharray="6 5"/>
+<!-- filled cells bottom -->
+<g fill="#35c7b0">
+<rect x="54" y="358" width="34" height="34" rx="4"/><rect x="90" y="358" width="34" height="34" rx="4"/><rect x="126" y="358" width="34" height="34" rx="4"/><rect x="198" y="358" width="34" height="34" rx="4"/><rect x="234" y="358" width="34" height="34" rx="4"/><rect x="270" y="358" width="34" height="34" rx="4"/>
+<rect x="54" y="322" width="34" height="34" rx="4"/><rect x="90" y="322" width="34" height="34" rx="4"/><rect x="234" y="322" width="34" height="34" rx="4"/><rect x="270" y="322" width="34" height="34" rx="4"/>
+<rect x="54" y="286" width="34" height="34" rx="4"/><rect x="270" y="286" width="34" height="34" rx="4"/>
+</g>
+<rect x="162" y="358" width="34" height="34" rx="4" fill="none" stroke="#ffd54a" stroke-width="2" stroke-dasharray="4 3"/>
+<!-- ghost pieces -->
+<g fill="#ff9a3c" opacity="0.75">
+<rect x="90" y="250" width="34" height="34" rx="4"/><rect x="126" y="250" width="34" height="34" rx="4"/><rect x="126" y="214" width="34" height="34" rx="4"/>
+<rect x="234" y="250" width="34" height="34" rx="4"/><rect x="198" y="250" width="34" height="34" rx="4"/><rect x="198" y="214" width="34" height="34" rx="4"/>
+</g>
+<!-- bubbles -->
+<rect x="14" y="410" width="150" height="40" rx="10" fill="#ffe27a"/>
+<text x="24" y="428" font-size="12" fill="#3a2a00" font-family="sans-serif">놓으면 맞은편에도</text>
+<text x="24" y="443" font-size="12" fill="#3a2a00" font-family="sans-serif">똑같이 놓여요!</text>
+<rect x="196" y="410" width="150" height="40" rx="10" fill="#ffe27a"/>
+<text x="206" y="428" font-size="12" fill="#3a2a00" font-family="sans-serif">가운데 걸치면 겹쳐서</text>
+<text x="206" y="443" font-size="12" fill="#3a2a00" font-family="sans-serif">한 줄 팡!</text>
+<!-- tray -->
+<rect x="20" y="470" width="320" height="110" rx="14" fill="#16203a" stroke="#3b4c7a"/>
+<g fill="#ff9a3c"><rect x="60" y="500" width="30" height="30" rx="4"/><rect x="90" y="500" width="30" height="30" rx="4"/><rect x="90" y="470" width="30" height="30" rx="4"/></g>
+<g fill="#b58cff"><rect x="170" y="500" width="30" height="30" rx="4"/><rect x="200" y="500" width="30" height="30" rx="4"/><rect x="230" y="500" width="30" height="30" rx="4"/></g>
+<g fill="#ff6f91"><rect x="290" y="490" width="30" height="30" rx="4"/><rect x="290" y="520" width="30" height="30" rx="4"/></g>
+<!-- finger -->
+<ellipse cx="110" cy="262" rx="14" ry="18" fill="#f1c9a5" stroke="#b88a63"/>
+<text x="180" y="610" font-size="12" fill="#8fa2d4" text-anchor="middle" font-family="sans-serif">조각 3개마다 막힌 칸이 올라옴</text>
+</svg>

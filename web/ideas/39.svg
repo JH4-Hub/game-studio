@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3e8"/><stop offset="1" stop-color="#0b3a6b"/></linearGradient></defs>
+<rect width="360" height="640" fill="url(#sea)"/>
+<!-- spikes ceiling -->
+<g fill="#5a5f73"><polygon points="0,0 30,0 15,40"/><polygon points="30,0 60,0 45,40"/><polygon points="60,0 90,0 75,40"/><polygon points="90,0 120,0 105,40"/><polygon points="120,0 150,0 135,40"/><polygon points="150,0 180,0 165,40"/><polygon points="180,0 210,0 195,40"/><polygon points="210,0 240,0 225,40"/><polygon points="240,0 270,0 255,40"/><polygon points="270,0 300,0 285,40"/><polygon points="300,0 330,0 315,40"/><polygon points="330,0 360,0 345,40"/></g>
+<text x="16" y="72" font-size="14" fill="#fff" font-family="sans-serif" font-weight="bold">♥ ♥ ♡</text>
+<text x="344" y="72" font-size="18" fill="#fff7a8" text-anchor="end" font-family="sans-serif" font-weight="bold">점수 86</text>
+<!-- big prey top -->
+<g><ellipse cx="260" cy="150" rx="40" ry="26" fill="#ff8fb8"/><path d="M230 165 q-8 25 -2 35 M250 172 q-4 25 2 36 M270 172 q4 25 -2 36" stroke="#ff8fb8" stroke-width="4" fill="none"/><circle cx="250" cy="144" r="4" fill="#fff"/></g>
+<!-- medium prey -->
+<g fill="#ffb347"><ellipse cx="80" cy="300" rx="22" ry="13"/><polygon points="100,300 118,288 118,312"/><circle cx="68" cy="297" r="3" fill="#222"/></g>
+<g fill="#ffb347"><ellipse cx="300" cy="380" rx="22" ry="13"/><polygon points="280,380 262,368 262,392"/><circle cx="312" cy="377" r="3" fill="#222"/></g>
+<!-- small prey -->
+<g fill="#d8f3ff"><ellipse cx="90" cy="500" rx="10" ry="5"/><ellipse cx="120" cy="515" rx="10" ry="5"/><ellipse cx="110" cy="480" rx="10" ry="5"/><ellipse cx="250" cy="540" rx="10" ry="5"/><ellipse cx="280" cy="520" rx="10" ry="5"/></g>
+<!-- puffer -->
+<g>
+<circle cx="180" cy="270" r="44" fill="#ffd34d" stroke="#d99a00" stroke-width="3"/>
+<g stroke="#d99a00" stroke-width="3"><line x1="180" y1="222" x2="180" y2="212"/><line x1="214" y1="236" x2="221" y2="229"/><line x1="146" y1="236" x2="139" y2="229"/><line x1="228" y1="270" x2="238" y2="270"/><line x1="132" y1="270" x2="122" y2="270"/><line x1="214" y1="304" x2="221" y2="311"/><line x1="146" y1="304" x2="139" y2="311"/></g>
+<circle cx="196" cy="260" r="7" fill="#fff"/><circle cx="198" cy="260" r="3.5" fill="#222"/>
+<path d="M200 285 q8 6 16 0" stroke="#a65d00" stroke-width="3" fill="none"/>
+<polygon points="136,270 116,256 116,284" fill="#ffb300"/>
+</g>
+<!-- height gauge -->
+<rect x="14" y="100" width="10" height="440" rx="5" fill="#ffffff" opacity="0.25"/>
+<circle cx="19" cy="270" r="9" fill="#ffd34d" stroke="#fff" stroke-width="2"/>
+<!-- bubbles -->
+<rect x="20" y="130" width="140" height="42" rx="10" fill="#ffe27a"/>
+<text x="30" y="148" font-size="12" fill="#3a2a00" font-family="sans-serif">커질수록 위로 떠올라</text>
+<text x="30" y="163" font-size="12" fill="#3a2a00" font-family="sans-serif">가시가 가까워져요</text>
+<rect x="190" y="330" width="150" height="42" rx="10" fill="#ffe27a"/>
+<text x="200" y="348" font-size="12" fill="#3a2a00" font-family="sans-serif">꾹 누르면 바람 빠져</text>
+<text x="200" y="363" font-size="12" fill="#3a2a00" font-family="sans-serif">작아지며 가라앉음</text>
+<rect x="30" y="560" width="150" height="30" rx="10" fill="#ffe27a"/>
+<text x="40" y="580" font-size="12" fill="#3a2a00" font-family="sans-serif">나보다 작은 먹이만 냠</text>
+<!-- finger -->
+<ellipse cx="300" cy="590" rx="16" ry="20" fill="#f1c9a5" stroke="#b88a63"/>
+<circle cx="300" cy="590" r="28" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>
+</svg>
