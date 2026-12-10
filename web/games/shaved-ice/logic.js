@@ -67,18 +67,21 @@
   }
 
   const own = (s, id) => s.owned[id] || 0;
+  // 같은 카드 2장 이상 → 한 단계 위 카드(진화): 효과가 upBonus 장만큼 더 붙는다
+  const evolved = (s, id) => own(s, id) >= 2;
+  const eff = (s, id) => own(s, id) + (evolved(s, id) ? s.P.upBonus : 0);
 
   function mods(s) {
     const P = s.P;
     let melt = 1, price = 1, arrive = 1, iceCost = 1, vip = P.vipChance, cap = P.iceCap;
-    melt *= Math.pow(P.shadeMelt, own(s, 'shade'));
-    melt *= Math.pow(P.coolerMelt, own(s, 'cooler'));
+    melt *= Math.pow(P.shadeMelt, eff(s, 'shade'));
+    melt *= Math.pow(P.coolerMelt, eff(s, 'cooler'));
     if (own(s, 'shade') && own(s, 'cooler')) melt *= P.synShadeMelt;
-    price *= Math.pow(P.syrupPrice, own(s, 'syrup'));
-    arrive *= Math.pow(P.signArrive, own(s, 'sign'));
-    iceCost *= Math.pow(P.sharpCost, own(s, 'sharp'));
-    vip += P.flyerVip * own(s, 'flyer');
-    cap += P.trayCap * own(s, 'tray');
+    price *= Math.pow(P.syrupPrice, eff(s, 'syrup'));
+    arrive *= Math.pow(P.signArrive, eff(s, 'sign'));
+    iceCost *= Math.pow(P.sharpCost, eff(s, 'sharp'));
+    vip += P.flyerVip * eff(s, 'flyer');
+    cap += P.trayCap * eff(s, 'tray');
     let vipPay = P.vipPay;
     if (own(s, 'syrup') && own(s, 'flyer')) vipPay += P.synSyrupPay;
     return { melt, price, arrive, iceCost, vip: Math.min(0.8, vip), vipPay, cap };
@@ -177,16 +180,16 @@
       if (cost > s.money) return { ok: false, reason: 'poor' };
       s.money -= cost;
       s.owned[id] = own(s, id) + 1;
-      if (id === 'truck') s.ice = Math.min(mods(s).cap, s.ice + s.P.truckIce);
-      if (id === 'bag') s.ice = Math.min(mods(s).cap, s.ice + s.P.bagIce);
-      if (id === 'cooler') s.ice = Math.min(mods(s).cap, s.ice + s.P.coolerIce);
+      if (id === 'truck') s.ice = Math.min(mods(s).cap, s.ice + s.P.truckIce * (evolved(s, 'truck') && own(s, 'truck') === 2 ? 1 + s.P.upBonus : 1));
+      if (id === 'bag') s.ice = Math.min(mods(s).cap, s.ice + s.P.bagIce * (evolved(s, 'bag') && own(s, 'bag') === 2 ? 1 + s.P.upBonus : 1));
+      if (id === 'cooler') s.ice = Math.min(mods(s).cap, s.ice + s.P.coolerIce * (evolved(s, 'cooler') && own(s, 'cooler') === 2 ? 1 + s.P.upBonus : 1));
       for (const [a, b, key] of SYNERGY) if ((id === a || id === b) && own(s, a) && own(s, b) && !s.log.includes(key)) { synergy = key; s.log.push(key); }
     }
     s.offer = []; s.nextShop += s.P.shopEvery; s.phase = 'play';
     if (s.nextShop >= s.P.duration - 1e-9) s.nextShop = Infinity;
-    return { ok: true, synergy, id: id || null };
+    return { ok: true, synergy, id: id || null, up: !!(id && own(s, id) === 2) };
   }
 
   return { makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
-    newRun, mods, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose };
+    newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose };
 });

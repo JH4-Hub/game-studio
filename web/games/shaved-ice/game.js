@@ -8,8 +8,9 @@
   let best = (J.load('best', { n: 0 }) || {}).n || 0;
 
   // 카드 그림: art/icon-<id>.svg (파일로 그린 아이콘)
-  function icon(id) {
-    return `<img src="art/icon-${id}.svg" width="46" height="46" alt="">`;
+  // 한 단계 위 카드(⬆)는 금빛 테두리 + 작은 ⬆ 표시로 한눈에 구분
+  function icon(id, up) {
+    return `<span class="ic${up ? ' up' : ''}"><img src="art/icon-${id}.svg" width="46" height="46" alt="">${up ? '<b>⬆</b>' : ''}</span>`;
   }
 
   // 장면 그리기 (판 밖에서도 보이도록 s 가 없으면 얼음이 가득한 빈 수레를 그린다)
@@ -64,7 +65,7 @@
     $('tapBtn').disabled = out;
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
-    const own = Object.entries(s.owned).map(([id, n]) => `<span>${T('cards')[id][0]}${n > 1 ? ' ×' + n : ''}</span>`).join('');
+    const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n > 2 ? ' ×' + n : ''}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
     drawScene();
   }
@@ -92,18 +93,21 @@
 
   function openShop() {
     $('shopTitle').textContent = T('shopTitle', s.shopNo);
-    $('shopSub').textContent = T('shopSub');
+    $('shopSub').textContent = s.shopNo === 1 ? T('shopFirst') : T('shopSub');
     $('shopMoney').textContent = T('money') + ' ' + s.money + '원';
     const box = $('shopCards'); box.innerHTML = '';
     s.offer.forEach((id) => {
       const cost = L.costOf(s, id), ok = cost <= s.money;
-      const b = document.createElement('button'); b.className = 'sc'; b.disabled = !ok;
+      const b = document.createElement('button'); b.disabled = !ok;
       const n = s.owned[id] || 0;
-      b.innerHTML = `${icon(id)}<div><div class="nm">${T('cards')[id][0]}</div><div class="ds">${T('cards')[id][1]}${n ? ' · ' + T('owned', n) : ''}</div></div><div class="pr">${ok ? T('cost', cost) : T('poor')}</div>`;
+      b.className = 'sc' + (n >= 2 ? ' up' : '');
+      const nm = n >= 2 ? T('up')[id] + ' ⬆' : T('cards')[id][0];
+      const extra = n === 1 ? ' · ' + T('upNext') : n >= 2 ? ' · ' + T('upDesc') : '';
+      b.innerHTML = `${icon(id, n >= 2)}<div><div class="nm">${nm}</div><div class="ds">${T('cards')[id][1]}${n ? ' · ' + T('owned', n) : ''}${extra}</div></div><div class="pr">${ok ? T('cost', cost) : T('poor')}</div>`;
       b.onclick = () => {
         const r = L.choose(s, id);
         if (!r.ok) { J.sfx('error'); return; }
-        J.sfx('up'); closeShop(r.synergy);
+        J.sfx('up'); if (r.up) toast(T('upDone', T('up')[id])); closeShop(r.synergy);
       };
       box.appendChild(b);
     });

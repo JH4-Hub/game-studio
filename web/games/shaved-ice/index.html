@@ -21,12 +21,17 @@
   .btn.tapbtn { min-height:84px; font-size:26px; background:var(--a2); color:#fff; box-shadow:0 6px 0 #0005; }
   .btn.tapbtn[disabled] { opacity:.45; }
   .cart { font-size:14px; color:var(--ink); line-height:1.7; min-height:24px; } .cart span { display:inline-block; background:#0003; border-radius:10px; padding:1px 8px; margin:0 4px 4px 0; }
-  .hint { text-align:center; font-size:16px; font-weight:700; color:var(--ink); margin:0; }
+  .hint { white-space:pre-line; text-align:center; font-size:16px; font-weight:700; color:var(--ink); margin:0; }
   .kit details.howto { padding:10px 14px; } .kit details.howto p { margin:6px 0; }
   .shopcards { display:flex; flex-direction:column; gap:10px; margin:10px 0; }
   .sc { display:flex; align-items:center; gap:12px; text-align:left; background:var(--bg2); border:0; border-radius:14px; padding:10px 12px; color:var(--ink); font:inherit; cursor:pointer; box-shadow:0 4px 0 #0005; }
   .sc:active { transform:translateY(2px); }
   .sc[disabled] { opacity:.4; cursor:not-allowed; }
+  .sc.up { box-shadow:0 4px 0 #0005, inset 0 0 0 2px var(--a3); }
+  .ic { position:relative; width:46px; height:46px; flex:none; display:inline-block; } .ic img { display:block; }
+  .ic.up { filter:drop-shadow(0 0 4px #ffd166); }
+  .ic b { position:absolute; right:-8px; top:-8px; background:var(--a3); color:#3a2a00; border-radius:10px; font-size:12px; line-height:18px; padding:0 5px; }
+  .cart span.up { background:var(--a3); color:#3a2a00; font-weight:800; }
   .sc img { width:46px; height:46px; flex:none; } .sc .nm { font-weight:800; font-size:17px; } .sc .ds { font-size:13px; color:var(--dim); } .sc .pr { margin-left:auto; font-weight:900; color:var(--a3); white-space:nowrap; }
   .overlay .sub { font-size:14px; color:var(--dim); margin:2px 0 0; }
   .toast { position:fixed; left:50%; top:30%; transform:translateX(-50%); z-index:35; font-size:min(30px,6vw); font-weight:900; color:var(--a3); text-shadow:0 3px 0 #000a; pointer-events:none; width:max-content; max-width:92vw; text-align:center; animation:tst 1.6s ease-out forwards; }
