@@ -74,7 +74,7 @@
     $('tapBtn').textContent = out ? T('tapEmpty') : T('tap');
     if (L.skipActive(s) && !out && !L.lowIce(s)) $('warn').textContent = T('skipChip', s.skipUntil - s.t);
     $('hint').textContent = s.bowls === 0 && s.t < 12 && s.phase === 'play' ? T('firstTap') : '';
-    const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n > 2 ? ' ×' + n : ''} · ${T('effect')[id]}</span>`).join('');
+    const own = Object.entries(s.owned).map(([id, n]) => `<span${n >= 2 ? ' class="up"' : ''}>${n >= 2 ? T('up')[id] + '⬆' : T('cards')[id][0]}${n >= 2 ? ' ×' + n : ''} · ${L.effectNum(s, id)}</span>`).join('');
     $('cart').innerHTML = own ? `${T('upgrades')}: ${own}` : '';
     for (const g of (s.gone || []).splice(0)) bubbles.push({ ...g, until: performance.now() + 1500 });
     drawScene();
@@ -112,8 +112,10 @@
       const n = s.owned[id] || 0;
       b.className = 'sc' + (n >= 2 ? ' up' : '');
       const nm = n >= 2 ? T('up')[id] + ' ⬆' : T('cards')[id][0];
+      const mate = L.SYNERGY.map(([a, c]) => (id === a ? c : id === c ? a : null)).find((o) => o && s.owned[o] && !n);
+      const synHint = mate ? `<div class="ds" style="color:#ffd166">${T('synHint', T('cards')[id][0], T('cards')[mate][0])}</div>` : '';
       const extra = n === 1 ? ' · ' + T('upNext') : n >= 2 ? ' · ' + T('upDesc') : '';
-      b.innerHTML = `${icon(id, n >= 2)}<div><div class="nm">${nm}</div><div class="ds">${T('cards')[id][1]}${n ? ' · ' + T('owned', n) : ''}${extra}</div></div><div class="pr">${ok ? T('cost', cost) : T('poor')}</div>`;
+      b.innerHTML = `${icon(id, n >= 2)}<div><div class="nm">${nm}</div><div class="ds">${T('cards')[id][1]}${n ? ' · ' + T('owned', n) : ''}${extra}</div>${synHint}</div><div class="pr">${ok ? T('cost', cost) : T('poor')}</div>`;
       b.onclick = () => {
         const r = L.choose(s, id);
         if (!r.ok) { J.sfx('error'); return; }

@@ -196,6 +196,23 @@
     return { ok: true, skipped: !id, synergy, id: id || null, up: !!(id && own(s, id) === 2) };
   }
 
-  return { makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
+  // 산 카드의 누적 효과를 숫자 문구로 (화면 칩용)
+  function effectNum(s, id) {
+    const P = s.P, e = eff(s, id), pc = (x) => Math.round(x * 100);
+    switch (id) {
+      case 'shade': return `녹는 속도 -${pc(1 - Math.pow(P.shadeMelt, e))}%`;
+      case 'cooler': return `녹는 속도 -${pc(1 - Math.pow(P.coolerMelt, e))}%`;
+      case 'syrup': return `값 +${pc(Math.pow(P.syrupPrice, e) - 1)}%`;
+      case 'sharp': return `얼음 -${pc(1 - Math.pow(P.sharpCost, e))}%`;
+      case 'sign': return `손님 +${pc(Math.pow(P.signArrive, e) - 1)}%`;
+      case 'flyer': return `단골 +${pc(P.flyerVip * e)}%p`;
+      case 'tray': return `얼음칸 +${Math.round(P.trayCap * e)}`;
+      case 'truck': return `얼음 +${Math.round(P.truckIce * own(s, id))}`;
+      case 'bag': return `얼음 +${Math.round(P.bagIce * own(s, id))}`;
+      default: return '';
+    }
+  }
+
+  return { effectNum, makeRng, paramsFrom, WEATHER, weatherOfDate, CARDS, CARD_IDS, SYNERGY,
     newRun, mods, evolved, heat, meltRate, arriveRate, bowlIce, lowIce, bowlPrice, tick, tap, costOf, openShop, choose, skipActive: (s) => s.t < s.skipUntil };
 });

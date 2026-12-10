@@ -60,6 +60,7 @@ window.TEXT = { ko: {
   upgrades: '내 수레',
   missed: '놓쳤어요',
   effect: { truck: '얼음 대량', shade: '녹는 속도 줄임', syrup: '값 올림', sharp: '얼음 덜 씀', sign: '손님 늘림', cooler: '덜 녹음', flyer: '단골 늘림', bag: '얼음 보충', tray: '얼음 더 쌓음' },
+  synHint: (a, b) => `💡 ${b}이(가) 있어서 ${a}을(를) 사면 시너지!`,
   none: '아직 없어요',
 } };
 window.T = (k, ...a) => { const v = window.TEXT.ko[k]; return typeof v === 'function' ? v(...a) : v; };
