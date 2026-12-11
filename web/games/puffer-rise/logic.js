@@ -36,7 +36,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
-      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0 };
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false };
     return s;
   }
 
@@ -64,6 +64,7 @@
     s.held = !!held;
     s.t += dt;
     if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
+    if (s.comboT > 0) { s.comboT -= dt; if (s.comboT <= 0) { s.comboT = 0; s.combo = 0; } }
 
     // 크기(=높이): 누르면 작아지고, 떼면 부푼다. 많이 먹을수록 더 빨리 떠오른다
     if (held) {
@@ -81,7 +82,8 @@
       s.spawnIn = P.spawnGap * (1 - 0.35 * Math.min(1, s.t / P.duration)) * (0.7 + s.rand() * 0.6);
     }
     s.bonusIn -= dt;
-    if (s.bonusIn <= 0) { spawn(s, 3); s.bonusIn = P.bonusGap; s.events.push({ type: 'bonus' }); }
+    if (!s.warned && s.bonusIn <= P.bonusWarn && s.bonusIn > 0) { s.warned = true; s.events.push({ type: 'bonusWarn' }); }
+    if (s.bonusIn <= 0) { spawn(s, 3); s.bonusIn = P.bonusGap; s.warned = false; s.events.push({ type: 'bonus' }); }
 
     const pr = radius(s.size);
     for (const f of s.foods) f.x += f.vx * dt;
@@ -94,14 +96,17 @@
         if (f.r < pr) { // 먹기
           f.dead = true;
           const near = room(s) < P.nearRoom; // 가시 한 칸 안쪽에서 먹으면 점수 2배
-          const pts = near ? k.pts * 2 : k.pts;
+          s.combo = s.comboT > 0 ? Math.min(P.comboMax, s.combo + 1) : 1; s.comboT = P.comboWindow;
+          if (s.combo > s.bestCombo) s.bestCombo = s.combo;
+          const cb = s.combo >= 2 ? s.combo : 0; s.comboBonus += cb;
+          const pts = (near ? k.pts * 2 : k.pts) + cb;
           s.score += pts; s.eaten++; if (near) s.nearCount = (s.nearCount || 0) + 1;
           s.eatenBy[k.id] = (s.eatenBy[k.id] || 0) + 1;
           s.size += k.gain * P.eatPuff;
           s.grown += k.gain;
-          s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts, near, bonus: !!k.bonus });
+          s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts, near, combo: s.combo, bonus: !!k.bonus });
         } else if (s.inv <= 0) { // 나보다 큰 먹이에 닿음
-          s.hearts--; s.hurt++; s.inv = P.invTime; f.dead = true;
+          s.hearts--; s.hurt++; s.combo = 0; s.comboT = 0; s.inv = P.invTime; f.dead = true;
           s.events.push({ type: 'hit', kind: f.kind, x: f.x, y: f.y });
           if (s.hearts <= 0) { s.phase = 'over'; s.cause = 'hearts'; }
         }

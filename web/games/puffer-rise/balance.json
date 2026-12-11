@@ -88,7 +88,10 @@
     "startSize": 2,
     "minSize": 0.8,
     "duration": 150,
-    "bonusFirst": 40
+    "bonusFirst": 40,
+    "comboWindow": 2,
+    "comboMax": 5,
+    "bonusWarn": 2
   },
   "targets": {
     "survivalRate": {

@@ -4,7 +4,7 @@
   const L = window.PufferLogic;
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), cx = cv.getContext('2d');
-  let daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
+  let warnT = 0, daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
 
   // 그림 (art/*.svg). 그림 한 장 = 몸 반지름 r 에 맞춘 120칸 정사각형 (몸 반지름 40칸 = r)
   const IMG = {};
@@ -102,6 +102,13 @@
     drawFish(U, t);
     for (const p of fx) { cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x * U.x, cv.height - p.y * U.y, p.r, 0, 7); cx.fill(); }
     cx.globalAlpha = 1;
+    if (warnT > 0) { // 전복 예고: 오른쪽 가장자리 금빛 깜빡임 + 화살표
+      const a = 0.35 + 0.3 * Math.sin(t * 14), ay = cv.height - 6.9 * U.y;
+      const g = cx.createLinearGradient(cv.width, 0, cv.width - 70, 0); g.addColorStop(0, `rgba(255,209,102,${a})`); g.addColorStop(1, 'rgba(255,209,102,0)');
+      cx.fillStyle = g; cx.fillRect(cv.width - 70, 0, 70, cv.height);
+      cx.fillStyle = '#ffd166'; cx.beginPath(); const bx = cv.width - 12 - 4 * Math.sin(t * 10);
+      cx.moveTo(bx, ay); cx.lineTo(bx - 40, ay - 24); cx.lineTo(bx - 40, ay + 24); cx.fill();
+    }
   }
 
   // ---------- 흐름 ----------
@@ -135,6 +142,7 @@
           setTimeout(() => { c.hidden = true; delete c.dataset.eat; }, 2500); }
         const [px, py] = canvasXY(e);
         Juice.pop(e.near ? T('nearMsg', e.pts) : T('eatMsg', e.pts), px, py, e.near ? '#ff9f43' : e.bonus ? '#ffd166' : '#7bf1a8');
+        if (e.combo >= 3) setTimeout(() => Juice.pop(T('comboMsg', e.combo), px, py - 34, '#ff6b9d'), 120);
         burstAt(e, e.bonus ? '#ffd166' : '#d9f6ff', e.bonus ? 24 : 9);
         Juice.sfx(e.bonus ? 'win' : 'coin'); Juice.buzz(15);
       } else if (e.type === 'hit') {
@@ -143,6 +151,7 @@
       } else if (e.type === 'pop') {
         Juice.flash('#fff'); Juice.shake($('wrap')); Juice.sfx('lose'); Juice.buzz(120);
         burstAt({ x: L.PX, y: s.size }, '#ffb347', 30);
+      } else if (e.type === 'bonusWarn') { warnT = 2; Juice.sfx('up');
       } else if (e.type === 'bonus') { Juice.sfx('up'); Juice.pop(T('bonus'), innerWidth / 2, innerHeight * 0.3, '#ffd166'); }
     }
   }
@@ -189,6 +198,7 @@
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     const t = now / 1000;
+    if (warnT > 0) warnT -= dt;
     for (const b of bubbles) { b.y -= b.v * dt; if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); } }
     for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 6 * dt; p.life -= dt * 1.6; }
     fx = fx.filter((p) => p.life > 0);
@@ -205,7 +215,7 @@
     daily = isDaily === true; hinted = false; $('coach').hidden = true; delete $('coach').dataset.eat;
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     s = L.newRun(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
-    held = false; fx = []; running = true; last = performance.now();
+    held = false; warnT = 0; fx = []; running = true; last = performance.now();
     $('startBox').hidden = true; $('endBox').hidden = true;
     hud(); Juice.sfx('whoosh');
   }
