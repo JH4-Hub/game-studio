@@ -37,7 +37,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
-      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0,
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0, grazes: 0, grazeBonus: 0,
       schoolIn: P.schoolFirst, schools: 0, schoolsDone: 0, schoolBonus: 0, nextSchool: 1,
       tide: 0, tideDir: (Math.imul(seed >>> 0, 2654435761) >>> 20) & 1 ? 1 : -1, tideState: 0 };
     return s;
@@ -126,6 +126,14 @@
           s.events.push({ type: 'hit', kind: f.kind, x: f.x, y: f.y });
           if (s.hearts <= 0) { s.phase = 'over'; s.cause = 'hearts'; }
         }
+      }
+    }
+    for (const f of s.foods) { // 큰 먹이 스치기: 하트에 닿지 않고 간발의 차로 지나가면 +grazePts
+      if (f.dead || f.r < pr - 1e-9 && !f.big) continue;
+      if (f.r >= pr) { f.big = true; const dx = f.x - PX, dy = f.y - s.size, gap = Math.sqrt(dx * dx + dy * dy) - (pr + f.r); if (f.gap === undefined || gap < f.gap) f.gap = gap; }
+      if (f.big && !f.grazed && f.x < PX - pr - f.r && f.gap < P.grazeGap) {
+        f.grazed = true; s.grazes++; s.grazeBonus += P.grazePts; s.score += P.grazePts;
+        s.events.push({ type: 'graze', pts: P.grazePts, x: PX, y: f.y });
       }
     }
     for (const f of s.foods) if (f.school && !f.dead && f.x <= -2) for (const o of s.foods) if (o.school === f.school) o.lost = true; // 놓친 줄은 싹쓸이 불가

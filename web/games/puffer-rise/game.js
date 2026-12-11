@@ -19,9 +19,9 @@
   function sprite(im, r) { const d = r * 3; cx.drawImage(im, -d / 2, -d / 2, d, d); }
 
   // 글자 채우기
-  $('tTitle').textContent = T('title'); $('tSub').textContent = T('sub'); $('tHint').textContent = T('startHint');
+  $('tTitle').textContent = T('title'); $('tSub').textContent = T('sub'); $('tHint').textContent = T('startHint'); $('tHint').style.whiteSpace = 'pre-line';
   $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dailyAgainBtn').textContent = T('daily'); $('againBtn').textContent = T('again'); $('cardBtn').textContent = T('saveCard');
-  $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
+  $('rulesTitle').textContent = T('more'); $('rules').textContent = T('rules');
   document.title = T('title');
 
   function dayKey() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
@@ -168,6 +168,8 @@
       } else if (e.type === 'sweep') {
         const [px, py] = canvasXY(e); Juice.pop(T('sweepMsg', e.pts), px, py - 30, '#ffd166'); Juice.pop(T('sweep'), innerWidth / 2, innerHeight * 0.3, '#ffd166');
         burstAt(e, '#ffd166', 22); Juice.sfx('win'); Juice.buzz(30);
+      } else if (e.type === 'graze') {
+        const [px, py] = canvasXY(e); Juice.pop(T('grazeMsg', e.pts), px + 30, py, '#c9b6ff'); Juice.sfx('tap'); Juice.buzz(10);
       } else if (e.type === 'hit') {
         const [px, py] = canvasXY(e); Juice.pop(T('hitMsg'), px, py, '#ff6b6b');
         Juice.shake($('wrap')); Juice.flash('#ff3b3b'); Juice.sfx('hit'); Juice.buzz(80);
