@@ -19,7 +19,7 @@
 
   // 글자 채우기
   $('tTitle').textContent = T('title'); $('tSub').textContent = T('sub'); $('tHint').textContent = T('startHint');
-  $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dailyAgainBtn').textContent = T('daily'); $('againBtn').textContent = T('again');
+  $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dailyAgainBtn').textContent = T('daily'); $('againBtn').textContent = T('again'); $('cardBtn').textContent = T('saveCard');
   $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
   document.title = T('title');
 
@@ -134,7 +134,7 @@
         if (runs < 3 && !hinted) { hinted = true; const c = $('coach'); c.dataset.eat = '1'; c.hidden = false; c.textContent = T('releaseHint');
           setTimeout(() => { c.hidden = true; delete c.dataset.eat; }, 2500); }
         const [px, py] = canvasXY(e);
-        Juice.pop(T('eatMsg', e.pts), px, py, e.bonus ? '#ffd166' : '#7bf1a8');
+        Juice.pop(e.near ? T('nearMsg', e.pts) : T('eatMsg', e.pts), px, py, e.near ? '#ff9f43' : e.bonus ? '#ffd166' : '#7bf1a8');
         burstAt(e, e.bonus ? '#ffd166' : '#d9f6ff', e.bonus ? 24 : 9);
         Juice.sfx(e.bonus ? 'win' : 'coin'); Juice.buzz(15);
       } else if (e.type === 'hit') {
@@ -164,6 +164,26 @@
     if (s.phase === 'won') Juice.sfx('win');
     hud();
   }
+
+  // 결과 카드: 복어 그림 + 점수·최대 몸집을 그림 한 장으로 저장
+  function saveCard() {
+    if (!s) return;
+    const c = document.createElement('canvas'); c.width = 600; c.height = 600; const k = c.getContext('2d');
+    const g = k.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#2a8fb0'); g.addColorStop(1, '#06202f');
+    k.fillStyle = g; k.fillRect(0, 0, 600, 600);
+    k.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 10; i++) { k.beginPath(); k.arc(60 + i * 57, 80 + (i * 97) % 480, 8 + (i % 4) * 5, 0, 7); k.fill(); }
+    const d = 150 + Math.min(150, s.bestSize * 28);
+    if (ready(IMG.puff)) k.drawImage(IMG.puff, 300 - d / 2, 270 - d / 2, d, d);
+    k.textAlign = 'center'; k.fillStyle = '#fff'; k.font = '800 44px sans-serif'; k.fillText(T('cardTitle'), 300, 70);
+    k.fillStyle = '#ffd166'; k.font = '900 64px sans-serif'; k.fillText(T('cardScore', s.score), 300, 470);
+    k.fillStyle = '#d9f6ff'; k.font = '700 28px sans-serif'; k.fillText(T('cardSize', s.bestSize.toFixed(1)) + (s.nearCount ? ' · ' + T('cardNear', s.nearCount) : ''), 300, 520);
+    k.fillStyle = '#ffffff99'; k.font = '600 22px sans-serif'; k.fillText((daily ? T('dailyTag', String(dayKey()).slice(4, 6) + '/' + String(dayKey()).slice(6)) : T('title')), 300, 565);
+    try {
+      const a = document.createElement('a'); a.download = 'puffer-card.png'; a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove(); Juice.sfx('coin');
+    } catch (err) { /* 저장 막힘: 무시 */ }
+  }
+  $('cardBtn').onclick = saveCard;
 
   function loop(now) {
     requestAnimationFrame(loop);

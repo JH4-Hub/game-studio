@@ -84,6 +84,7 @@
   },
   "fixed": {
     "hearts": 3,
+    "nearRoom": 1,
     "startSize": 2,
     "minSize": 0.8,
     "duration": 150,

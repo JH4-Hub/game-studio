@@ -36,7 +36,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
-      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {} };
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0 };
     return s;
   }
 
@@ -93,11 +93,13 @@
         const k = KINDS[f.kind];
         if (f.r < pr) { // 먹기
           f.dead = true;
-          s.score += k.pts; s.eaten++;
+          const near = room(s) < P.nearRoom; // 가시 한 칸 안쪽에서 먹으면 점수 2배
+          const pts = near ? k.pts * 2 : k.pts;
+          s.score += pts; s.eaten++; if (near) s.nearCount = (s.nearCount || 0) + 1;
           s.eatenBy[k.id] = (s.eatenBy[k.id] || 0) + 1;
           s.size += k.gain * P.eatPuff;
           s.grown += k.gain;
-          s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts: k.pts, bonus: !!k.bonus });
+          s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts, near, bonus: !!k.bonus });
         } else if (s.inv <= 0) { // 나보다 큰 먹이에 닿음
           s.hearts--; s.hurt++; s.inv = P.invTime; f.dead = true;
           s.events.push({ type: 'hit', kind: f.kind, x: f.x, y: f.y });
