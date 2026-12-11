@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>하트 (목숨)</title>
+  <path d="M12 21 C4 15 2 11.5 2 8 A5 5 0 0 1 12 6.5 A5 5 0 0 1 22 8 C22 11.5 20 15 12 21 Z" fill="#ff6b6b"/>
+  <ellipse cx="7" cy="8.5" rx="1.8" ry="1.2" fill="#fff" opacity=".7" transform="rotate(-25 7 8.5)"/>
+</svg>

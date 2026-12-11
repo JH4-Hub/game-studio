@@ -1,0 +1,123 @@
+// 풍선 복어 — 게임 규칙 (화면과 분리: 브라우저와 Node 시뮬레이터가 같은 코드를 씀)
+// 세계: 가로 W × 세로 H. 복어는 x 고정, 높이 y = 크기 s. 누르면 작아지며 가라앉고, 떼면 부풀며 떠오른다.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PufferLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const W = 16, H = 10, PX = 3;
+  // 먹이 종류: r 반지름, lo~hi 나타나는 높이, gain 먹으면 커지는 양, pts 점수
+  const KINDS = [
+    { id: 'minnow', name: '멸치', r: 0.34, lo: 0.9, hi: 2.2, gain: 0.35, pts: 1 },
+    { id: 'shrimp', name: '새우', r: 0.62, lo: 2.4, hi: 4.4, gain: 0.6, pts: 3 },
+    { id: 'jelly', name: '해파리', r: 0.95, lo: 4.4, hi: 6.2, gain: 0.9, pts: 7 },
+    { id: 'abalone', name: '전복', r: 1.12, lo: 6.6, hi: 7.2, gain: 1.4, pts: 20, bonus: true },
+  ];
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  const radius = (s) => 0.35 + 0.12 * s; // 크기 → 몸 반지름
+
+  function newRun(P, seed) {
+    const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
+      score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {} };
+    return s;
+  }
+
+  function spawn(s, kind) {
+    const k = KINDS[kind];
+    const y = k.lo + s.rand() * (k.hi - k.lo);
+    const sp = s.P.foodSpeed * (0.85 + s.rand() * 0.3);
+    s.foods.push({ id: s.nextId++, kind, x: W + k.r + 0.5, y, r: k.r, vx: -sp });
+  }
+
+  function pickKind(s) {
+    // 시간이 지날수록 큰 먹이가 늘어난다
+    const f = Math.min(1, s.t / s.P.duration);
+    const w = [3 - 1.5 * f, 2.6, 1.2 + 1.2 * f];
+    let x = s.rand() * (w[0] + w[1] + w[2]);
+    for (let i = 0; i < 3; i++) { if (x < w[i]) return i; x -= w[i]; }
+    return 2;
+  }
+
+  // dt 초만큼 진행. held: 화면을 누르고 있는가
+  function step(s, dt, held) {
+    if (s.phase !== 'play') return;
+    const P = s.P;
+    s.events = [];
+    s.held = !!held;
+    s.t += dt;
+    if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
+
+    // 크기(=높이): 누르면 작아지고, 떼면 부푼다. 많이 먹을수록 더 빨리 떠오른다
+    if (held) {
+      s.size = Math.max(P.minSize, s.size - P.deflate * dt);
+      s.grown = Math.max(0, s.grown - P.grownLoss * dt);
+      s.heldTime += dt;
+    } else {
+      s.size += (P.inflate + P.floatPerGrown * s.grown) * dt;
+    }
+
+    // 먹이 만들기
+    s.spawnIn -= dt;
+    if (s.spawnIn <= 0) {
+      spawn(s, pickKind(s));
+      s.spawnIn = P.spawnGap * (1 - 0.35 * Math.min(1, s.t / P.duration)) * (0.7 + s.rand() * 0.6);
+    }
+    s.bonusIn -= dt;
+    if (s.bonusIn <= 0) { spawn(s, 3); s.bonusIn = P.bonusGap; s.events.push({ type: 'bonus' }); }
+
+    const pr = radius(s.size);
+    for (const f of s.foods) f.x += f.vx * dt;
+    // 부딪힘
+    for (const f of s.foods) {
+      if (f.dead) continue;
+      const dx = f.x - PX, dy = f.y - s.size;
+      if (dx * dx + dy * dy <= (pr + f.r) * (pr + f.r)) {
+        const k = KINDS[f.kind];
+        if (f.r < pr) { // 먹기
+          f.dead = true;
+          s.score += k.pts; s.eaten++;
+          s.eatenBy[k.id] = (s.eatenBy[k.id] || 0) + 1;
+          s.size += k.gain * P.eatPuff;
+          s.grown += k.gain;
+          s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts: k.pts, bonus: !!k.bonus });
+        } else if (s.inv <= 0) { // 나보다 큰 먹이에 닿음
+          s.hearts--; s.hurt++; s.inv = P.invTime; f.dead = true;
+          s.events.push({ type: 'hit', kind: f.kind, x: f.x, y: f.y });
+          if (s.hearts <= 0) { s.phase = 'over'; s.cause = 'hearts'; }
+        }
+      }
+    }
+    s.foods = s.foods.filter((f) => !f.dead && f.x > -2);
+    if (s.size > s.bestSize) s.bestSize = s.size;
+
+    // 천장 가시
+    if (s.phase === 'play' && s.size + radius(s.size) >= H - P.spikeH) {
+      s.phase = 'over'; s.cause = 'spike'; s.events.push({ type: 'pop' });
+    }
+    // 시간 끝: 살아서 버티면 완주
+    if (s.phase === 'play' && s.t >= P.duration) { s.phase = 'won'; s.cause = 'time'; }
+  }
+
+  // 지금 가시까지 남은 높이 (0이면 터짐)
+  function room(s) { return H - s.P.spikeH - (s.size + radius(s.size)); }
+
+  return { W, H, PX, KINDS, makeRng, paramsFrom, radius, newRun, step, room };
+});

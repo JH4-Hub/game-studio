@@ -1,0 +1,113 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "inflate": {
+      "value": 1.8,
+      "min": 0.4,
+      "max": 4,
+      "step": 0.1,
+      "tune": true,
+      "desc": "손을 뗐을 때 부푸는 속도(크기/초)"
+    },
+    "deflate": {
+      "value": 3.2,
+      "min": 1,
+      "max": 6,
+      "step": 0.1,
+      "tune": true,
+      "desc": "누르고 있을 때 줄어드는 속도"
+    },
+    "floatPerGrown": {
+      "value": 0.18,
+      "min": 0,
+      "max": 0.6,
+      "step": 0.02,
+      "tune": true,
+      "desc": "많이 먹은 만큼 더 빨리 떠오르는 정도"
+    },
+    "grownLoss": {
+      "value": 0.25,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "누르는 동안 잃는 '키운 몸집'"
+    },
+    "eatPuff": {
+      "value": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "tune": true,
+      "desc": "먹을 때 바로 부푸는 비율"
+    },
+    "foodSpeed": {
+      "value": 2.8,
+      "min": 2,
+      "max": 6,
+      "step": 0.1,
+      "tune": true,
+      "desc": "먹이가 흐르는 속도"
+    },
+    "spawnGap": {
+      "value": 1.1,
+      "min": 0.4,
+      "max": 2,
+      "step": 0.05,
+      "tune": true,
+      "desc": "먹이 나오는 간격(초)"
+    },
+    "spikeH": {
+      "value": 0.8,
+      "min": 0.4,
+      "max": 1.6,
+      "step": 0.1,
+      "tune": true,
+      "desc": "천장 가시 높이"
+    },
+    "invTime": {
+      "value": 1.2,
+      "min": 0.5,
+      "max": 2.5,
+      "step": 0.1,
+      "tune": false,
+      "desc": "맞은 뒤 무적 시간"
+    },
+    "bonusGap": {
+      "value": 22,
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "tune": true,
+      "desc": "전복 보너스 간격(초)"
+    }
+  },
+  "fixed": {
+    "hearts": 3,
+    "startSize": 2,
+    "minSize": 0.8,
+    "duration": 150,
+    "bonusFirst": 40
+  },
+  "targets": {
+    "survivalRate": {
+      "min": 0.25,
+      "max": 0.5,
+      "why": "봇이 2분 30초를 버티는 비율 25~50% — 몇 판 하면 완주"
+    },
+    "avgEaten": {
+      "min": 40,
+      "max": 110,
+      "why": "한 판에 먹는 먹이 수: 계속 먹는 맛이 있게"
+    },
+    "spikeDeathRate": {
+      "min": 0.1,
+      "max": 0.4,
+      "why": "가시에 터지는 판이 일부 있어야 줄타기가 의미 있음"
+    }
+  },
+  "sim": {
+    "runs": 600,
+    "seed": 7
+  }
+}

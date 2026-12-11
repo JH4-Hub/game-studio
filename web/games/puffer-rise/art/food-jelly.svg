@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>해파리 (7점 · 큰 몸이면 먹음)</title>
+  <g fill="none" stroke="#efc4ff" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M-30 6 Q-22 30 -30 52"/>
+    <path d="M-15 8 Q-8 34 -15 56"/>
+    <path d="M0 8 Q7 36 0 58"/>
+    <path d="M15 8 Q22 34 15 56"/>
+    <path d="M30 6 Q37 30 30 52"/>
+  </g>
+  <path d="M-44 4 A44 44 0 0 1 44 4 Q30 18 16 4 Q0 18 -16 4 Q-30 18 -44 4 Z" fill="#d58cff" opacity=".93"/>
+  <path d="M-30 -16 Q-22 -32 -8 -34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</svg>

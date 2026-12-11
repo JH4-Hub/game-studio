@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>금빛 전복 (20점 · 보너스)</title>
+  <defs>
+    <radialGradient id="ab" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset="1" stop-color="#ffb93b"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="0" cy="0" rx="46" ry="42" fill="url(#ab)" stroke="#b8862b" stroke-width="4"/>
+  <g fill="none" stroke="#b8862b" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M-36 -4 Q0 -36 36 -4"/>
+    <path d="M-28 8 Q0 -16 28 8"/>
+    <path d="M-18 18 Q0 2 18 18"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#fff6dc" stroke="#b8862b" stroke-width="2"/>
+  <ellipse cx="-20" cy="-24" rx="12" ry="6" fill="#fff" opacity=".55" transform="rotate(-20 -20 -24)"/>
+</svg>

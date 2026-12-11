@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>풍선 복어</title>
+<meta name="description" content="누르면 바람이 빠지고 떼면 부푸는 복어. 먹을수록 커지고, 커질수록 천장 가시가 가까워지는 한 판 2분 30초 먹이 사냥">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:460px; }
+  .wrap { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; background:#06202f; touch-action:none; }
+  #cv { display:block; width:100%; height:auto; }
+  .hud .hearts { font-size:22px; letter-spacing:2px; } .hud .hearts .lost { opacity:.25; filter:grayscale(1); }
+  .hud .hearts img { width:22px; height:22px; vertical-align:-4px; }
+  .hud .sc { font-size:22px; color:var(--a3); }
+  .hero-art { display:block; width:96px; height:96px; margin:0 auto 4px; }
+  .tbar { height:8px; } .tbar > i { background:var(--a2); transition:none; }
+  .mode { text-align:center; font-weight:800; font-size:15px; padding:8px; border-radius:12px; background:#0004; color:var(--a2); }
+  .mode.hold { color:var(--a1); }
+  .meter { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); font-weight:700; }
+  .meter .bar { flex:1; } .meter .bar > i { transition:none; background:var(--ok); }
+  .meter.warn .bar > i { background:var(--a1); } .meter.warn { color:var(--a1); }
+  .overlay h2 { font-size:30px; } .overlay .big { font-size:17px; color:var(--ink); font-weight:700; }
+  .overlay .tip { font-size:14px; }
+  .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  html.land .stage { padding-top:10px !important; }
+  html.land .wrap { max-height:340px; } html.land .howto { max-height:90px; overflow:auto; }
+</style>
+</head>
+<body class="kit pal-ocean">
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud">
+      <span class="hearts" id="hearts"></span>
+      <span class="sc" id="score"></span>
+      <span class="dim" id="best"></span>
+    </div>
+    <div class="bar tbar"><i id="timebar"></i></div>
+    <div class="wrap" id="wrap"><canvas id="cv" width="640" height="400"></canvas></div>
+  </div>
+  <div class="zone-side">
+    <div class="meter" id="meter"><span id="meterLbl"></span><div class="bar"><i id="meterBar"></i></div></div>
+    <div class="mode" id="mode"></div>
+    <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+  </div>
+</main>
+<div class="overlay" id="startBox">
+  <div class="card">
+    <img class="hero-art" src="art/hero-puff.svg" alt="">
+    <h2 id="tTitle"></h2><p id="tSub"></p><p id="tHint" style="font-size:14px"></p>
+    <button class="btn wide" id="startBtn"></button>
+  </div>
+</div>
+<div class="overlay" id="endBox" hidden>
+  <div class="card">
+    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="tip" id="eTip"></p>
+    <button class="btn wide" id="againBtn"></button>
+  </div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

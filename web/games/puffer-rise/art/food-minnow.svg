@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>멸치 (1점 · 누구나 먹음)</title>
+  <path d="M26 0 L56 -20 Q50 0 56 20 Z" fill="#9fd3ea"/>
+  <ellipse cx="-6" cy="0" rx="34" ry="22" fill="#cfe8f5"/>
+  <ellipse cx="-6" cy="10" rx="26" ry="9" fill="#fff" opacity=".55"/>
+  <path d="M-10 -20 Q-4 -30 6 -20 Z" fill="#9fd3ea"/>
+  <path d="M-20 -6 L-4 -8" stroke="#7fb6cc" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="-22" cy="-5" r="5" fill="#123"/>
+  <circle cx="-20.5" cy="-6.5" r="1.6" fill="#fff"/>
+</svg>

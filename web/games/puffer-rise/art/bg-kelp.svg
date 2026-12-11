@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 160">
+  <title>바닥 해초 (배경 장식)</title>
+  <path d="M30 160 Q16 118 32 84 Q46 52 26 4" fill="none" stroke="#1f7a5a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M30 160 Q16 118 32 84 Q46 52 26 4" fill="none" stroke="#3fae7e" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <ellipse cx="18" cy="110" rx="13" ry="6" fill="#2fa06f" transform="rotate(-30 18 110)"/>
+  <ellipse cx="42" cy="70" rx="13" ry="6" fill="#2fa06f" transform="rotate(30 42 70)"/>
+  <ellipse cx="22" cy="40" rx="11" ry="5" fill="#3fae7e" transform="rotate(-35 22 40)"/>
+</svg>
