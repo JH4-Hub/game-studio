@@ -4,7 +4,7 @@
   const L = window.PufferLogic;
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), cx = cv.getContext('2d');
-  let warnT = 0, daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
+  let last30 = false, warnT = 0, daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
 
   // 그림 (art/*.svg). 그림 한 장 = 몸 반지름 r 에 맞춘 120칸 정사각형 (몸 반지름 40칸 = r)
   const IMG = {};
@@ -129,6 +129,9 @@
     $('score').textContent = T('score', s.score);
     $('best').textContent = T('best', best);
     $('timebar').style.width = (100 * Math.min(1, s.t / P.duration)) + '%';
+    const isLast = s.phase === 'play' && P.duration - s.t <= 30;
+    $('timebar').parentElement.classList.toggle('last', isLast);
+    if (isLast && !last30) { last30 = true; Juice.sfx('up'); Juice.pop(T('last30'), innerWidth / 2, innerHeight * 0.35, '#ff4d4d'); }
     const room = L.room(s), warn = room < 1.0;
     $('meter').classList.toggle('warn', warn);
     $('meterLbl').textContent = warn ? T('danger') : '🌊';
@@ -172,6 +175,7 @@
     if (isBest) { best = s.score; Juice.save('best', best); }
     $('eTitle').textContent = T(s.phase === 'won' ? 'winTitle' : s.cause === 'spike' ? 'spikeTitle' : 'heartTitle');
     $('eText').textContent = (daily ? T('dailyTag', dayKey() % 10000 > 0 ? String(dayKey()).slice(4, 6) + '/' + String(dayKey()).slice(6) : '') + ' · ' : '') + T('result', s.score, s.eaten, sz) + (s.heartBonus > 0 ? ' · ' + T('heartBonus', s.heartBonus) : '');
+    $('eGoal').textContent = s.nearCount > 0 ? T('goalNear', s.nearCount + 1) : T('goalSize', (Math.floor(s.bestSize * 2) / 2 + 0.5).toFixed(1));
     $('eBest').textContent = isBest ? T('newBest') : T('best', best);
     $('eTip').textContent = T(s.phase === 'won' ? 'tipWin' : s.cause === 'spike' ? 'tipSpike' : 'tipHeart');
     setTimeout(() => { $('endBox').hidden = false; }, 700);
@@ -220,7 +224,7 @@
     daily = isDaily === true; hinted = false; $('coach').hidden = true; delete $('coach').dataset.eat;
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     s = L.newRun(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
-    held = false; warnT = 0; fx = []; running = true; last = performance.now();
+    held = false; warnT = 0; last30 = false; fx = []; running = true; last = performance.now();
     $('startBox').hidden = true; $('endBox').hidden = true;
     hud(); Juice.sfx('whoosh');
   }

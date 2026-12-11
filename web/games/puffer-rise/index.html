@@ -29,6 +29,8 @@
   .meter.warn .bar > i { background:var(--a1); } .meter.warn { color:var(--a1); }
   .overlay h2 { font-size:30px; } .overlay .big { font-size:17px; color:var(--ink); font-weight:700; }
   .overlay .tip { font-size:14px; }
+  .kit .overlay .goal { font-size:15px; font-weight:900; color:var(--a2); margin:8px 0 14px; }
+  .tbar.last > i { background:#ff4d4d; }
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
   html.land .stage { padding-top:10px !important; }
   html.land .wrap { max-height:340px; } html.land .howto { max-height:90px; overflow:auto; }
@@ -62,7 +64,7 @@
 </div>
 <div class="overlay" id="endBox" hidden>
   <div class="card">
-    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="tip" id="eTip"></p>
+    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="tip" id="eTip"></p><p class="goal" id="eGoal"></p>
     <button class="btn wide" id="againBtn"></button>
     <button class="btn wide ghost" id="cardBtn"></button>
     <button class="btn wide daily" id="dailyAgainBtn"></button>
