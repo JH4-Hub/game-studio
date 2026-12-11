@@ -38,6 +38,7 @@
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
       held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0,
+      schoolIn: P.schoolFirst, schools: 0, schoolsDone: 0, schoolBonus: 0, nextSchool: 1,
       tide: 0, tideDir: (Math.imul(seed >>> 0, 2654435761) >>> 20) & 1 ? 1 : -1, tideState: 0 };
     return s;
   }
@@ -88,6 +89,12 @@
       spawn(s, pickKind(s));
       s.spawnIn = P.spawnGap * (1 - 0.35 * Math.min(1, s.t / P.duration)) * (0.7 + s.rand() * 0.6);
     }
+    s.schoolIn -= dt; // 먹이 떼 줄: 멸치 N마리가 같은 높이로 일직선
+    if (s.schoolIn <= 0) {
+      const y = 1.0 + s.rand() * 5.5, sp = P.foodSpeed, id = s.nextSchool++; s.schools++;
+      for (let i = 0; i < P.schoolN; i++) s.foods.push({ id: s.nextId++, kind: 0, x: W + 0.84 + i * P.schoolGapX, y, r: KINDS[0].r, vx: -sp, school: id });
+      s.schoolIn = P.schoolEvery; s.events.push({ type: 'school', y });
+    }
     s.bonusIn -= dt;
     if (!s.warned && s.bonusIn <= P.bonusWarn && s.bonusIn > 0) { s.warned = true; s.events.push({ type: 'bonusWarn' }); }
     if (s.bonusIn <= 0) { spawn(s, 3); s.bonusIn = P.bonusGap; s.warned = false; s.events.push({ type: 'bonus' }); }
@@ -111,6 +118,8 @@
           s.eatenBy[k.id] = (s.eatenBy[k.id] || 0) + 1;
           s.size += k.gain * P.eatPuff;
           s.grown += k.gain;
+          if (f.school) { const g = s.foods.filter((o) => o.school === f.school && !o.dead); // 이 줄에 남은 멸치(방금 먹은 것 제외)
+            if (!g.length && !f.schoolLost && !s.foods.some((o) => o.school === f.school && o.lost)) { s.schoolsDone++; s.schoolBonus += P.schoolPts; s.score += P.schoolPts; s.events.push({ type: 'sweep', pts: P.schoolPts, x: f.x, y: f.y }); } }
           s.events.push({ type: 'eat', kind: f.kind, x: f.x, y: f.y, pts, near, combo: s.combo, bonus: !!k.bonus });
         } else if (s.inv <= 0) { // 나보다 큰 먹이에 닿음
           s.hearts--; s.hurt++; s.combo = 0; s.comboT = 0; s.inv = P.invTime; f.dead = true;
@@ -119,6 +128,7 @@
         }
       }
     }
+    for (const f of s.foods) if (f.school && !f.dead && f.x <= -2) for (const o of s.foods) if (o.school === f.school) o.lost = true; // 놓친 줄은 싹쓸이 불가
     s.foods = s.foods.filter((f) => !f.dead && f.x > -2);
     if (s.size > s.bestSize) s.bestSize = s.size;
 

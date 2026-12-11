@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>풍선 복어 (작을 때 — 아기 복어)</title>
+  <defs><radialGradient id="kb" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff0c0"/><stop offset="1" stop-color="#ffc766"/></radialGradient></defs>
+  <g stroke="#ffd166" stroke-width="4" stroke-linecap="round"><path d="M0 -40L0 -48 M28 -28L34 -34 M-28 -28L-34 -34 M40 0L47 0"/></g>
+  <path d="M-30 0 L-52 -14 Q-45 0 -52 14 Z" fill="#ff9f43"/>
+  <circle cx="0" cy="0" r="40" fill="url(#kb)"/>
+  <ellipse cx="4" cy="20" rx="24" ry="12" fill="#fff6dc" opacity=".85"/>
+  <circle cx="14" cy="-6" r="13" fill="#fff"/>
+  <circle cx="17" cy="-5" r="7" fill="#123"/>
+  <circle cx="20" cy="-8" r="2.6" fill="#fff"/>
+  <path d="M26 14 Q31 18 36 14" fill="none" stroke="#123" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

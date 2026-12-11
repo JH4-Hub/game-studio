@@ -97,7 +97,12 @@
     "tideWarn": 2,
     "tideWeak": 0.55,
     "tideStrong": 1.5,
-    "bonusWarn": 2
+    "bonusWarn": 2,
+    "schoolFirst": 30,
+    "schoolEvery": 30,
+    "schoolN": 5,
+    "schoolGapX": 0.9,
+    "schoolPts": 10
   },
   "targets": {
     "survivalRate": {

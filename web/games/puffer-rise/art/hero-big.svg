@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>풍선 복어 (많이 커졌을 때 — 빵빵 복어)</title>
+  <defs><radialGradient id="gb" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2b8"/><stop offset=".6" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a59"/></radialGradient></defs>
+  <g stroke="#ff9f43" stroke-width="7" stroke-linecap="round"><path d="M40 0L56 0 M34.6 20L48.5 28 M20 34.6L28 48.5 M0 40L0 56 M-20 34.6L-28 48.5 M-34.6 20L-48.5 28 M-34.6 -20L-48.5 -28 M-20 -34.6L-28 -48.5 M0 -40L0 -56 M20 -34.6L28 -48.5 M34.6 -20L48.5 -28"/></g>
+  <path d="M-30 0 L-58 -24 Q-50 0 -58 24 Z" fill="#ff7a59"/>
+  <circle cx="0" cy="0" r="41" fill="url(#gb)" stroke="#ffe6a0" stroke-width="3"/>
+  <ellipse cx="4" cy="20" rx="26" ry="14" fill="#fff6dc" opacity=".85"/>
+  <path d="M6 -22 L22 -16" stroke="#123" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="16" cy="-6" r="10" fill="#fff"/>
+  <circle cx="19" cy="-5" r="5.5" fill="#123"/>
+  <circle cx="21" cy="-7" r="1.8" fill="#fff"/>
+  <circle cx="26" cy="10" r="7" fill="#ff8a5c" opacity=".55"/>
+  <path d="M24 12 Q32 24 40 12 Z" fill="#c0392b" stroke="#123" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

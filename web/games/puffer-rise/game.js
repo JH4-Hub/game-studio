@@ -4,11 +4,12 @@
   const L = window.PufferLogic;
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), cx = cv.getContext('2d');
-  let last30 = false, warnT = 0, daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
+  const SMALL = 3, BIG = 5.5; // 몸집 단계: 작음 <3 · 보통 · 많이 커짐 ≥5.5
+  let pulseT = 0, pulsed = false, last30 = false, warnT = 0, daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
 
   // 그림 (art/*.svg). 그림 한 장 = 몸 반지름 r 에 맞춘 120칸 정사각형 (몸 반지름 40칸 = r)
   const IMG = {};
-  [['puff', 'art/hero-puff.svg'], ['slim', 'art/hero-slim.svg'],
+  [['puff', 'art/hero-puff.svg'], ['small', 'art/hero-small.svg'], ['big', 'art/hero-big.svg'], ['slim', 'art/hero-slim.svg'],
    ['minnow', 'art/food-minnow.svg'], ['shrimp', 'art/food-shrimp.svg'],
    ['jelly', 'art/food-jelly.svg'], ['abalone', 'art/food-abalone.svg'],
    ['heart', 'art/icon-heart.svg'], ['kelp', 'art/bg-kelp.svg']].forEach(([k, src]) => {
@@ -87,7 +88,8 @@
     const blink = s.inv > 0 && Math.floor(s.inv * 12) % 2 === 0;
     cx.save(); cx.translate(x, y); if (blink) cx.globalAlpha = 0.45;
     cx.rotate(held ? 0.08 : -0.04 + Math.sin(t * 3) * 0.03); // 가라앉을 땐 기울고, 떠오를 땐 살짝 들림
-    const img = held ? IMG.slim : IMG.puff;
+    const img = held ? IMG.slim : s.size >= BIG ? IMG.big : s.size < SMALL ? IMG.small : IMG.puff;
+    if (pulseT > 0) { const k = 1 + 0.35 * Math.sin((1 - pulseT / 0.5) * Math.PI); cx.scale(k, k); }
     if (ready(img)) sprite(img, r);
     cx.restore();
   }
@@ -163,6 +165,9 @@
         if (e.combo >= 3) setTimeout(() => Juice.pop(T('comboMsg', e.combo), px, py - 34, '#ff6b9d'), 120);
         burstAt(e, e.bonus ? '#ffd166' : '#d9f6ff', e.bonus ? 24 : 9);
         Juice.sfx(e.bonus ? 'win' : 'coin'); Juice.buzz(15);
+      } else if (e.type === 'sweep') {
+        const [px, py] = canvasXY(e); Juice.pop(T('sweepMsg', e.pts), px, py - 30, '#ffd166'); Juice.pop(T('sweep'), innerWidth / 2, innerHeight * 0.3, '#ffd166');
+        burstAt(e, '#ffd166', 22); Juice.sfx('win'); Juice.buzz(30);
       } else if (e.type === 'hit') {
         const [px, py] = canvasXY(e); Juice.pop(T('hitMsg'), px, py, '#ff6b6b');
         Juice.shake($('wrap')); Juice.flash('#ff3b3b'); Juice.sfx('hit'); Juice.buzz(80);
@@ -220,12 +225,15 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     const t = now / 1000;
     if (warnT > 0) warnT -= dt;
+    if (pulseT > 0) pulseT -= dt;
     for (const b of bubbles) { b.y -= b.v * dt; if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); } }
     for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 6 * dt; p.life -= dt * 1.6; }
     fx = fx.filter((p) => p.life > 0);
     if (running && s) {
       // 큰 dt 도 안전하게 잘게 나눠 진행
       let left = dt; while (left > 0 && s.phase === 'play') { const d = Math.min(left, 1 / 60); L.step(s, d, held); handle(s.events); left -= d; }
+      if (!pulsed && s.size >= BIG) { pulsed = true; pulseT = 0.5; Juice.sfx('up'); Juice.pop(T('bigMsg'), innerWidth / 2, innerHeight * 0.4, '#ffb347'); }
+      if (pulsed && s.size < BIG - 1) pulsed = false;
       hud();
       if (s.phase !== 'play') finish();
     }
@@ -236,7 +244,7 @@
     daily = isDaily === true; hinted = false; $('coach').hidden = true; delete $('coach').dataset.eat;
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     s = L.newRun(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
-    held = false; warnT = 0; last30 = false; fx = []; running = true; last = performance.now();
+    held = false; warnT = 0; pulseT = 0; pulsed = false; last30 = false; fx = []; running = true; last = performance.now();
     $('startBox').hidden = true; $('endBox').hidden = true;
     hud(); Juice.sfx('whoosh');
   }
