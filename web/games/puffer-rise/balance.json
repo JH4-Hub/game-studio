@@ -91,6 +91,7 @@
     "bonusFirst": 40,
     "comboWindow": 2,
     "comboMax": 5,
+    "heartBonus": 10,
     "bonusWarn": 2
   },
   "targets": {

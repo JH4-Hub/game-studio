@@ -36,7 +36,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
-      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false };
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0 };
     return s;
   }
 
@@ -120,7 +120,10 @@
       s.phase = 'over'; s.cause = 'spike'; s.events.push({ type: 'pop' });
     }
     // 시간 끝: 살아서 버티면 완주
-    if (s.phase === 'play' && s.t >= P.duration) { s.phase = 'won'; s.cause = 'time'; }
+    if (s.phase === 'play' && s.t >= P.duration) {
+      s.phase = 'won'; s.cause = 'time';
+      s.heartBonus = s.hearts * (P.heartBonus || 0); s.score += s.heartBonus; // 완주 보너스: 남은 하트 1개당 점수
+    }
   }
 
   // 지금 가시까지 남은 높이 (0이면 터짐)

@@ -102,6 +102,11 @@
     drawFish(U, t);
     for (const p of fx) { cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x * U.x, cv.height - p.y * U.y, p.r, 0, 7); cx.fill(); }
     cx.globalAlpha = 1;
+    if (s.comboT > 0 && s.combo >= 2) { // 콤보 남은 시간 막대
+      const bw = Math.min(160, cv.width * 0.4), bx = (cv.width - bw) / 2, by = P.spikeH * U.y + 14;
+      cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(bx, by, bw, 10);
+      cx.fillStyle = '#ff6b9d'; cx.fillRect(bx, by, bw * Math.max(0, s.comboT / P.comboWindow), 10);
+    }
     if (warnT > 0) { // 전복 예고: 오른쪽 가장자리 금빛 깜빡임 + 화살표
       const a = 0.35 + 0.3 * Math.sin(t * 14), ay = cv.height - 6.9 * U.y;
       const g = cx.createLinearGradient(cv.width, 0, cv.width - 70, 0); g.addColorStop(0, `rgba(255,209,102,${a})`); g.addColorStop(1, 'rgba(255,209,102,0)');
@@ -166,7 +171,7 @@
     const isBest = s.score > best;
     if (isBest) { best = s.score; Juice.save('best', best); }
     $('eTitle').textContent = T(s.phase === 'won' ? 'winTitle' : s.cause === 'spike' ? 'spikeTitle' : 'heartTitle');
-    $('eText').textContent = (daily ? T('dailyTag', dayKey() % 10000 > 0 ? String(dayKey()).slice(4, 6) + '/' + String(dayKey()).slice(6) : '') + ' · ' : '') + T('result', s.score, s.eaten, sz);
+    $('eText').textContent = (daily ? T('dailyTag', dayKey() % 10000 > 0 ? String(dayKey()).slice(4, 6) + '/' + String(dayKey()).slice(6) : '') + ' · ' : '') + T('result', s.score, s.eaten, sz) + (s.heartBonus > 0 ? ' · ' + T('heartBonus', s.heartBonus) : '');
     $('eBest').textContent = isBest ? T('newBest') : T('best', best);
     $('eTip').textContent = T(s.phase === 'won' ? 'tipWin' : s.cause === 'spike' ? 'tipSpike' : 'tipHeart');
     setTimeout(() => { $('endBox').hidden = false; }, 700);
