@@ -107,6 +107,16 @@
       cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(bx, by, bw, 10);
       cx.fillStyle = '#ff6b9d'; cx.fillRect(bx, by, bw * Math.max(0, s.comboT / P.comboWindow), 10);
     }
+    if (s.tideState) { // 조류 흐름선: 위(+1)·아래(-1), 예고 중엔 흐리게
+      const dir = s.tideDir, a = s.tideState === 2 ? 0.5 : 0.2 + 0.15 * Math.sin(t * 12);
+      cx.save(); cx.strokeStyle = dir > 0 ? '#9ff3ff' : '#ffb3a0'; cx.lineWidth = 3; cx.lineCap = 'round'; cx.globalAlpha = a;
+      for (const sx of [0.04, 0.96]) for (let i = 0; i < 6; i++) {
+        const y = (((i / 6 - dir * t * 0.5) % 1) + 1) % 1 * cv.height, x = cv.width * sx + (sx < 0.5 ? 8 : -8);
+        cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x, y + 26); cx.stroke();
+        cx.beginPath(); cx.moveTo(x - 6, y + (dir > 0 ? 8 : 18)); cx.lineTo(x, y + (dir > 0 ? 0 : 26)); cx.lineTo(x + 6, y + (dir > 0 ? 8 : 18)); cx.stroke();
+      }
+      cx.restore();
+    }
     if (warnT > 0) { // 전복 예고: 오른쪽 가장자리 금빛 깜빡임 + 화살표
       const a = 0.35 + 0.3 * Math.sin(t * 14), ay = cv.height - 6.9 * U.y;
       const g = cx.createLinearGradient(cv.width, 0, cv.width - 70, 0); g.addColorStop(0, `rgba(255,209,102,${a})`); g.addColorStop(1, 'rgba(255,209,102,0)');
@@ -159,6 +169,8 @@
       } else if (e.type === 'pop') {
         Juice.flash('#fff'); Juice.shake($('wrap')); Juice.sfx('lose'); Juice.buzz(120);
         burstAt({ x: L.PX, y: s.size }, '#ffb347', 30);
+      } else if (e.type === 'tideWarn') { Juice.sfx('up'); Juice.pop(T('tideWarn'), innerWidth / 2, innerHeight * 0.3, '#9ff3ff');
+      } else if (e.type === 'tide') { Juice.sfx('whoosh'); Juice.pop(T(e.dir > 0 ? 'tideUp' : 'tideDown'), innerWidth / 2, innerHeight * 0.35, e.dir > 0 ? '#9ff3ff' : '#ffb3a0');
       } else if (e.type === 'bonusWarn') { warnT = 2; Juice.sfx('up');
       } else if (e.type === 'bonus') { Juice.sfx('up'); Juice.pop(T('bonus'), innerWidth / 2, innerHeight * 0.3, '#ffd166'); }
     }

@@ -31,12 +31,14 @@
     return Object.assign(p, balance.fixed || {});
   }
 
+  const tideMul = (s) => s.tide > 0 ? s.P.tideStrong : s.tide < 0 ? s.P.tideWeak : 1;
   const radius = (s) => 0.35 + 0.12 * s; // 크기 → 몸 반지름
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, size: P.startSize, grown: 0, hearts: P.hearts,
       score: 0, eaten: 0, bestSize: P.startSize, foods: [], spawnIn: 0.6, bonusIn: P.bonusFirst, inv: 0,
-      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0 };
+      held: false, phase: 'play', cause: '', events: [], nextId: 1, heldTime: 0, hurt: 0, eatenBy: {}, nearCount: 0, combo: 0, comboT: 0, bestCombo: 0, comboBonus: 0, warned: false, heartBonus: 0,
+      tide: 0, tideDir: (Math.imul(seed >>> 0, 2654435761) >>> 20) & 1 ? 1 : -1, tideState: 0 };
     return s;
   }
 
@@ -72,8 +74,13 @@
       s.grown = Math.max(0, s.grown - P.grownLoss * dt);
       s.heldTime += dt;
     } else {
-      s.size += (P.inflate + P.floatPerGrown * s.grown) * dt;
+      s.size += (P.inflate + P.floatPerGrown * s.grown) * tideMul(s) * dt;
     }
+
+    // 조류: tideAt 초에 tideLen 초 동안 떠오르는 힘이 약해지거나(-1) 세진다(+1). 2초 전 예고
+    const ts = s.t >= P.tideAt && s.t < P.tideAt + P.tideLen ? 2 : s.t >= P.tideAt - P.tideWarn && s.t < P.tideAt ? 1 : 0;
+    if (ts !== s.tideState) { s.tideState = ts; s.events.push({ type: ts === 2 ? 'tide' : ts === 1 ? 'tideWarn' : 'tideEnd', dir: s.tideDir }); }
+    s.tide = ts === 2 ? s.tideDir : 0;
 
     // 먹이 만들기
     s.spawnIn -= dt;

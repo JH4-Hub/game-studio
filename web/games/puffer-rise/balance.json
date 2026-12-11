@@ -91,7 +91,12 @@
     "bonusFirst": 40,
     "comboWindow": 2,
     "comboMax": 5,
-    "heartBonus": 10,
+    "heartBonus": 25,
+    "tideAt": 75,
+    "tideLen": 15,
+    "tideWarn": 2,
+    "tideWeak": 0.55,
+    "tideStrong": 1.5,
     "bonusWarn": 2
   },
   "targets": {
