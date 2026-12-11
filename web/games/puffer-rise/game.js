@@ -4,7 +4,7 @@
   const L = window.PufferLogic;
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), cx = cv.getContext('2d');
-  let s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
+  let daily = false, runs = Juice.load('runs', 0), hinted = false, s = null, P = null, held = false, running = false, last = 0, bubbles = [], fx = [], best = Juice.load('best', 0);
 
   // 그림 (art/*.svg). 그림 한 장 = 몸 반지름 r 에 맞춘 120칸 정사각형 (몸 반지름 40칸 = r)
   const IMG = {};
@@ -19,9 +19,14 @@
 
   // 글자 채우기
   $('tTitle').textContent = T('title'); $('tSub').textContent = T('sub'); $('tHint').textContent = T('startHint');
-  $('startBtn').textContent = T('start'); $('againBtn').textContent = T('again');
+  $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dailyAgainBtn').textContent = T('daily'); $('againBtn').textContent = T('again');
   $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
   document.title = T('title');
+
+  function dayKey() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function dayBest() { const o = Juice.load('dayBest', null); return o && o.day === dayKey() ? o.score : 0; }
+  function showTodayBest() { $('todayBest').textContent = T('todayBest', dayBest()); }
+  showTodayBest();
 
   function viewW() { return window.KitLayout && KitLayout.mode === 'land' ? L.W : 10.5; }
   function fitCanvas() { cv.height = Math.round(cv.width * L.H / viewW()); }
@@ -116,12 +121,18 @@
     $('meter').classList.toggle('warn', warn);
     $('meterLbl').textContent = warn ? T('danger') : '🌊';
     $('meterBar').style.width = (100 * Math.max(0, Math.min(1, room / 6))) + '%';
+    const early = runs < 3; // 처음 몇 판만 손가락 안내
+    $('finger').hidden = !(early && s.t < 5 && !held && s.phase === 'play');
+    if (early && s.t < 5 && s.phase === 'play') { $('coach').hidden = false; $('coach').textContent = T('fingerHint'); }
+    else if (!$('coach').dataset.eat) $('coach').hidden = true;
     const m = $('mode'); m.textContent = held ? T('hold') : T('release'); m.classList.toggle('hold', held);
   }
 
   function handle(events) {
     for (const e of events) {
       if (e.type === 'eat') {
+        if (runs < 3 && !hinted) { hinted = true; const c = $('coach'); c.dataset.eat = '1'; c.hidden = false; c.textContent = T('releaseHint');
+          setTimeout(() => { c.hidden = true; delete c.dataset.eat; }, 2500); }
         const [px, py] = canvasXY(e);
         Juice.pop(T('eatMsg', e.pts), px, py, e.bonus ? '#ffd166' : '#7bf1a8');
         burstAt(e, e.bonus ? '#ffd166' : '#d9f6ff', e.bonus ? 24 : 9);
@@ -139,10 +150,14 @@
   function finish() {
     running = false;
     const sz = s.bestSize.toFixed(1);
+    runs++; Juice.save('runs', runs);
+    $('finger').hidden = true;
+    if (daily && s.score > dayBest()) Juice.save('dayBest', { day: dayKey(), score: s.score });
+    showTodayBest();
     const isBest = s.score > best;
     if (isBest) { best = s.score; Juice.save('best', best); }
     $('eTitle').textContent = T(s.phase === 'won' ? 'winTitle' : s.cause === 'spike' ? 'spikeTitle' : 'heartTitle');
-    $('eText').textContent = T('result', s.score, s.eaten, sz);
+    $('eText').textContent = (daily ? T('dailyTag', dayKey() % 10000 > 0 ? String(dayKey()).slice(4, 6) + '/' + String(dayKey()).slice(6) : '') + ' · ' : '') + T('result', s.score, s.eaten, sz);
     $('eBest').textContent = isBest ? T('newBest') : T('best', best);
     $('eTip').textContent = T(s.phase === 'won' ? 'tipWin' : s.cause === 'spike' ? 'tipSpike' : 'tipHeart');
     setTimeout(() => { $('endBox').hidden = false; }, 700);
@@ -166,9 +181,10 @@
     draw(t);
   }
 
-  async function begin() {
+  async function begin(isDaily) {
+    daily = isDaily === true; hinted = false; $('coach').hidden = true; delete $('coach').dataset.eat;
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
-    s = L.newRun(P, (Math.random() * 2 ** 31) | 0);
+    s = L.newRun(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
     held = false; fx = []; running = true; last = performance.now();
     $('startBox').hidden = true; $('endBox').hidden = true;
     hud(); Juice.sfx('whoosh');
@@ -182,7 +198,8 @@
   addEventListener('blur', () => { held = false; });
   addEventListener('keydown', (e) => { if (e.code === 'Space') { held = true; e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space') held = false; });
-  $('startBtn').onclick = begin; $('againBtn').onclick = begin;
+  $('startBtn').onclick = () => begin(false); $('againBtn').onclick = () => begin(false);
+  $('dailyBtn').onclick = () => begin(true); $('dailyAgainBtn').onclick = () => begin(true);
 
   for (let i = 0; i < 18; i++) bubbles.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 4, v: 0.05 + Math.random() * 0.1 });
   fitCanvas();

@@ -8,6 +8,13 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
   .kit .stage { max-width:460px; }
+  .finger { position:absolute; left:18%; top:55%; font-size:44px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
+  .finger[hidden] { display:none; }
+  @keyframes tapd { 0%,100% { transform:translateY(-6px) scale(1); } 50% { transform:translateY(8px) scale(.9); } }
+  .coach { position:absolute; left:0; right:0; bottom:14px; text-align:center; font-weight:800; font-size:15px; color:#fff; pointer-events:none; text-shadow:0 2px 4px #000a; }
+  .coach[hidden] { display:none; }
+  .kit .btn.daily { margin-top:8px; background:var(--a2); color:#fff; }
+  .todayBest { font-size:14px; color:var(--a3); font-weight:800; margin:6px 0; }
   .wrap { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; background:#06202f; touch-action:none; }
   #cv { display:block; width:100%; height:auto; }
   .hud .hearts { font-size:22px; letter-spacing:2px; } .hud .hearts .lost { opacity:.25; filter:grayscale(1); }
@@ -36,7 +43,7 @@
       <span class="dim" id="best"></span>
     </div>
     <div class="bar tbar"><i id="timebar"></i></div>
-    <div class="wrap" id="wrap"><canvas id="cv" width="640" height="400"></canvas></div>
+    <div class="wrap" id="wrap"><canvas id="cv" width="640" height="400"></canvas><div class="finger" id="finger" hidden>👇</div><div class="coach" id="coach" hidden></div></div>
   </div>
   <div class="zone-side">
     <div class="meter" id="meter"><span id="meterLbl"></span><div class="bar"><i id="meterBar"></i></div></div>
@@ -48,13 +55,16 @@
   <div class="card">
     <img class="hero-art" src="art/hero-puff.svg" alt="">
     <h2 id="tTitle"></h2><p id="tSub"></p><p id="tHint" style="font-size:14px"></p>
+    <div class="todayBest" id="todayBest"></div>
     <button class="btn wide" id="startBtn"></button>
+    <button class="btn wide daily" id="dailyBtn"></button>
   </div>
 </div>
 <div class="overlay" id="endBox" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="tip" id="eTip"></p>
     <button class="btn wide" id="againBtn"></button>
+    <button class="btn wide daily" id="dailyAgainBtn"></button>
   </div>
 </div>
 <script src="../../shared/layout.js"></script>
