@@ -38,6 +38,9 @@
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
   .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
   .kit .btn.daily { margin-top:8px; background:var(--a2); color:#fff; }
+  .gprog { text-align:center; font-size:15px; font-weight:800; color:var(--a3); margin:-2px 0 4px; }
+  .sharebox { font-size:15px; font-weight:800; background:#ffffff18; border-radius:10px; padding:8px 10px; margin:6px 0; user-select:all; }
+  .kit .btn.copy { padding:10px 18px; font-size:17px; min-height:52px; margin-bottom:6px; }
   .themes { display:flex; gap:10px; justify-content:center; margin:6px 0; }
   .tbtn { width:46px; height:46px; border-radius:50%; border:3px solid #fff4; color:#fff; font-weight:800; font-size:12px; cursor:pointer; }
   .tbtn.on { border-color:#fff; box-shadow:0 0 0 3px #ffd166; }
@@ -49,6 +52,7 @@
 <main class="stage">
   <div class="zone-play">
     <div class="hud"><span class="sc" id="score"></span><span id="gems"></span><span class="dim" id="best"></span></div>
+    <div class="gprog" id="gprog"></div>
     <div class="ringwrap"><svg id="ring" viewBox="0 0 320 320"></svg><div class="finger" id="finger" hidden>👆</div></div>
   </div>
   <div class="zone-side">
@@ -73,7 +77,8 @@
 </div>
 <div class="overlay" id="endBox" hidden>
   <div class="card">
-    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="goal" id="eGoal"></p>
+    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div>
+    <div class="sharebox" id="shareLine"></div><button class="btn copy" id="copyBtn"></button><p class="goal" id="eGoal"></p>
     <button class="btn wide" id="againBtn"></button>
     <button class="btn wide daily" id="dailyAgainBtn"></button>
   </div>

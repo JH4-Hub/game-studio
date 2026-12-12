@@ -104,7 +104,13 @@
     shown = ring.slice();
   }
 
+  function gemProg() {
+    const nx = THEMES.find((th) => th.need > gemTotal);
+    $('gprog').textContent = nx ? T('nextTheme', gemTotal, nx.need) : T('allThemes');
+  }
+
   function hud() {
+    gemProg();
     $('score').textContent = T('score', s.score);
     const gm = $('gems'); gm.textContent = '';
     const gi = document.createElement('img'); gi.src = 'art/icon-gem.svg'; gi.alt = ''; gi.className = 'gicon';
@@ -172,7 +178,7 @@
       const n = e.ring.length;
       if (e.type === 'place') { Juice.sfx('tap'); pops[e.at] = true; draw(e.ring); await wait(160); }
       else if (e.type === 'merge') {
-        pops[e.at] = true; draw(e.ring);
+        pops[e.at] = true; draw(e.ring); maxChain = Math.max(maxChain, e.chain);
         const [x, y] = screenXY(e.at, n);
         Juice.pop('+' + e.pts, x, y - 20, COLORS[Math.min(e.size, 7)]); Juice.burst(x, y, COLORS[Math.min(e.size, 7)], 8 + e.count * 3);
         Juice.sfx(e.chain > 1 ? 'up' : 'coin'); Juice.bump($('score'));
@@ -186,7 +192,7 @@
         $('msg').textContent = T('late'); bigNote(T('late')); Juice.shake($('ring')); Juice.sfx('error');
       } else if (e.type === 'gem') {
         const before = THEMES.filter((th) => th.need <= gemTotal).length;
-        gemTotal++; Juice.save('gemTotal', gemTotal);
+        gemTotal++; Juice.save('gemTotal', gemTotal); gemProg();
         const th = THEMES.filter((x) => x.need <= gemTotal);
         if (th.length > before) setTimeout(() => bigNote(T('themeNew', T(th[th.length - 1].name))), 900);
         draw(e.ring); Juice.sfx('win'); Juice.flash('#ffffff'); bigNote(T('gemMsg')); await wait(700);
@@ -228,6 +234,8 @@
     if (daily && s.score > dayBest()) Juice.save('dayBest', { day: dayKey(), score: s.score });
     $('eTitle').textContent = T('endTitle');
     $('eText').textContent = T('endText', s.score, s.turns, s.gems);
+    shareLine = T('share', s.score, maxChain, s.gems);
+    $('shareLine').textContent = shareLine; $('copyBtn').textContent = T('copy');
     $('eBest').textContent = isBest && prev > 0 ? T('newBest') : '';
     $('eGoal').textContent = T('goal', Math.max(best, s.score) + 10);
     setTimeout(() => { $('endBox').hidden = false; }, 600);
@@ -237,11 +245,20 @@
     daily = !!isDaily;
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     s = L.newGame(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
-    busy = false; eraseMode = false; pops = {};
+    busy = false; eraseMode = false; pops = {}; maxChain = 0;
     for (const b of ['startBox', 'endBox', 'rewardBox']) $(b).hidden = true;
     render();
   }
 
+  let maxChain = 0, shareLine = '';
+  $('copyBtn').onclick = async () => {
+    Juice.sfx('tap');
+    let ok = false;
+    try { await navigator.clipboard.writeText(shareLine); ok = true; } catch (e) {
+      try { const r = document.createRange(); r.selectNodeContents($('shareLine')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ok = document.execCommand('copy'); } catch (e2) {}
+    }
+    $('copyBtn').textContent = ok ? T('copied') : T('copyFail');
+  };
   const tapBtn = (f) => () => { Juice.sfx('tap'); f(); };
   $('startBtn').onclick = tapBtn(() => start(false));
   $('dailyBtn').onclick = tapBtn(() => start(true));
