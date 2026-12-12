@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- 반지 뒤 배경: 흐린 별가루 + 얇은 궤도 선 -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5">
+    <circle cx="160" cy="160" r="150"/>
+    <circle cx="160" cy="160" r="96" stroke-dasharray="2 9"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="28" cy="40" r="1.6" opacity="0.5"/>
+    <circle cx="92" cy="18" r="1.1" opacity="0.35"/>
+    <circle cx="250" cy="34" r="1.8" opacity="0.55"/>
+    <circle cx="302" cy="110" r="1.2" opacity="0.4"/>
+    <circle cx="18" cy="168" r="1.3" opacity="0.4"/>
+    <circle cx="296" cy="214" r="1.6" opacity="0.5"/>
+    <circle cx="60" cy="282" r="1.5" opacity="0.45"/>
+    <circle cx="214" cy="300" r="1.1" opacity="0.35"/>
+    <circle cx="150" cy="8" r="1" opacity="0.3"/>
+    <circle cx="200" cy="312" r="1.2" opacity="0.3"/>
+  </g>
+  <!-- 반짝이 두 개 -->
+  <g fill="#ffd166" opacity="0.45">
+    <path d="M44 226 l2 -8 l2 8 l8 2 l-8 2 l-2 8 l-2 -8 l-8 -2 z"/>
+    <path d="M276 72 l1.5 -6 l1.5 6 l6 1.5 l-6 1.5 l-1.5 6 l-1.5 -6 l-6 -1.5 z"/>
+  </g>
+</svg>

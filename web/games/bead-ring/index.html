@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>구슬 반지</title>
+<meta name="description" content="둥근 반지에 구슬을 끼우고, 이웃한 같은 구슬은 합쳐 연쇄를 일으키는 3~5분 퍼즐">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:460px; }
+  .ringwrap { position:relative; border-radius:18px; background:url(art/bg-stars.svg) center/100% 100% no-repeat, radial-gradient(circle at 50% 45%, #2b2a5a, #14122e 75%); box-shadow:0 6px 0 #0004; touch-action:manipulation; }
+  .gicon { width:20px; height:20px; vertical-align:-4px; margin-right:2px; }
+  #ring { display:block; width:100%; height:auto; max-height:440px; }
+  .slot { cursor:pointer; }
+  .slot .hole { fill:#0006; stroke:#ffffff44; stroke-width:2; stroke-dasharray:5 5; }
+  .slot:active .hole, .slot:hover .hole { fill:#ffffff22; }
+  .bead text { font-weight:900; fill:#1b1530; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .bead.pop { animation:bpop .35s ease; transform-box:fill-box; transform-origin:center; }
+  @keyframes bpop { 0%{transform:scale(.4)} 60%{transform:scale(1.25)} 100%{transform:scale(1)} }
+  .finger { position:absolute; font-size:40px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
+  .finger[hidden] { display:none; }
+  @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
+  .hud .sc { font-size:22px; color:var(--a3); }
+  .dex { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  .dex i { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:900; font-size:13px; color:#1b1530; }
+  .dex i.no { background:#ffffff18 !important; color:#fff5; }
+  .tools { display:flex; gap:8px; align-items:center; justify-content:center; min-height:40px; }
+  .kit .btn.erase { background:var(--a2); color:#fff; padding:8px 14px; font-size:15px; }
+  .kit .btn.erase.on { background:var(--a1); }
+  .msg { text-align:center; font-weight:800; font-size:15px; min-height:22px; color:var(--a3); }
+  .big-note { position:fixed; left:0; right:0; top:34%; text-align:center; font-size:34px; font-weight:900; color:#fff; text-shadow:0 3px 8px #000c; pointer-events:none; animation:bn 1.3s ease forwards; z-index:30; }
+  @keyframes bn { 0%{opacity:0; transform:scale(.5)} 20%{opacity:1; transform:scale(1.1)} 80%{opacity:1} 100%{opacity:0; transform:translateY(-30px)} }
+  .rcards { display:flex; flex-direction:column; gap:10px; margin:12px 0; }
+  .rcards .btn { display:block; text-align:center; }
+  .rcards small { display:block; font-weight:600; opacity:.85; font-size:12px; }
+  .overlay h2 { font-size:30px; } .overlay .big { font-size:17px; font-weight:700; }
+  .kit .overlay .goal { font-size:15px; font-weight:900; color:var(--a2); margin:8px 0 14px; }
+  .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  .todayBest { font-size:14px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .kit .btn.daily { margin-top:8px; background:var(--a2); color:#fff; }
+  html.land .stage { padding-top:10px !important; } html.land .howto { max-height:90px; overflow:auto; }
+  html.land #ring { max-height:400px; }
+</style>
+</head>
+<body class="kit pal-night">
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="sc" id="score"></span><span id="gems"></span><span class="dim" id="best"></span></div>
+    <div class="ringwrap"><svg id="ring" viewBox="0 0 320 320"></svg><div class="finger" id="finger" hidden>👆</div></div>
+  </div>
+  <div class="zone-side">
+    <div class="msg" id="msg"></div>
+    <div class="tools" id="tools"></div>
+    <div class="dex" id="dex"></div>
+    <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+  </div>
+</main>
+<div class="overlay" id="startBox">
+  <div class="card">
+    <h2 id="tTitle"></h2><p id="tSub"></p><p id="tHint" style="font-size:16px;line-height:1.5;white-space:pre-line"></p>
+    <div class="todayBest" id="bestLine"></div>
+    <div class="todayBest" id="todayBest"></div>
+    <button class="btn wide" id="startBtn"></button>
+    <button class="btn wide daily" id="dailyBtn"></button>
+  </div>
+</div>
+<div class="overlay" id="rewardBox" hidden>
+  <div class="card"><h2 id="rTitle"></h2><div class="rcards" id="rcards"></div></div>
+</div>
+<div class="overlay" id="endBox" hidden>
+  <div class="card">
+    <h2 id="eTitle"></h2><p class="big" id="eText"></p><div class="newbest" id="eBest"></div><p class="goal" id="eGoal"></p>
+    <button class="btn wide" id="againBtn"></button>
+    <button class="btn wide daily" id="dailyAgainBtn"></button>
+  </div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

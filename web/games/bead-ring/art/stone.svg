@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 돌 구슬: 합쳐지지 않는 회색 돌. 금 두 줄 = 옆에서 합쳐져 금 간 모습 -->
+  <circle cx="32" cy="32" r="28" fill="#8a8a9a" stroke="#0006" stroke-width="3"/>
+  <circle cx="22" cy="22" r="7" fill="#ffffff" opacity="0.35"/>
+  <path d="M36 6 L30 22 L38 30 L32 44 L36 58" fill="none" stroke="#2a2a36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 40 L24 36" fill="none" stroke="#2a2a36" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

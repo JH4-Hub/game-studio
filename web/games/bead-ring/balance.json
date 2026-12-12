@@ -1,0 +1,94 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 조절한다. 지금은 체험판 첫 수치.",
+  "params": {
+    "slots": {
+      "value": 12,
+      "min": 8,
+      "max": 14,
+      "step": 1,
+      "tune": true,
+      "desc": "처음 반지 칸 수"
+    },
+    "maxSlots": {
+      "value": 14,
+      "min": 12,
+      "max": 16,
+      "step": 1,
+      "tune": false,
+      "desc": "보상으로 늘 수 있는 최대 칸 수"
+    },
+    "w1": {
+      "value": 60,
+      "min": 20,
+      "max": 70,
+      "step": 5,
+      "tune": true,
+      "desc": "크기 1 구슬 비중"
+    },
+    "w2": {
+      "value": 30,
+      "min": 15,
+      "max": 60,
+      "step": 5,
+      "tune": true,
+      "desc": "크기 2 구슬 비중"
+    },
+    "w3": {
+      "value": 10,
+      "min": 0,
+      "max": 40,
+      "step": 5,
+      "tune": true,
+      "desc": "크기 3 구슬 비중"
+    },
+    "stoneEvery": {
+      "value": 12,
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "tune": true,
+      "desc": "몇 번째마다 돌 구슬 (0=없음)"
+    },
+    "gemSize": {
+      "value": 5,
+      "min": 4,
+      "max": 7,
+      "step": 1,
+      "tune": false,
+      "desc": "보석이 되는 크기"
+    },
+    "gemScore": {
+      "value": 100,
+      "min": 20,
+      "max": 300,
+      "step": 10,
+      "tune": false,
+      "desc": "보석 점수"
+    },
+    "lowTurns": {
+      "value": 8,
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "tune": false,
+      "desc": "'작은 구슬' 보상 지속 횟수"
+    }
+  },
+  "fixed": {},
+  "targets": {
+    "avgTurns": {
+      "min": 30,
+      "max": 120,
+      "why": "한 판 3~5분(사람은 봇보다 짧게 끝남): 봇 기준 30~120번 끼우면 끝나는 길이"
+    },
+    "avgGems": {
+      "min": 0.5,
+      "max": 3,
+      "why": "보석은 한 판에 한두 번 맛볼 수 있게 (잘하는 봇 기준)"
+    }
+  },
+  "sim": {
+    "runs": 500,
+    "seed": 7
+  }
+}

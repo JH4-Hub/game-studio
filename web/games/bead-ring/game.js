@@ -1,0 +1,204 @@
+// 구슬 반지 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.BeadRingLogic;
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = ['', '#8fe3a1', '#6ec6ff', '#ffd166', '#ff9f68', '#ff6b9d', '#c490ff', '#ffffff'];
+  const STONE_C = '#8a8a9a';
+  let P = null, s = null, daily = false, busy = false, eraseMode = false, shown = [], pops = {},
+    best = Juice.load('best', 0), seenFirst = Juice.load('seen', false), dex = Juice.load('dex', {});
+
+  // 글자 채우기
+  $('tTitle').textContent = T('title'); $('tSub').textContent = T('sub');
+  $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dailyAgainBtn').textContent = T('dailyAgain');
+  $('againBtn').textContent = T('again'); $('rulesTitle').textContent = T('more'); $('rTitle').textContent = T('rewardTitle');
+  document.title = T('title');
+
+  const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const dayBest = () => { const o = Juice.load('dayBest', null); return o && o.day === dayKey() ? o.score : 0; };
+  function showStart() {
+    $('tHint').textContent = T('startHint', P.gemSize);
+    $('bestLine').textContent = T('bestLine', best);
+    $('todayBest').textContent = T('todayBest', dayBest());
+    $('rules').textContent = T('rules', P.gemSize, P.gemScore);
+    $('startBox').hidden = false;
+  }
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function pos(i, n, R) { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [160 + R * Math.cos(a), 160 + R * Math.sin(a)]; }
+
+  function bead(parent, v, x, y, r, popIt) {
+    const g = el('g', { class: 'bead' + (popIt ? ' pop' : '') }, parent);
+    if (v === L.STONE) { // 돌 구슬: 그림 파일 (art/stone.svg)
+      el('image', { href: 'art/stone.svg', x: x - r, y: y - r, width: r * 2, height: r * 2 }, g);
+      return g;
+    }
+    const c = COLORS[Math.min(v, 7)];
+    el('circle', { cx: x, cy: y, r, fill: c, stroke: '#0006', 'stroke-width': 3 }, g);
+    el('circle', { cx: x - r * 0.3, cy: y - r * 0.35, r: r * 0.25, fill: '#fff', opacity: 0.45 }, g);
+    const t = el('text', { x, y: y + 1, 'font-size': r * 1.1 }, g);
+    t.textContent = v;
+    return g;
+  }
+
+  function draw(ring) {
+    const svg = $('ring'); svg.innerHTML = '';
+    const n = ring.length, R = n > 12 ? 120 : 112;
+    const r = Math.min(30, R * Math.sin(Math.PI / n) * 0.88);
+    el('circle', { cx: 160, cy: 160, r: R, fill: 'none', stroke: '#ffffff1f', 'stroke-width': r * 2 + 8 }, svg);
+    ring.forEach((v, i) => {
+      const [x, y] = pos(i, n, R);
+      if (v === 0) {
+        const g = el('g', { class: 'slot' }, svg);
+        el('circle', { class: 'hole', cx: x, cy: y, r }, g);
+        el('circle', { cx: x, cy: y, r: r + 6, fill: 'transparent' }, g);
+        g.addEventListener('click', () => tapSlot(i));
+      } else {
+        const g = bead(svg, v, x, y, r, pops[i]);
+        g.style.cursor = eraseMode ? 'pointer' : 'default';
+        g.addEventListener('click', () => tapBead(i));
+      }
+    });
+    pops = {};
+    // 가운데: 지금 구슬(큰 것) + 다음 구슬
+    if (s && !s.over) {
+      bead(svg, s.cur, 160, 150, 30, false);
+      const t1 = el('text', { x: 160, y: 196, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t1.textContent = T('now');
+      bead(svg, s.next, 206, 108, 14, false); const t2 = el('text', { x: 206, y: 136, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t2.textContent = T('next');
+    }
+    shown = ring.slice();
+  }
+
+  function hud() {
+    $('score').textContent = T('score', s.score);
+    const gm = $('gems'); gm.textContent = '';
+    const gi = document.createElement('img'); gi.src = 'art/icon-gem.svg'; gi.alt = ''; gi.className = 'gicon';
+    gm.appendChild(gi); gm.appendChild(document.createTextNode(T('gems', s.gems)));
+    $('best').textContent = best ? T('bestLine', best) : '';
+    const tools = $('tools'); tools.innerHTML = '';
+    if (s.erasers > 0) {
+      const b = document.createElement('button');
+      b.className = 'btn erase' + (eraseMode ? ' on' : ''); b.textContent = T('erase', s.erasers);
+      b.onclick = () => { eraseMode = !eraseMode; Juice.sfx('tap'); render(); };
+      tools.appendChild(b);
+    } else if (s.lowLeft > 0) tools.textContent = T('lowLeft', s.lowLeft);
+    $('msg').textContent = eraseMode ? T('eraseOn') : '';
+    const d = $('dex'); d.innerHTML = '';
+    for (let k = 1; k <= P.gemSize; k++) {
+      const i = document.createElement('i'); i.textContent = k;
+      if (s.made[k] || dex[k]) i.style.background = COLORS[Math.min(k, 7)]; else i.className = 'no';
+      d.appendChild(i);
+    }
+  }
+
+  function render() {
+    draw(s.ring); hud();
+    const f = $('finger');
+    if (!seenFirst && s.turns === 0 && !busy) {
+      const i = s.ring.indexOf(0), n = s.ring.length;
+      const [x, y] = pos(i, n, 112);
+      f.style.left = (x / 320 * 100) + '%'; f.style.top = (y / 320 * 100 + 4) + '%'; f.style.marginLeft = '-20px'; f.hidden = false;
+      $('msg').textContent = T('tapHint');
+    } else f.hidden = true;
+  }
+
+  function bigNote(text) {
+    const d = document.createElement('div'); d.className = 'big-note'; d.textContent = text;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1300);
+  }
+  function screenXY(i, n) {
+    const svg = $('ring').getBoundingClientRect(); const [x, y] = pos(i, n, 112);
+    return [svg.left + x / 320 * svg.width, svg.top + y / 320 * svg.height];
+  }
+
+  async function tapSlot(i) {
+    if (busy || !s || s.over || s.reward || eraseMode || s.ring[i] !== 0) return;
+    busy = true; seenFirst = true; Juice.save('seen', true); $('finger').hidden = true;
+    const ev = L.place(s, i);
+    for (const e of ev) {
+      const n = e.ring.length;
+      if (e.type === 'place') { Juice.sfx('tap'); pops[e.at] = true; draw(e.ring); await wait(160); }
+      else if (e.type === 'merge') {
+        pops[e.at] = true; draw(e.ring);
+        const [x, y] = screenXY(e.at, n);
+        Juice.pop('+' + e.pts, x, y - 20, COLORS[Math.min(e.size, 7)]); Juice.burst(x, y, COLORS[Math.min(e.size, 7)], 8 + e.count * 3);
+        Juice.sfx(e.chain > 1 ? 'up' : 'coin'); Juice.bump($('score'));
+        $('score').textContent = T('score', s.score);
+        if (e.chain > 1) { $('msg').textContent = T('chain', e.chain); Juice.shake($('ring')); }
+        if (e.cracked.length) $('msg').textContent = T('cracked');
+        if (e.first && !dex[e.size] && e.size >= 4) { dex[e.size] = true; Juice.save('dex', dex); bigNote(T('newSize', e.size)); }
+        else if (e.chain >= 2) bigNote(T('chain', e.chain));
+        await wait(300);
+      } else if (e.type === 'gem') {
+        draw(e.ring); Juice.sfx('win'); Juice.flash('#ffffff'); bigNote(T('gemMsg')); await wait(700);
+      }
+    }
+    busy = false;
+    afterTurn();
+  }
+
+  function tapBead(i) {
+    if (busy || !eraseMode || !s || s.over || s.reward) return;
+    if (L.erase(s, i)) { eraseMode = false; Juice.sfx('whoosh'); render(); afterTurn(); }
+  }
+
+  function afterTurn() {
+    if (s.over) return finish();
+    if (s.erasers === 0) eraseMode = false;
+    render();
+    if (s.reward) showReward();
+  }
+
+  function showReward() {
+    const box = $('rcards'); box.innerHTML = '';
+    L.rewards(s).forEach((r) => {
+      const b = document.createElement('button'); b.className = 'btn wide';
+      b.innerHTML = `${r.label}<small>${r.desc}</small>`;
+      b.onclick = () => { L.takeReward(s, r.id); $('rewardBox').hidden = true; Juice.sfx('up'); afterTurn(); };
+      box.appendChild(b);
+    });
+    $('rewardBox').hidden = false;
+  }
+
+  function finish() {
+    render();
+    Juice.sfx('lose');
+    const isBest = s.score > best;
+    const prev = best;
+    if (isBest) { best = s.score; Juice.save('best', best); }
+    if (daily && s.score > dayBest()) Juice.save('dayBest', { day: dayKey(), score: s.score });
+    $('eTitle').textContent = T('endTitle');
+    $('eText').textContent = T('endText', s.score, s.turns, s.gems);
+    $('eBest').textContent = isBest && prev > 0 ? T('newBest') : '';
+    $('eGoal').textContent = T('goal', Math.max(best, s.score) + 10);
+    setTimeout(() => { $('endBox').hidden = false; }, 600);
+  }
+
+  async function start(isDaily) {
+    daily = !!isDaily;
+    if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
+    s = L.newGame(P, daily ? dayKey() : (Math.random() * 2 ** 31) | 0);
+    busy = false; eraseMode = false; pops = {};
+    for (const b of ['startBox', 'endBox', 'rewardBox']) $(b).hidden = true;
+    render();
+  }
+
+  $('startBtn').onclick = () => start(false);
+  $('dailyBtn').onclick = () => start(true);
+  $('againBtn').onclick = () => start(false);
+  $('dailyAgainBtn').onclick = () => start(true);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // 처음 화면: 규칙 3줄 카드 뒤로 빈 반지를 보여 준다
+  (async function init() {
+    const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json());
+    s = L.newGame(P, 1); draw(s.ring); hud(); showStart();
+  })();
+})();
