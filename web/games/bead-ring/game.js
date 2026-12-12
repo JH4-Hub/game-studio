@@ -121,6 +121,13 @@
     $('gprog').textContent = nx ? T('nextTheme', gemTotal, nx.need) : T('allThemes');
   }
 
+  function goalProg() {
+    const g = s.goal;
+    if (g.id === 'size4') return T('progSize4', Math.min(s.maxSize, g.n), g.n);
+    if (g.id === 'chain3') return T('progChain3', Math.min(s.bestChain, g.n), g.n);
+    return T('progCrack', Math.min(s.cracks, g.n), g.n);
+  }
+
   function hud() {
     gemProg();
     $('score').textContent = T('score', s.score);
@@ -129,12 +136,16 @@
     gm.appendChild(gi); gm.appendChild(document.createTextNode(T('gems', s.gems)));
     $('best').textContent = best ? T('bestLine', best) : '';
     const gn = T('goal' + s.goal.id[0].toUpperCase() + s.goal.id.slice(1));
-    $('goalLine').textContent = s.goalHit ? T('goalOk', gn) : T('goalLine', gn, s.P.goalBonus == null ? 50 : s.P.goalBonus);
+    $('goalLine').textContent = s.goalHit ? T('goalOk', gn) : T('goalLine', gn, s.P.goalBonus == null ? 50 : s.P.goalBonus, goalProg());
     const tools = $('tools'); tools.innerHTML = '';
     if (L.canUndo(s) && !busy) {
       const u = document.createElement('button');
       u.className = 'btn erase'; u.textContent = T('undo');
       u.onclick = () => { if (busy || !L.undo(s)) return; eraseMode = false; Juice.sfx('whoosh'); render(); $('msg').textContent = T('undone'); };
+      tools.appendChild(u);
+    } else if (s.undoLeft <= 0) {
+      const u = document.createElement('button');
+      u.className = 'btn erase'; u.textContent = T('undoSpent'); u.disabled = true; u.style.opacity = '.5';
       tools.appendChild(u);
     }
     if (s.erasers > 0) {
