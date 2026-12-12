@@ -109,9 +109,9 @@
     // 가운데: 지금 구슬(큰 것) + 다음 구슬
     if (s && !s.over) {
       bead(svg, s.cur, 160, 150, 30, false);
-      const t1 = el('text', { x: 160, y: 196, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t1.textContent = T('now');
+      const t1 = el('text', { x: 160, y: 198, 'font-size': 14, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t1.textContent = T('now');
       bead(svg, s.next2, 236, 128, 10, false);
-      bead(svg, s.next, 206, 108, 14, false); const t2 = el('text', { x: 206, y: 136, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t2.textContent = T('next');
+      bead(svg, s.next, 206, 108, 14, false); const t2 = el('text', { x: 206, y: 138, 'font-size': 14, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t2.textContent = T('next');
     }
     shown = ring.slice();
   }
@@ -128,7 +128,15 @@
     const gi = document.createElement('img'); gi.src = 'art/icon-gem.svg'; gi.alt = ''; gi.className = 'gicon';
     gm.appendChild(gi); gm.appendChild(document.createTextNode(T('gems', s.gems)));
     $('best').textContent = best ? T('bestLine', best) : '';
+    const gn = T('goal' + s.goal.id[0].toUpperCase() + s.goal.id.slice(1));
+    $('goalLine').textContent = s.goalHit ? T('goalOk', gn) : T('goalLine', gn, s.P.goalBonus == null ? 50 : s.P.goalBonus);
     const tools = $('tools'); tools.innerHTML = '';
+    if (L.canUndo(s) && !busy) {
+      const u = document.createElement('button');
+      u.className = 'btn erase'; u.textContent = T('undo');
+      u.onclick = () => { if (busy || !L.undo(s)) return; eraseMode = false; Juice.sfx('whoosh'); render(); $('msg').textContent = T('undone'); };
+      tools.appendChild(u);
+    }
     if (s.erasers > 0) {
       const b = document.createElement('button');
       b.className = 'btn erase' + (eraseMode ? ' on' : ''); b.textContent = T('erase', s.erasers);
@@ -203,6 +211,8 @@
         if (e.first && !dex[e.size] && e.size >= 4) { dex[e.size] = true; Juice.save('dex', dex); bigNote(T('newSize', e.size)); }
         else if (e.chain >= 2) bigNote(T('chain', e.chain));
         await wait(300);
+      } else if (e.type === 'goal') {
+        Juice.sfx('win'); Juice.flash('#ffd166'); bigNote(T('goalDone', e.pts)); $('score').textContent = T('score', s.score); await wait(500);
       } else if (e.type === 'late') {
         $('msg').textContent = T('late'); bigNote(T('late')); Juice.shake($('ring')); Juice.sfx('error');
       } else if (e.type === 'gem') {

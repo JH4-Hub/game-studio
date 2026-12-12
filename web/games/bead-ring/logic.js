@@ -9,12 +9,14 @@
 
   function makeRng(seed) { // mulberry32
     let a = seed >>> 0;
-    return function () {
+    const f = function () {
       a = (a + 0x6D2B79F5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    f.state = () => a; f.setState = (v) => { a = v; };
+    return f;
   }
 
   function paramsFrom(balance) {
@@ -35,9 +37,19 @@
     return 1;
   }
 
+  // 이번 판 목표: 판 시작 때 하나 (씨앗에서 따로 뽑아 구슬 순서는 그대로)
+  const GOALS = [{ id: 'size4', n: 4 }, { id: 'chain3', n: 3 }, { id: 'crack', n: 1 }];
+  function goalDone(s, ev) {
+    const g = s.goal;
+    if (g.id === 'size4') return s.maxSize >= g.n;
+    if (g.id === 'chain3') return ev.some((e) => e.type === 'merge' && e.chain >= g.n);
+    return ev.some((e) => e.type === 'merge' && e.cracked.length > 0);
+  }
+
   function newGame(P, seed) {
     const s = { P, seed, rand: makeRng(seed), ring: Array(P.slots).fill(0), drawn: 0, sinceStone: 0, turns: 0,
-      score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, next2: 0, made: {} };
+      score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, next2: 0, made: {},
+      goal: GOALS[Math.floor(makeRng(seed ^ 0x5bd1e995)() * GOALS.length)], goalHit: false, undoLeft: P.undos == null ? 1 : P.undos, undo: null };
     s.cur = draw(s); s.next = draw(s); s.next2 = draw(s);
     return s;
   }
@@ -54,6 +66,9 @@
   function place(s, i) {
     if (s.over || s.reward || s.ring[i] !== 0) return null;
     const n = s.ring.length, ev = [];
+    if (s.rand.state) s.undo = { ring: snap(s), cur: s.cur, next: s.next, next2: s.next2, rng: s.rand.state(), drawn: s.drawn,
+      sinceStone: s.sinceStone, turns: s.turns, score: s.score, gems: s.gems, erasers: s.erasers, lowLeft: s.lowLeft,
+      maxSize: s.maxSize, made: Object.assign({}, s.made), goalHit: s.goalHit };
     s.ring[i] = s.cur; s.cur = s.next; s.next = s.next2; s.next2 = draw(s); s.turns++;
     ev.push({ type: 'place', at: i, ring: snap(s) });
     let chain = 0;
@@ -83,8 +98,26 @@
       }
     }
     if (s.P.lateFrom > 0 && s.turns === s.P.lateFrom && s.P.stoneEveryLate > 0) ev.push({ type: 'late', ring: snap(s) });
+    if (!s.goalHit && goalDone(s, ev)) {
+      s.goalHit = true; const b = s.P.goalBonus == null ? 50 : s.P.goalBonus; s.score += b;
+      ev.push({ type: 'goal', pts: b, ring: snap(s) });
+    }
+    if (s.reward) s.undo = null; // 보석 보상을 고른 뒤에는 되돌리지 않는다
     checkOver(s);
     return ev;
+  }
+
+  const canUndo = (s) => !!s.undo && s.undoLeft > 0 && !s.reward;
+
+  // 방금 끼운 한 수 되돌리기 (판당 undos 번, 점수·연쇄·목표 달성도 함께 취소)
+  function undo(s) {
+    if (!canUndo(s)) return false;
+    const u = s.undo;
+    s.ring = u.ring.slice(); s.cur = u.cur; s.next = u.next; s.next2 = u.next2; s.rand.setState(u.rng);
+    s.drawn = u.drawn; s.sinceStone = u.sinceStone; s.turns = u.turns; s.score = u.score; s.gems = u.gems;
+    s.erasers = u.erasers; s.lowLeft = u.lowLeft; s.maxSize = u.maxSize; s.made = Object.assign({}, u.made); s.goalHit = u.goalHit;
+    s.over = false; s.undo = null; s.undoLeft--;
+    return true;
   }
 
   // 끼우기 전 미리보기: 상태를 바꾸지 않고 i 칸에 끼웠을 때 합쳐질 칸·점수를 계산
@@ -122,10 +155,10 @@
 
   function erase(s, i) {
     if (s.over || s.reward || s.erasers <= 0 || s.ring[i] === 0) return false;
-    s.ring[i] = 0; s.erasers--;
+    s.ring[i] = 0; s.erasers--; s.undo = null;
     checkOver(s);
     return true;
   }
 
-  return { STONE, makeRng, paramsFrom, newGame, place, preview, erase, rewards, takeReward, emptyCount };
+  return { STONE, makeRng, paramsFrom, newGame, place, preview, erase, undo, canUndo, rewards, takeReward, emptyCount };
 });
