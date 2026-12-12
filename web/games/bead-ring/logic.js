@@ -24,8 +24,9 @@
   }
 
   function draw(s) {
-    s.drawn++;
-    if (s.P.stoneEvery > 0 && s.drawn % s.P.stoneEvery === 0) return STONE;
+    s.drawn++; s.sinceStone++;
+    const every = s.P.lateFrom > 0 && s.turns >= s.P.lateFrom && s.P.stoneEveryLate > 0 ? s.P.stoneEveryLate : s.P.stoneEvery;
+    if (every > 0 && s.sinceStone >= every) { s.sinceStone = 0; return STONE; }
     const P = s.P, low = s.lowLeft > 0;
     if (low) s.lowLeft--;
     const w = [P.w1, P.w2, low ? 0 : P.w3];
@@ -35,7 +36,7 @@
   }
 
   function newGame(P, seed) {
-    const s = { P, seed, rand: makeRng(seed), ring: Array(P.slots).fill(0), drawn: 0, turns: 0,
+    const s = { P, seed, rand: makeRng(seed), ring: Array(P.slots).fill(0), drawn: 0, sinceStone: 0, turns: 0,
       score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, made: {} };
     s.cur = draw(s); s.next = draw(s);
     return s;
@@ -81,8 +82,21 @@
         break;
       }
     }
+    if (s.P.lateFrom > 0 && s.turns === s.P.lateFrom && s.P.stoneEveryLate > 0) ev.push({ type: 'late', ring: snap(s) });
     checkOver(s);
     return ev;
+  }
+
+  // 끼우기 전 미리보기: 상태를 바꾸지 않고 i 칸에 끼웠을 때 합쳐질 칸·점수를 계산
+  function preview(s, i) {
+    if (s.over || s.reward || s.ring[i] !== 0) return null;
+    const fake = Object.assign({}, s, { ring: s.ring.slice(), made: Object.assign({}, s.made), rand: () => 0 });
+    const ev = place(fake, i);
+    const merges = ev.filter((e) => e.type === 'merge');
+    const from = []; let pts = 0;
+    for (const m of merges) { for (const j of m.from) if (!from.includes(j)) from.push(j); pts += m.pts; }
+    const last = merges[merges.length - 1];
+    return { from, pts, chain: merges.length, size: last ? last.size : 0, gem: ev.some((e) => e.type === 'gem') };
   }
 
   function rewards(s) {
@@ -113,5 +127,5 @@
     return true;
   }
 
-  return { STONE, makeRng, paramsFrom, newGame, place, erase, rewards, takeReward, emptyCount };
+  return { STONE, makeRng, paramsFrom, newGame, place, preview, erase, rewards, takeReward, emptyCount };
 });

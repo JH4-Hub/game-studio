@@ -72,6 +72,22 @@
       "step": 1,
       "tune": false,
       "desc": "'작은 구슬' 보상 지속 횟수"
+    },
+    "lateFrom": {
+      "value": 30,
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "tune": false,
+      "desc": "이 번 끼움부터 돌 구슬이 더 자주 나옴 (0=없음)"
+    },
+    "stoneEveryLate": {
+      "value": 8,
+      "min": 4,
+      "max": 14,
+      "step": 1,
+      "tune": false,
+      "desc": "후반 몇 번째마다 돌 구슬"
     }
   },
   "fixed": {},

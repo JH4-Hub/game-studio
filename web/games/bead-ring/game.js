@@ -60,6 +60,9 @@
         el('circle', { class: 'hole', cx: x, cy: y, r }, g);
         el('circle', { cx: x, cy: y, r: r + 6, fill: 'transparent' }, g);
         g.addEventListener('click', () => tapSlot(i));
+        g.addEventListener('pointerdown', () => showPreview(i));
+        g.addEventListener('pointerenter', () => showPreview(i));
+        g.addEventListener('pointerleave', clearPreview);
       } else {
         const g = bead(svg, v, x, y, r, pops[i]);
         g.style.cursor = eraseMode ? 'pointer' : 'default';
@@ -109,6 +112,24 @@
     } else f.hidden = true;
   }
 
+  function clearPreview() {
+    const o = $('ring').querySelector('.pv'); if (o) o.remove();
+    if (s && !busy && !eraseMode) $('msg').textContent = '';
+  }
+  function showPreview(i) {
+    if (busy || !s || s.over || s.reward || eraseMode || s.ring[i] !== 0) return;
+    clearPreview();
+    const pv = L.preview(s, i), svg = $('ring'), n = s.ring.length, R = n > 12 ? 120 : 112;
+    const r = Math.min(30, R * Math.sin(Math.PI / n) * 0.88);
+    const gp = el('g', { class: 'pv', 'pointer-events': 'none' }, svg);
+    const [sx, sy] = pos(i, n, R);
+    el('circle', { cx: sx, cy: sy, r: r + 3, fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '5 4' }, gp);
+    if (pv && pv.from.length) {
+      for (const j of pv.from) { const [x, y] = pos(j, n, R); el('circle', { cx: x, cy: y, r: r + 4, fill: 'none', stroke: '#ffd166', 'stroke-width': 4 }, gp); }
+      $('msg').textContent = T('pvMerge', pv.size, pv.pts, pv.chain) + (pv.gem ? T('pvGem') : '');
+    } else $('msg').textContent = T('pvNone');
+  }
+
   function bigNote(text) {
     const d = document.createElement('div'); d.className = 'big-note'; d.textContent = text;
     document.body.appendChild(d); setTimeout(() => d.remove(), 1300);
@@ -132,10 +153,12 @@
         Juice.sfx(e.chain > 1 ? 'up' : 'coin'); Juice.bump($('score'));
         $('score').textContent = T('score', s.score);
         if (e.chain > 1) { $('msg').textContent = T('chain', e.chain); Juice.shake($('ring')); }
-        if (e.cracked.length) $('msg').textContent = T('cracked');
+        if (e.cracked.length) { $('msg').textContent = T('cracked'); Juice.shake($('ring')); Juice.sfx('hit'); }
         if (e.first && !dex[e.size] && e.size >= 4) { dex[e.size] = true; Juice.save('dex', dex); bigNote(T('newSize', e.size)); }
         else if (e.chain >= 2) bigNote(T('chain', e.chain));
         await wait(300);
+      } else if (e.type === 'late') {
+        $('msg').textContent = T('late'); bigNote(T('late')); Juice.shake($('ring')); Juice.sfx('error');
       } else if (e.type === 'gem') {
         draw(e.ring); Juice.sfx('win'); Juice.flash('#ffffff'); bigNote(T('gemMsg')); await wait(700);
       }
@@ -190,10 +213,11 @@
     render();
   }
 
-  $('startBtn').onclick = () => start(false);
-  $('dailyBtn').onclick = () => start(true);
-  $('againBtn').onclick = () => start(false);
-  $('dailyAgainBtn').onclick = () => start(true);
+  const tapBtn = (f) => () => { Juice.sfx('tap'); f(); };
+  $('startBtn').onclick = tapBtn(() => start(false));
+  $('dailyBtn').onclick = tapBtn(() => start(true));
+  $('againBtn').onclick = tapBtn(() => start(false));
+  $('dailyAgainBtn').onclick = tapBtn(() => start(true));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 처음 화면: 규칙 3줄 카드 뒤로 빈 반지를 보여 준다
