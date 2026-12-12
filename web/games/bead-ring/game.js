@@ -52,6 +52,7 @@
     showThemes(); applyTheme();
     $('tHint').textContent = T('startHint', P.gemSize);
     $('bestLine').textContent = T('bestLine', best);
+    $('dexLine').textContent = T('dexCount', dexCount(null), P.gemSize);
     $('todayBest').textContent = T('todayBest', dayBest()) + (streakNow() > 0 ? ' · ' + T('streak', streakNow()) : '');
     $('rules').textContent = T('rules', P.gemSize, P.gemScore);
     $('startBox').hidden = false;
@@ -116,6 +117,8 @@
     shown = ring.slice();
   }
 
+  function dexCount(st) { let c = 0; for (let k = 1; k <= P.gemSize; k++) if ((st && st.made[k]) || dex[k]) c++; return c; }
+
   function gemProg() {
     const nx = THEMES.find((th) => th.need > gemTotal);
     $('gprog').textContent = nx ? T('nextTheme', gemTotal, nx.need) : T('allThemes');
@@ -166,6 +169,7 @@
     } else if (s.lowLeft > 0) tools.textContent = T('lowLeft', s.lowLeft);
     $('msg').textContent = eraseMode ? T('eraseOn') : '';
     const d = $('dex'); d.innerHTML = '';
+    const lab = document.createElement('span'); lab.className = 'dexlab'; lab.textContent = T('dexCount', dexCount(s), P.gemSize); d.appendChild(lab);
     for (let k = 1; k <= P.gemSize; k++) {
       const i = document.createElement('i'); i.textContent = k;
       if (s.made[k] || dex[k]) i.style.background = COLORS[Math.min(k, 7)]; else i.className = 'no';
@@ -188,6 +192,7 @@
   function clearPreview() {
     pvSlot = null;
     const o = $('ring').querySelector('.pv'); if (o) o.remove();
+    const pb = $('pvBtn'); if (pb) pb.remove();
     if (s && !busy && !eraseMode) $('msg').textContent = '';
   }
   function showPreview(i, touch) {
@@ -202,7 +207,12 @@
       for (const j of pv.from) { const [x, y] = pos(j, n, R); el('circle', { cx: x, cy: y, r: r + 4, fill: 'none', stroke: '#ffd166', 'stroke-width': 4 }, gp); }
       $('msg').textContent = T('pvMerge', pv.size, pv.pts, pv.chain) + (pv.gem ? T('pvGem') : '');
     } else $('msg').textContent = T('pvNone');
-    if (touch) { pvSlot = i; $('msg').textContent += T('pvAgain'); }
+    if (touch) {
+      pvSlot = i; $('msg').textContent += T('pvAgain');
+      const b = document.createElement('button'); b.id = 'pvBtn'; b.className = 'btn erase pvgo'; b.textContent = T('pvPlace');
+      b.onclick = () => { const k = pvSlot; if (k != null) tapSlot(k); };
+      $('tools').prepend(b);
+    }
   }
 
   function bigNote(text) {

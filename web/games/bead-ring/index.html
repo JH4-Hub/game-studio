@@ -24,6 +24,8 @@
   .dex { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
   .dex i { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:900; font-size:15px; color:#1b1530; }
   .dex i.no { background:#ffffff18 !important; color:#fff5; }
+  .dexlab { font-weight:900; font-size:15px; color:var(--a3); align-self:center; margin-right:4px; }
+  .kit .btn.pvgo { background:var(--a3); color:#1b1530; font-size:17px; padding:10px 18px; min-height:44px; }
   .tools { display:flex; gap:8px; align-items:center; justify-content:center; min-height:40px; }
   .kit .btn.erase { background:var(--a2); color:#fff; padding:8px 14px; font-size:15px; }
   .kit .btn.erase.on { background:var(--a1); }
@@ -70,6 +72,7 @@
   <div class="card">
     <h2 id="tTitle"></h2><p id="tSub"></p><p id="tHint" style="font-size:16px;line-height:1.5;white-space:pre-line"></p>
     <div class="todayBest" id="bestLine"></div>
+    <div class="todayBest" id="dexLine"></div>
     <div class="todayBest" id="todayBest"></div>
     <div class="themes" id="themes"></div><div class="todayBest" id="gemTotal"></div>
     <button class="btn wide" id="startBtn"></button>
