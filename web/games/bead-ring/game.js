@@ -123,9 +123,8 @@
 
   function goalProg() {
     const g = s.goal;
-    if (g.id === 'size4') return T('progSize4', Math.min(s.maxSize, g.n), g.n);
-    if (g.id === 'chain3') return T('progChain3', Math.min(s.bestChain, g.n), g.n);
-    return T('progCrack', Math.min(s.cracks, g.n), g.n);
+    const cur = { size4: s.maxSize, size5: s.maxSize, chain3: s.bestChain, chain4: s.bestChain, crack: s.cracks }[g.id];
+    return T('prog' + g.id[0].toUpperCase() + g.id.slice(1), Math.min(cur, g.n), g.n);
   }
 
   function hud() {
@@ -135,8 +134,19 @@
     const gi = document.createElement('img'); gi.src = 'art/icon-gem.svg'; gi.alt = ''; gi.className = 'gicon';
     gm.appendChild(gi); gm.appendChild(document.createTextNode(T('gems', s.gems)));
     $('best').textContent = best ? T('bestLine', best) : '';
-    const gn = T('goal' + s.goal.id[0].toUpperCase() + s.goal.id.slice(1));
-    $('goalLine').textContent = s.goalHit ? T('goalOk', gn) : T('goalLine', gn, s.P.goalBonus == null ? 50 : s.P.goalBonus, goalProg());
+    const gname = (g) => T('goal' + g.id[0].toUpperCase() + g.id.slice(1));
+    const gn = gname(s.goal), gl = $('goalLine');
+    if (s.turns === 0 && !s.goalHit) {
+      gl.textContent = ''; gl.appendChild(document.createTextNode(T('pickGoal')));
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;justify-content:center;margin-top:4px';
+      s.offers.forEach((g, k) => {
+        const b = document.createElement('button'); b.className = 'btn erase' + (s.goal === g ? ' on' : '');
+        b.textContent = '🎯 ' + gname(g);
+        b.onclick = () => { if (L.chooseGoal(s, k)) { Juice.sfx('tap'); hud(); } };
+        row.appendChild(b);
+      });
+      gl.appendChild(row);
+    } else gl.textContent = s.goalHit ? T('goalOk', gn) : T('goalLine', gn, s.P.goalBonus == null ? 50 : s.P.goalBonus, goalProg());
     const tools = $('tools'); tools.innerHTML = '';
     if (L.canUndo(s) && !busy) {
       const u = document.createElement('button');
@@ -271,8 +281,8 @@
     if (daily && s.score > dayBest()) Juice.save('dayBest', { day: dayKey(), score: s.score });
     $('eTitle').textContent = T('endTitle');
     $('eText').textContent = T('endText', s.score, s.turns, s.gems);
-    shareLine = T('share', s.score, maxChain, s.gems);
-    $('shareLine').textContent = shareLine; $('copyBtn').textContent = T('copy');
+    shareLine = T('share', s.score, maxChain, s.gems, s.bigHit);
+    $('shareLine').textContent = shareLine; $('shareLine').style.whiteSpace = 'pre-line'; $('copyBtn').textContent = T('copy');
     $('eBest').textContent = isBest && prev > 0 ? T('newBest') : '';
     $('eGoal').textContent = T('goal', Math.max(best, s.score) + 10);
     setTimeout(() => { $('endBox').hidden = false; }, 600);

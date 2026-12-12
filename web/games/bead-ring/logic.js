@@ -38,20 +38,30 @@
   }
 
   // 이번 판 목표: 판 시작 때 하나 (씨앗에서 따로 뽑아 구슬 순서는 그대로)
-  const GOALS = [{ id: 'size4', n: 4 }, { id: 'chain3', n: 3 }, { id: 'crack', n: 1 }];
+  const GOALS = [{ id: 'size4', n: 4 }, { id: 'chain3', n: 3 }, { id: 'crack', n: 1 }, { id: 'chain4', n: 4 }, { id: 'size5', n: 5 }];
   function goalDone(s, ev) {
     const g = s.goal;
-    if (g.id === 'size4') return s.maxSize >= g.n;
-    if (g.id === 'chain3') return ev.some((e) => e.type === 'merge' && e.chain >= g.n);
+    if (g.id === 'size4' || g.id === 'size5') return s.maxSize >= g.n;
+    if (g.id === 'chain3' || g.id === 'chain4') return ev.some((e) => e.type === 'merge' && e.chain >= g.n);
     return ev.some((e) => e.type === 'merge' && e.cracked.length > 0);
   }
 
   function newGame(P, seed) {
     const s = { P, seed, rand: makeRng(seed), ring: Array(P.slots).fill(0), drawn: 0, sinceStone: 0, turns: 0,
       score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, next2: 0, made: {},
-      goal: GOALS[Math.floor(makeRng(seed ^ 0x5bd1e995)() * GOALS.length)], goalHit: false, bestChain: 0, cracks: 0, undoLeft: P.undos == null ? 1 : P.undos, undo: null };
+      goal: null, offers: [], bigHit: null, goalHit: false, bestChain: 0, cracks: 0, undoLeft: P.undos == null ? 1 : P.undos, undo: null };
     s.cur = draw(s); s.next = draw(s); s.next2 = draw(s);
+    // 목표 후보 2개 (씨앗에서 따로 뽑아 구슬 순서는 그대로). 고르지 않고 끼우면 첫 번째가 목표
+    const gr = makeRng(seed ^ 0x5bd1e995), a = Math.floor(gr() * GOALS.length);
+    const b = (a + 1 + Math.floor(gr() * (GOALS.length - 1))) % GOALS.length;
+    s.offers = [GOALS[a], GOALS[b]]; s.goal = s.offers[0];
     return s;
+  }
+
+  // 첫 수를 두기 전에만 목표를 바꿀 수 있다
+  function chooseGoal(s, k) {
+    if (s.turns > 0 || !s.offers[k]) return false;
+    s.goal = s.offers[k]; return true;
   }
 
   const emptyCount = (s) => s.ring.filter((v) => v === 0).length;
@@ -68,7 +78,7 @@
     const n = s.ring.length, ev = [];
     if (s.rand.state) s.undo = { ring: snap(s), cur: s.cur, next: s.next, next2: s.next2, rng: s.rand.state(), drawn: s.drawn,
       sinceStone: s.sinceStone, turns: s.turns, score: s.score, gems: s.gems, erasers: s.erasers, lowLeft: s.lowLeft,
-      maxSize: s.maxSize, made: Object.assign({}, s.made), goalHit: s.goalHit, bestChain: s.bestChain, cracks: s.cracks };
+      maxSize: s.maxSize, made: Object.assign({}, s.made), goalHit: s.goalHit, bestChain: s.bestChain, cracks: s.cracks, bigHit: s.bigHit };
     s.ring[i] = s.cur; s.cur = s.next; s.next = s.next2; s.next2 = draw(s); s.turns++;
     ev.push({ type: 'place', at: i, ring: snap(s) });
     let chain = 0;
@@ -92,6 +102,7 @@
       if (ns > s.maxSize) s.maxSize = ns;
       if (chain > s.bestChain) s.bestChain = chain;
       s.cracks += cracked.length;
+      if (!s.bigHit || pts > s.bigHit.pts) s.bigHit = { size: ns, pts, chain };
       ev.push({ type: 'merge', at: i, from: run, size: ns, chain, pts, count: run.length + 1, cracked, first, ring: snap(s) });
       if (ns >= s.P.gemSize) {
         s.ring[i] = 0; s.gems++; s.score += s.P.gemScore; s.reward = true;
@@ -117,7 +128,7 @@
     const u = s.undo;
     s.ring = u.ring.slice(); s.cur = u.cur; s.next = u.next; s.next2 = u.next2; s.rand.setState(u.rng);
     s.drawn = u.drawn; s.sinceStone = u.sinceStone; s.turns = u.turns; s.score = u.score; s.gems = u.gems;
-    s.erasers = u.erasers; s.lowLeft = u.lowLeft; s.maxSize = u.maxSize; s.made = Object.assign({}, u.made); s.goalHit = u.goalHit; s.bestChain = u.bestChain; s.cracks = u.cracks;
+    s.erasers = u.erasers; s.lowLeft = u.lowLeft; s.maxSize = u.maxSize; s.made = Object.assign({}, u.made); s.goalHit = u.goalHit; s.bestChain = u.bestChain; s.cracks = u.cracks; s.bigHit = u.bigHit;
     s.over = false; s.undo = null; s.undoLeft--;
     return true;
   }
@@ -162,5 +173,5 @@
     return true;
   }
 
-  return { STONE, makeRng, paramsFrom, newGame, place, preview, erase, undo, canUndo, rewards, takeReward, emptyCount };
+  return { STONE, makeRng, paramsFrom, newGame, chooseGoal, place, preview, erase, undo, canUndo, rewards, takeReward, emptyCount };
 });
