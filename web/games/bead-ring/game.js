@@ -17,7 +17,31 @@
 
   const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   const dayBest = () => { const o = Juice.load('dayBest', null); return o && o.day === dayKey() ? o.score : 0; };
+  // 반지 테마: 모은 보석(누적)으로 하나씩 풀린다
+  const THEMES = [
+    { need: 0, name: 'themeNight', bg: 'radial-gradient(circle at 50% 45%, #2b2a5a, #14122e 75%)', c: '#7c78c8' },
+    { need: 2, name: 'themeForest', bg: 'radial-gradient(circle at 50% 45%, #1f5a43, #0c2a20 75%)', c: '#6fd39a' },
+    { need: 5, name: 'themeSunset', bg: 'radial-gradient(circle at 50% 45%, #6a2f4f, #2a1022 75%)', c: '#ff9f68' },
+    { need: 9, name: 'themeSea', bg: 'radial-gradient(circle at 50% 45%, #1d4f7a, #08213a 75%)', c: '#6ec6ff' },
+  ];
+  let gemTotal = Juice.load('gemTotal', 0), themeIdx = Juice.load('theme', 0);
+  if (!THEMES[themeIdx] || THEMES[themeIdx].need > gemTotal) themeIdx = 0;
+  function applyTheme() { document.querySelector('.ringwrap').style.background = `url(art/bg-stars.svg) center/100% 100% no-repeat, ${THEMES[themeIdx].bg}`; }
+  function showThemes() {
+    const box = $('themes'); box.innerHTML = '';
+    THEMES.forEach((th, i) => {
+      const b = document.createElement('button'); const ok = th.need <= gemTotal;
+      b.className = 'tbtn' + (i === themeIdx ? ' on' : '') + (ok ? '' : ' lock');
+      b.style.background = ok ? th.c : '#ffffff22';
+      b.textContent = ok ? '' : T('themeLock', th.need);
+      b.title = T(th.name); b.disabled = !ok;
+      b.onclick = () => { themeIdx = i; Juice.save('theme', i); Juice.sfx('tap'); applyTheme(); showThemes(); };
+      box.appendChild(b);
+    });
+    $('gemTotal').textContent = T('gemTotal', gemTotal, T(THEMES[themeIdx].name));
+  }
   function showStart() {
+    showThemes(); applyTheme();
     $('tHint').textContent = T('startHint', P.gemSize);
     $('bestLine').textContent = T('bestLine', best);
     $('todayBest').textContent = T('todayBest', dayBest());
@@ -43,7 +67,7 @@
     const c = COLORS[Math.min(v, 7)];
     el('circle', { cx: x, cy: y, r, fill: c, stroke: '#0006', 'stroke-width': 3 }, g);
     el('circle', { cx: x - r * 0.3, cy: y - r * 0.35, r: r * 0.25, fill: '#fff', opacity: 0.45 }, g);
-    const t = el('text', { x, y: y + 1, 'font-size': r * 1.1 }, g);
+    const t = el('text', { x, y: y + 1, 'font-size': Math.max(r * 1.1, 13) }, g);
     t.textContent = v;
     return g;
   }
@@ -74,6 +98,7 @@
     if (s && !s.over) {
       bead(svg, s.cur, 160, 150, 30, false);
       const t1 = el('text', { x: 160, y: 196, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t1.textContent = T('now');
+      bead(svg, s.next2, 236, 128, 10, false);
       bead(svg, s.next, 206, 108, 14, false); const t2 = el('text', { x: 206, y: 136, 'font-size': 12, fill: '#a9a6c9', 'text-anchor': 'middle' }, svg); t2.textContent = T('next');
     }
     shown = ring.slice();
@@ -160,6 +185,10 @@
       } else if (e.type === 'late') {
         $('msg').textContent = T('late'); bigNote(T('late')); Juice.shake($('ring')); Juice.sfx('error');
       } else if (e.type === 'gem') {
+        const before = THEMES.filter((th) => th.need <= gemTotal).length;
+        gemTotal++; Juice.save('gemTotal', gemTotal);
+        const th = THEMES.filter((x) => x.need <= gemTotal);
+        if (th.length > before) setTimeout(() => bigNote(T('themeNew', T(th[th.length - 1].name))), 900);
         draw(e.ring); Juice.sfx('win'); Juice.flash('#ffffff'); bigNote(T('gemMsg')); await wait(700);
       }
     }

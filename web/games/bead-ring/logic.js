@@ -37,8 +37,8 @@
 
   function newGame(P, seed) {
     const s = { P, seed, rand: makeRng(seed), ring: Array(P.slots).fill(0), drawn: 0, sinceStone: 0, turns: 0,
-      score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, made: {} };
-    s.cur = draw(s); s.next = draw(s);
+      score: 0, gems: 0, erasers: 0, lowLeft: 0, maxSize: 0, reward: false, over: false, cur: 0, next: 0, next2: 0, made: {} };
+    s.cur = draw(s); s.next = draw(s); s.next2 = draw(s);
     return s;
   }
 
@@ -54,7 +54,7 @@
   function place(s, i) {
     if (s.over || s.reward || s.ring[i] !== 0) return null;
     const n = s.ring.length, ev = [];
-    s.ring[i] = s.cur; s.cur = s.next; s.next = draw(s); s.turns++;
+    s.ring[i] = s.cur; s.cur = s.next; s.next = s.next2; s.next2 = draw(s); s.turns++;
     ev.push({ type: 'place', at: i, ring: snap(s) });
     let chain = 0;
     for (;;) {

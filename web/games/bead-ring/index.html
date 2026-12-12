@@ -32,12 +32,15 @@
   @keyframes bn { 0%{opacity:0; transform:scale(.5)} 20%{opacity:1; transform:scale(1.1)} 80%{opacity:1} 100%{opacity:0; transform:translateY(-30px)} }
   .rcards { display:flex; flex-direction:column; gap:10px; margin:12px 0; }
   .rcards .btn { display:block; text-align:center; }
-  .rcards small { display:block; font-weight:600; opacity:.85; font-size:12px; }
+  .rcards small { display:block; font-weight:600; opacity:.85; font-size:13px; }
   .overlay h2 { font-size:30px; } .overlay .big { font-size:17px; font-weight:700; }
   .kit .overlay .goal { font-size:15px; font-weight:900; color:var(--a2); margin:8px 0 14px; }
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
-  .todayBest { font-size:14px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
   .kit .btn.daily { margin-top:8px; background:var(--a2); color:#fff; }
+  .themes { display:flex; gap:10px; justify-content:center; margin:6px 0; }
+  .tbtn { width:46px; height:46px; border-radius:50%; border:3px solid #fff4; color:#fff; font-weight:800; font-size:12px; cursor:pointer; }
+  .tbtn.on { border-color:#fff; box-shadow:0 0 0 3px #ffd166; }
   html.land .stage { padding-top:10px !important; } html.land .howto { max-height:90px; overflow:auto; }
   html.land #ring { max-height:400px; }
 </style>
@@ -60,6 +63,7 @@
     <h2 id="tTitle"></h2><p id="tSub"></p><p id="tHint" style="font-size:16px;line-height:1.5;white-space:pre-line"></p>
     <div class="todayBest" id="bestLine"></div>
     <div class="todayBest" id="todayBest"></div>
+    <div class="themes" id="themes"></div><div class="todayBest" id="gemTotal"></div>
     <button class="btn wide" id="startBtn"></button>
     <button class="btn wide daily" id="dailyBtn"></button>
   </div>
