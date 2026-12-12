@@ -17,6 +17,14 @@
 
   const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   const dayBest = () => { const o = Juice.load('dayBest', null); return o && o.day === dayKey() ? o.score : 0; };
+  // 오늘의 반지 연속 기록: 하루에 한 판 끝내면 +1, 하루 건너뛰면 1부터
+  const dayNum = (k) => Math.round(Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) / 864e5);
+  const streakNow = () => { const o = Juice.load('streak', null); return o && dayNum(dayKey()) - dayNum(o.last) <= 1 ? o.n : 0; };
+  function bumpStreak() {
+    const o = Juice.load('streak', null), k = dayKey();
+    if (o && o.last === k) return;
+    Juice.save('streak', { last: k, n: o && dayNum(k) - dayNum(o.last) === 1 ? o.n + 1 : 1 });
+  }
   // 반지 테마: 모은 보석(누적)으로 하나씩 풀린다
   const THEMES = [
     { need: 0, name: 'themeNight', bg: 'radial-gradient(circle at 50% 45%, #2b2a5a, #14122e 75%)', c: '#7c78c8' },
@@ -44,7 +52,7 @@
     showThemes(); applyTheme();
     $('tHint').textContent = T('startHint', P.gemSize);
     $('bestLine').textContent = T('bestLine', best);
-    $('todayBest').textContent = T('todayBest', dayBest());
+    $('todayBest').textContent = T('todayBest', dayBest()) + (streakNow() > 0 ? ' · ' + T('streak', streakNow()) : '');
     $('rules').textContent = T('rules', P.gemSize, P.gemScore);
     $('startBox').hidden = false;
   }
@@ -73,7 +81,7 @@
   }
 
   function draw(ring) {
-    const svg = $('ring'); svg.innerHTML = '';
+    const svg = $('ring'); svg.innerHTML = ''; pvSlot = null;
     const n = ring.length, R = n > 12 ? 120 : 112;
     const r = Math.min(30, R * Math.sin(Math.PI / n) * 0.88);
     el('circle', { cx: 160, cy: 160, r: R, fill: 'none', stroke: '#ffffff1f', 'stroke-width': r * 2 + 8 }, svg);
@@ -83,10 +91,14 @@
         const g = el('g', { class: 'slot' }, svg);
         el('circle', { class: 'hole', cx: x, cy: y, r }, g);
         el('circle', { cx: x, cy: y, r: r + 6, fill: 'transparent' }, g);
-        g.addEventListener('click', () => tapSlot(i));
-        g.addEventListener('pointerdown', () => showPreview(i));
-        g.addEventListener('pointerenter', () => showPreview(i));
-        g.addEventListener('pointerleave', clearPreview);
+        // 마우스: 올리면 미리보기, 클릭하면 끼움 / 터치: 첫 탭 = 미리보기, 같은 칸 한 번 더 = 끼움
+        g.addEventListener('pointerdown', (e) => {
+          downType = e.pointerType; armed = e.pointerType !== 'mouse' && pvSlot === i;
+          if (!armed) showPreview(i, e.pointerType !== 'mouse');
+        });
+        g.addEventListener('click', () => { if (downType === 'mouse' || armed) tapSlot(i); armed = false; });
+        g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showPreview(i, false); });
+        g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') clearPreview(); });
       } else {
         const g = bead(svg, v, x, y, r, pops[i]);
         g.style.cursor = eraseMode ? 'pointer' : 'default';
@@ -143,11 +155,13 @@
     } else f.hidden = true;
   }
 
+  let pvSlot = null, downType = 'mouse', armed = false;
   function clearPreview() {
+    pvSlot = null;
     const o = $('ring').querySelector('.pv'); if (o) o.remove();
     if (s && !busy && !eraseMode) $('msg').textContent = '';
   }
-  function showPreview(i) {
+  function showPreview(i, touch) {
     if (busy || !s || s.over || s.reward || eraseMode || s.ring[i] !== 0) return;
     clearPreview();
     const pv = L.preview(s, i), svg = $('ring'), n = s.ring.length, R = n > 12 ? 120 : 112;
@@ -159,6 +173,7 @@
       for (const j of pv.from) { const [x, y] = pos(j, n, R); el('circle', { cx: x, cy: y, r: r + 4, fill: 'none', stroke: '#ffd166', 'stroke-width': 4 }, gp); }
       $('msg').textContent = T('pvMerge', pv.size, pv.pts, pv.chain) + (pv.gem ? T('pvGem') : '');
     } else $('msg').textContent = T('pvNone');
+    if (touch) { pvSlot = i; $('msg').textContent += T('pvAgain'); }
   }
 
   function bigNote(text) {
@@ -231,6 +246,7 @@
     const isBest = s.score > best;
     const prev = best;
     if (isBest) { best = s.score; Juice.save('best', best); }
+    if (daily) bumpStreak();
     if (daily && s.score > dayBest()) Juice.save('dayBest', { day: dayKey(), score: s.score });
     $('eTitle').textContent = T('endTitle');
     $('eText').textContent = T('endText', s.score, s.turns, s.gems);
