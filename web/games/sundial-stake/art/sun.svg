@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 해: 바깥 빛무리, 짧은 광선 8개, 노란 원판과 하이라이트 -->
+  <circle cx="32" cy="32" r="30" fill="#fff3b0" opacity=".18"/>
+  <circle cx="32" cy="32" r="24" fill="#fff3b0" opacity=".28"/>
+  <g stroke="#ffe29a" stroke-width="3" stroke-linecap="round" opacity=".9">
+    <path d="M32 4 V11"/><path d="M32 53 V60"/><path d="M4 32 H11"/><path d="M53 32 H60"/>
+    <path d="M12.7 12.7 L17.6 17.6"/><path d="M46.4 46.4 L51.3 51.3"/>
+    <path d="M12.7 51.3 L17.6 46.4"/><path d="M46.4 17.6 L51.3 12.7"/>
+  </g>
+  <circle cx="32" cy="32" r="14" fill="#fff3b0"/>
+  <circle cx="27" cy="27" r="4" fill="#ffffff" opacity=".7"/>
+</svg>

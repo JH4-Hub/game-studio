@@ -1,0 +1,20 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다(밸런스 단계부터). 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "time": { "value": 14, "min": 8, "max": 24, "step": 1, "tune": true, "desc": "한 라운드 길이(초) — 해가 지기까지" },
+    "shadeNeed": { "value": 3, "min": 1.5, "max": 6, "step": 0.5, "tune": true, "desc": "꽃이 살려면 그늘에 있어야 하는 총 시간(초)" },
+    "sweep": { "value": 2.4, "min": 1.2, "max": 4, "step": 0.2, "tune": true, "desc": "말뚝이 왼쪽 끝→오른쪽 끝→왼쪽 끝 왕복하는 시간(초)" },
+    "stakeWidth": { "value": 1.5, "min": 0.5, "max": 4, "step": 0.5, "tune": true, "desc": "말뚝 그림자의 폭(가로 칸 단위 여유)" },
+    "flowerGap": { "value": 11, "min": 6, "max": 20, "step": 1, "tune": true, "desc": "꽃 사이 최소 간격" },
+    "cloudLen": { "value": 2, "min": 0, "max": 5, "step": 0.5, "tune": true, "desc": "2·3라운드 구름이 해를 가리는 시간(초)" },
+    "flowerPoints": { "value": 10, "min": 5, "max": 20, "step": 1, "tune": false, "desc": "살린 꽃 한 송이 점수" },
+    "perfectBonus": { "value": 20, "min": 0, "max": 50, "step": 5, "tune": false, "desc": "라운드 꽃 전부 살리면 보너스" }
+  },
+  "fixed": { "rounds": 3, "stakes": 3, "sunStart": 0.28, "sunEnd": 0.9, "extraFlowers": 0 },
+  "targets": {
+    "avgSaveRate": { "min": 0.55, "max": 0.75, "why": "꽃 평균 55~75%: 첫 판에 3송이 안팎, 잘하면 전부" },
+    "perfectRoundRate": { "min": 0.08, "max": 0.3, "why": "라운드 전부 살리기는 가끔 나와야 '한 번 더'가 생김" },
+    "zeroStarRate": { "min": 0, "max": 0.15, "why": "별 0개(허무한 라운드)는 드물게" }
+  },
+  "sim": { "runs": 1500, "seed": 7 }
+}

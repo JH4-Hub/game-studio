@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>해시계 말뚝</title>
+<meta name="description" content="해가 기우는 걸 읽고 말뚝을 박아, 길어지는 그림자로 시든 꽃을 덮는 2분 퍼즐">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:460px; }
+  .fieldwrap { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; touch-action:manipulation; cursor:pointer; background:#f6c177; }
+  #field { display:block; width:100%; height:auto; }
+  .hud .sc { font-size:22px; color:var(--a3); }
+  .msg { text-align:center; font-weight:800; font-size:15px; min-height:22px; color:var(--a3); white-space:pre-line; }
+  .finger { position:absolute; font-size:40px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
+  @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
+  .kit .btn.plant { background:var(--a3); color:#1b1530; font-size:22px; min-height:64px; }
+  .kit .btn.plant:disabled { opacity:.45; }
+  .stars { font-size:34px; color:var(--a3); letter-spacing:4px; margin:4px 0; }
+  .kit .overlay h2 { font-size:28px; } .kit .overlay .big { font-size:17px; font-weight:700; }
+  .kit .overlay .hint { white-space:pre-line; font-size:15px; }
+  .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .kit .btn.dailyb { margin-top:8px; background:var(--a2); color:#fff; }
+  .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  .kit details.howto summary, .kit details.howto p { font-size:15px; white-space:pre-line; }
+  .big-note { position:absolute; left:0; right:0; top:34%; text-align:center; font-size:30px; font-weight:900; color:#fff; text-shadow:0 3px 8px #000c; pointer-events:none; animation:bn 1.1s ease forwards; }
+  @keyframes bn { 0%{opacity:0; transform:scale(.5)} 20%{opacity:1; transform:scale(1.1)} 80%{opacity:1} 100%{opacity:0; transform:translateY(-24px)} }
+  html.land .stage { padding-top:10px !important; } html.land .howto { max-height:110px; overflow:auto; }
+</style>
+</head>
+<body class="kit pal-sunset">
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="sc" id="score"></span><span id="roundLab"></span><span class="dim" id="best"></span></div>
+    <div class="fieldwrap" id="fieldwrap"><svg id="field" viewBox="0 0 360 230"></svg><div class="finger" id="finger" hidden>👆</div></div>
+  </div>
+  <div class="zone-side">
+    <div class="msg" id="msg"></div>
+    <button class="btn plant wide" id="plant"></button>
+    <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+  </div>
+</main>
+<div class="overlay" id="startOv">
+  <div class="card">
+    <h2 id="stTitle"></h2><p id="stSub"></p><p class="hint" id="stHint"></p>
+    <div class="todayBest" id="stToday"></div>
+    <button class="btn a1 wide" id="startBtn"></button>
+    <button class="btn dailyb wide" id="dailyBtn"></button>
+  </div>
+</div>
+<div class="overlay" id="roundOv" hidden>
+  <div class="card">
+    <h2 id="roText"></h2><div class="stars" id="roStars"></div><p class="big" id="roGain"></p><p id="roNote"></p>
+    <button class="btn a1 wide" id="roNext"></button>
+  </div>
+</div>
+<div class="overlay" id="doneOv" hidden>
+  <div class="card">
+    <h2 id="dnTitle"></h2><div class="stars" id="dnStars"></div><p class="big" id="dnTotal"></p><div class="newbest" id="dnNew"></div><p id="dnBest"></p>
+    <button class="btn a1 wide" id="dnAgain"></button>
+    <button class="btn dailyb wide" id="dnDaily"></button>
+  </div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

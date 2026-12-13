@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- 시든 꽃: 줄기가 꺾여 고개를 숙이고, 꽃잎은 갈색으로 말라 늘어짐 -->
+  <path d="M24 40 C24 34 26 29 31 27" stroke="#7a6a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M25 37 C20 36 17 33 16 29 C21 29 24 32 25 37 Z" fill="#8c8a4a" opacity=".8"/>
+  <g fill="#a98467" opacity=".85">
+    <ellipse cx="34" cy="27" rx="4.5" ry="6" transform="rotate(-30 34 27)"/>
+    <ellipse cx="40" cy="30" rx="4" ry="5.5" transform="rotate(20 40 30)"/>
+    <ellipse cx="29" cy="33" rx="3.5" ry="5" transform="rotate(60 29 33)"/>
+  </g>
+  <circle cx="31" cy="26" r="5" fill="#8b6b4a"/>
+  <path d="M28.5 24 L33.5 28 M33.5 24 L28.5 28" stroke="#5b4330" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M30 42 L33 42" stroke="#0005" stroke-width="2" stroke-linecap="round"/>
+</svg>
