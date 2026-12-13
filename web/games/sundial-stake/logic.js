@@ -124,7 +124,10 @@
     }
     let top = -1;
     credit.forEach((c, i) => { if (c > 0 && (top < 0 || c > credit[top])) top = i; });
-    s.last = { alive, n, stars, gain, credit, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
+    // 시든 꽃: 왼쪽부터 번호(1~), 모은 그늘 시간
+    const wilted = [];
+    s.flowers.forEach((f, i) => { if (!f.alive) wilted.push({ no: i + 1, shade: Math.round(f.shade * 10) / 10 }); });
+    s.last = { alive, n, stars, gain, credit, wilted, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
     s.results.push(s.last);
     s.phase = s.round >= s.P.rounds - 1 ? 'done' : 'roundEnd';
   }

@@ -21,6 +21,7 @@ window.TEXT = { ko: {
   next: '다음 라운드',
   credit: (k, n) => `말뚝 ${'①②③④⑤'[k - 1] || k}번이 꽃 ${n}송이를 살렸어요`,
   creditNone: '이번엔 살린 꽃이 없어요 — 다음엔 그림자 끝 점을 꽃 쪽으로!',
+  wilt: (no, sh, need) => `${'①②③④⑤⑥⑦⑧'[no - 1] || no}번 꽃 그늘 ${sh.toFixed(1)}/${need}초`,
   sunPath: '해는 이 길로 져요 ☀️→',
   nearMiss: (d) => `한 송이만 더 살렸으면 ★${d}!`,
   doneTitle: '해가 졌어요',
