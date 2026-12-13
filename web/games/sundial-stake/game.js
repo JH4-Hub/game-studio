@@ -159,7 +159,11 @@
     if (s.phase === 'done') {
       const prev = best; best = Math.max(best, s.score);
       const key = daily ? 'dailyBest' : 'best';
-      if (daily) { const d = J.load('dailyBest', { date: '', best: 0 }); if (d.date !== todayStr() || s.score > d.best) J.save('dailyBest', { date: todayStr(), best: s.score }); }
+      if (daily) {
+        const d = J.load('dailyBest', { date: '', best: 0 }); if (d.date !== todayStr() || s.score > d.best) J.save('dailyBest', { date: todayStr(), best: s.score });
+        const sk = J.load('dailyStreak', { date: '', n: 0 });
+        if (sk.date !== todayStr()) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); J.save('dailyStreak', { date: todayStr(), n: sk.date === y ? sk.n + 1 : 1 }); }
+      }
       else J.save('best', best);
       $('doneOv').hidden = false;
       $('dnTitle').textContent = T('doneTitle');
@@ -168,6 +172,7 @@
       $('dnNew').textContent = (!daily && s.score > prev) ? T('newBest') : '';
       $('dnCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('dnWilt').textContent = wiltText(r);
+      $('dnOver').textContent = T('overlap', r.overlap);
       $('dnBands').innerHTML = bandsSvg(r);
       $('dnBest').textContent = T('bestLine', best);
       J.sfx(r.stars >= 2 ? 'win' : 'lose');
@@ -178,6 +183,7 @@
       $('roGain').textContent = T('gain', r.gain);
       $('roCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('roWilt').textContent = wiltText(r);
+      $('roOver').textContent = T('overlap', r.overlap);
       $('roBands').innerHTML = bandsSvg(r);
       $('roNote').textContent = r.stars === 3 ? T('perfect') : r.stars < 3 && r.n - r.alive === 1 ? T('nearMiss', r.stars + 1) : '';
       J.sfx(r.stars >= 2 ? 'win' : 'up');
@@ -197,6 +203,7 @@
     $('stTitle').textContent = '☀️ ' + T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint');
     const d = J.load('dailyBest', { date: '', best: 0 });
     $('stToday').textContent = T('todayBest', d.date === todayStr() ? d.best : 0);
+    { const sk = J.load('dailyStreak', { date: '', n: 0 }), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); $('stStreak').textContent = T('streak', sk.date === todayStr() || sk.date === y ? sk.n : 0); }
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('roNext').textContent = T('next'); $('dnSave').textContent = T('save'); $('dnSave').onclick = savePicture; $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
     $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');

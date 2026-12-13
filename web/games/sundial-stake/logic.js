@@ -51,7 +51,7 @@
       const start = P.time * (0.25 + s.rand() * 0.35);
       cloud = { from: start, to: start + P.cloudLen };
     }
-    s.t = 0; s.flowers = flowers; s.stakes = []; s.spans = []; s.cloud = cloud;
+    s.overlap = 0; s.t = 0; s.flowers = flowers; s.stakes = []; s.spans = []; s.cloud = cloud;
     s.h = ROUND_H[r % ROUND_H.length]; s.phase = 'play'; s.last = null;
   }
 
@@ -98,11 +98,11 @@
           const sp = s.spans[i] || (s.spans[i] = { lo: g.lo, hi: g.hi });
           if (g.lo < sp.lo) sp.lo = g.lo; if (g.hi > sp.hi) sp.hi = g.hi;
           for (const f of s.flowers) {
-            if (f.x >= g.lo && f.x <= g.hi) { f._hit = true; f.by[i] = (f.by[i] || 0) + d; }
+            if (f.x >= g.lo && f.x <= g.hi) { f._hit = true; f._n = (f._n || 0) + 1; f.by[i] = (f.by[i] || 0) + d; }
           }
         });
         for (const f of s.flowers) {
-          if (f._hit) { f.shade += d; f._hit = false; if (!f.alive && f.shade >= s.P.shadeNeed) { f.alive = true; s.events.push({ type: 'bloom', x: f.x }); } }
+          if (f._hit) { if (!f.alive && f._n > 1) s.overlap += d * (f._n - 1); f.shade += d; f._hit = false; f._n = 0; if (!f.alive && f.shade >= s.P.shadeNeed) { f.alive = true; s.events.push({ type: 'bloom', x: f.x }); } }
         }
       }
       if (s.t >= s.P.time) finishRound(s);
@@ -131,7 +131,7 @@
     s.flowers.forEach((f, i) => { if (!f.alive) wilted.push({ no: i + 1, shade: Math.round(f.shade * 10) / 10 }); });
     const spans = s.stakes.map((st, i) => { const sp = s.spans[i] || segment(s, st, s.t); return { x: Math.round(st.x * 10) / 10, lo: Math.max(0, Math.round(sp.lo * 10) / 10), hi: Math.min(100, Math.round(sp.hi * 10) / 10) }; });
     const field = s.flowers.map((f) => ({ x: Math.round(f.x * 10) / 10, alive: f.alive }));
-    s.last = { spans, field, alive, n, stars, gain, credit, wilted, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
+    s.last = { overlap: Math.round(s.overlap * 10) / 10, spans, field, alive, n, stars, gain, credit, wilted, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
     s.results.push(s.last);
     s.phase = s.round >= s.P.rounds - 1 ? 'done' : 'roundEnd';
   }

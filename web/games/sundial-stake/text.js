@@ -34,6 +34,8 @@ window.TEXT = { ko: {
   total: (n) => `${n}점`,
   newBest: '🏆 새 기록!',
   again: '같은 꽃밭 한 번 더',
+  overlap: (n) => n >= 0.1 ? `겹쳐서 버린 그늘 ${n.toFixed(1)}초 (말뚝끼리 같은 꽃을 같이 가린 시간)` : '겹쳐서 버린 그늘 없음 👍',
+  streak: (n) => n >= 2 ? `🔥 오늘의 꽃밭 ${n}일 연속` : n === 1 ? '오늘의 꽃밭 1일째 — 내일도 오면 2일 연속!' : '',
   giveUp: '포기',
   sunLeft: (n) => `해 ${n.toFixed(1)}초`,
   shadeLeft: (n) => `${n.toFixed(1)}초`,
