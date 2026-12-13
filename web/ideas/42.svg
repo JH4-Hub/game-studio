@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9d6b"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc46a"/><stop offset="1" stop-color="#3f8a4a"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#sky)"/>
+<circle cx="70" cy="150" r="46" fill="#fff3b0" opacity="0.5"/>
+<circle cx="70" cy="150" r="30" fill="#fff7c2"/>
+<path d="M70 150 L120 190" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="0" y="330" width="360" height="310" fill="url(#gr)"/>
+<rect x="0" y="0" width="360" height="56" fill="#000" opacity="0.25"/>
+<text x="16" y="36" font-size="20" font-family="sans-serif" fill="#fff" font-weight="bold">라운드 2/5</text>
+<text x="344" y="36" font-size="20" font-family="sans-serif" fill="#ffe66b" text-anchor="end">★★☆</text>
+<polygon points="110,430 330,470 330,490 110,448" fill="#1b4d2b" opacity="0.45"/>
+<polygon points="230,520 350,545 350,560 230,535" fill="#1b4d2b" opacity="0.45"/>
+<rect x="106" y="388" width="8" height="52" rx="3" fill="#8a5a2b"/>
+<rect x="226" y="480" width="8" height="52" rx="3" fill="#8a5a2b"/>
+<g>
+<g transform="translate(250,450)"><rect x="-1.5" y="-4" width="3" height="30" fill="#2f7a3a"/><circle cx="0" cy="-6" r="9" fill="#ff6b9e"/><circle cx="0" cy="-6" r="3.5" fill="#ffe66b"/></g>
+<g transform="translate(310,475)"><rect x="-1.5" y="-4" width="3" height="30" fill="#2f7a3a"/><circle cx="0" cy="-6" r="9" fill="#ff6b9e"/><circle cx="0" cy="-6" r="3.5" fill="#ffe66b"/></g>
+<g transform="translate(60,500)"><rect x="-1.5" y="-2" width="3" height="26" fill="#6b5a2b"/><circle cx="0" cy="-4" r="8" fill="#a99a7a"/></g>
+<g transform="translate(160,420)"><rect x="-1.5" y="-2" width="3" height="26" fill="#6b5a2b"/><circle cx="0" cy="-4" r="8" fill="#a99a7a"/></g>
+<g transform="translate(290,545)"><rect x="-1.5" y="-2" width="3" height="26" fill="#6b5a2b"/><circle cx="0" cy="-4" r="8" fill="#a99a7a"/></g>
+</g>
+<rect x="156" y="598" width="8" height="30" rx="3" fill="#c98a4a"/>
+<path d="M130 600 L190 600" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="14" y="600" font-size="14" font-family="sans-serif" fill="#fff">말뚝 1개 남음</text>
+<circle cx="190" cy="606" r="18" fill="#fff" opacity="0.7"/>
+<circle cx="190" cy="606" r="9" fill="#ff8a5c"/>
+<g>
+<rect x="20" y="236" width="150" height="46" rx="12" fill="#ffe66b"/><polygon points="60,282 76,282 62,298" fill="#ffe66b"/>
+<text x="95" y="256" font-size="13" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">해가 내려가면</text>
+<text x="95" y="273" font-size="13" font-family="sans-serif" text-anchor="middle" fill="#333">그림자가 길어져요</text>
+<rect x="190" y="568" width="150" height="40" rx="12" fill="#ffe66b" opacity="0"/>
+<rect x="200" y="350" width="150" height="46" rx="12" fill="#ffe66b"/><polygon points="270,396 286,396 262,425" fill="#ffe66b"/>
+<text x="275" y="370" font-size="13" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">3초 이상 그늘이면</text>
+<text x="275" y="387" font-size="13" font-family="sans-serif" text-anchor="middle" fill="#333">꽃이 살아요</text>
+<rect x="30" y="540" width="130" height="30" rx="12" fill="#ffe66b"/>
+<text x="95" y="560" font-size="13" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">탭 = 말뚝 박기</text>
+</g>
+</svg>

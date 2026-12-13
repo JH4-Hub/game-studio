@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3358"/><stop offset="1" stop-color="#171b33"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<rect width="360" height="56" fill="#000" opacity="0.3"/>
+<text x="16" y="36" font-size="20" font-family="sans-serif" fill="#fff" font-weight="bold">승객 14명</text>
+<text x="344" y="36" font-size="20" font-family="sans-serif" fill="#ff6b8a" text-anchor="end">♥ ♥ ♡</text>
+<rect x="130" y="80" width="100" height="440" rx="8" fill="#0e1124" stroke="#4b557f" stroke-width="3"/>
+<g stroke="#4b557f" stroke-width="2">
+<line x1="20" y1="168" x2="340" y2="168"/><line x1="20" y1="256" x2="340" y2="256"/><line x1="20" y1="344" x2="340" y2="344"/><line x1="20" y1="432" x2="340" y2="432"/><line x1="20" y1="520" x2="340" y2="520"/>
+</g>
+<g font-family="sans-serif" font-size="14" fill="#9aa6d8"><text x="8" y="160">5F</text><text x="8" y="248">4F</text><text x="8" y="336">3F</text><text x="8" y="424">2F</text><text x="8" y="512">1F</text></g>
+<g>
+<rect x="136" y="260" width="88" height="82" rx="6" fill="#d9deff" opacity="0.9"/>
+<rect x="142" y="266" width="76" height="16" rx="4" fill="#4aa8ff"/><text x="180" y="279" font-size="12" font-family="sans-serif" fill="#fff" text-anchor="middle">→1F</text>
+<rect x="142" y="285" width="76" height="16" rx="4" fill="#ff8a4a"/><text x="180" y="298" font-size="12" font-family="sans-serif" fill="#fff" text-anchor="middle">→4F</text>
+<rect x="142" y="304" width="76" height="16" rx="4" fill="#6bd16b"/><text x="180" y="317" font-size="12" font-family="sans-serif" fill="#fff" text-anchor="middle">→5F ▲맨 위</text>
+</g>
+<g font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle">
+<circle cx="80" cy="144" r="14" fill="#ff8a4a"/><text x="80" y="149">3</text>
+<circle cx="52" cy="144" r="14" fill="#4aa8ff"/><text x="52" y="149">1</text>
+<circle cx="290" cy="232" r="14" fill="#6bd16b"/><text x="290" y="237">2</text>
+<circle cx="318" cy="232" r="14" fill="#ff6b8a"/><text x="318" y="237">5</text>
+<circle cx="80" cy="320" r="14" fill="#6bd16b"/><text x="80" y="325">4</text>
+<circle cx="296" cy="408" r="14" fill="#4aa8ff"/><text x="296" y="413">5</text>
+<circle cx="70" cy="496" r="14" fill="#ff6b8a"/><text x="70" y="501">3</text>
+<circle cx="296" cy="496" r="14" fill="#ff8a4a"/><text x="296" y="501">2</text>
+</g>
+<rect x="56" y="162" width="48" height="5" rx="2" fill="#ff6b8a"/>
+<rect x="56" y="162" width="14" height="5" rx="2" fill="#ffd24a"/>
+<circle cx="180" cy="590" r="34" fill="#4aa8ff" opacity="0.35"/>
+<circle cx="180" cy="590" r="24" fill="#4aa8ff"/>
+<text x="180" y="597" font-size="18" font-family="sans-serif" fill="#fff" text-anchor="middle" font-weight="bold">문</text>
+<g>
+<rect x="10" y="62" width="112" height="46" rx="12" fill="#ffe66b"/><text x="66" y="82" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">참을성 막대가</text><text x="66" y="98" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333">다 닳으면 하트 -1</text>
+<rect x="236" y="360" width="118" height="54" rx="12" fill="#ffe66b" opacity="0"/>
+<rect x="238" y="96" width="116" height="60" rx="12" fill="#ffe66b"/><text x="296" y="116" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">맨 위 손님만</text><text x="296" y="132" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333">내릴 수 있어요</text><text x="296" y="148" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333">(지금은 5층행)</text>
+<rect x="224" y="540" width="116" height="34" rx="12" fill="#ffe66b"/><text x="282" y="562" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#333" font-weight="bold">탭 = 문 열기</text>
+</g>
+</svg>
