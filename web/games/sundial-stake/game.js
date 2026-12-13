@@ -24,7 +24,8 @@
     const arc = 2 * Math.PI * 9;
     return `<g>${pic}
       <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#fff6" stroke-width="3"/>
-      <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="${arc * p} ${arc}" transform="rotate(-90 ${x} ${GY + 22})"/></g>`;
+      <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="${arc * p} ${arc}" transform="rotate(-90 ${x} ${GY + 22})"/>
+      <text x="${x}" y="${GY + 38}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('shadeLeft', Math.max(0, P.shadeNeed - f.shade))}</text></g>`;
   }
 
   function draw() {
@@ -182,9 +183,9 @@
     }
   }
 
-  function begin(isDaily) {
+  function begin(isDaily, sameSeed) {
     daily = isDaily;
-    const seed = isDaily ? L.dateSeed('sundial:' + todayStr()) : (Math.random() * 2 ** 31) | 0;
+    const seed = sameSeed != null ? sameSeed : isDaily ? L.dateSeed('sundial:' + todayStr()) : (Math.random() * 2 ** 31) | 0;
     s = L.newRun(P, seed);
     ['startOv', 'roundOv', 'doneOv'].forEach((i) => { $(i).hidden = true; });
     running = true; lastTs = performance.now(); draw(); hud(); requestAnimationFrame(frame);
@@ -204,7 +205,7 @@
   $('plant').addEventListener('pointerdown', (e) => { e.preventDefault(); plant(); });
   $('startBtn').onclick = () => begin(false);
   $('dailyBtn').onclick = () => begin(true);
-  $('dnAgain').onclick = () => begin(false);
+  $('dnAgain').onclick = () => begin(daily, s.seed); // 같은 꽃밭·구름으로 다시
   $('dnDaily').onclick = () => begin(true);
   $('roNext').onclick = () => { $('roundOv').hidden = true; L.nextRound(s); running = true; lastTs = performance.now(); draw(); hud(); requestAnimationFrame(frame); };
 
