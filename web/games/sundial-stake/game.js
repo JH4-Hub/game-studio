@@ -3,7 +3,7 @@
   'use strict';
   const L = window.SundialLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const W = 360, GY = 190; // 화면 너비, 땅 높이
+  const W = 360, H = 244, GY = 190; // 화면 너비·높이(글자가 땅 아래 잘리지 않게 H), 땅 높이
   const px = (x) => 10 + x * 3.4; // 가로 0~100 → 화면 좌표
   let s, P, daily = false, running = false, lastTs = 0, best = J.load('best', 0), fingerShown = false;
   const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -25,7 +25,7 @@
     return `<g>${pic}
       <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#fff6" stroke-width="3"/>
       <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="${arc * p} ${arc}" transform="rotate(-90 ${x} ${GY + 22})"/>
-      <text x="${x}" y="${GY + 38}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('shadeLeft', Math.max(0, P.shadeNeed - f.shade))}</text></g>`;
+      <text x="${x}" y="${GY + 40}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${P.shadeNeed - f.shade > P.time - s.t + 1e-6 ? T('giveUp') : T('shadeLeft', Math.max(0, P.shadeNeed - f.shade))}</text></g>`;
   }
 
   function draw() {
@@ -33,7 +33,7 @@
     const a = L.sunAngle(P, s.t), clouded = L.clouded(s, s.t);
     const sx = W / 2 - Math.cos(a) * 160, sy = GY - 10 - Math.sin(a) * 150;
     let g = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgb(top)}"/><stop offset="1" stop-color="${rgb(bot)}"/></linearGradient></defs>
-      <rect width="${W}" height="230" fill="url(#sk)"/>
+      <rect width="${W}" height="${H}" fill="url(#sk)"/>
       <path d="M${W / 2 - 160 * Math.cos(P.sunStart * Math.PI)} ${GY - 10 - 150 * Math.sin(P.sunStart * Math.PI)}" fill="none"/>`;
     { // 해의 길(점선 호): 판 내내 보이고, 지나간 부분은 흐리게
       const pts = []; for (let i = 0; i <= 24; i++) { const aa = Math.PI * (P.sunStart + (P.sunEnd - P.sunStart) * i / 24); pts.push(`${(W / 2 - Math.cos(aa) * 160).toFixed(1)},${(GY - 10 - Math.sin(aa) * 150).toFixed(1)}`); }
@@ -42,12 +42,13 @@
     }
     g += `<image href="art/sun.svg" x="${sx - 32}" y="${sy - 32}" width="64" height="64" opacity="${clouded ? .45 : 1}"/>`;
     g += `<circle cx="${sx}" cy="${sy}" r="6" fill="#fff" stroke="#e8590c" stroke-width="2.5"/>`;
+    g += `<text x="${Math.max(34, Math.min(W - 34, sx))}" y="${Math.max(16, sy - 38)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('sunLeft', Math.max(0, P.time - s.t))}</text>`;
     if (s.cloud) {
       const k = (s.t - s.cloud.from) / (s.cloud.to - s.cloud.from);
       const cx = sx + (k - 0.5) * -30 - 0, op = clouded ? 1 : s.t < s.cloud.from ? Math.max(0, 1 - (s.cloud.from - s.t) / 3) * .5 : 0;
       g += `<g opacity="${op}" fill="#fff"><ellipse cx="${cx}" cy="${sy}" rx="34" ry="14"/><ellipse cx="${cx - 18}" cy="${sy + 4}" rx="20" ry="11"/><ellipse cx="${cx + 20}" cy="${sy + 4}" rx="22" ry="11"/></g>`;
     }
-    g += `<rect y="${GY}" width="${W}" height="${230 - GY}" fill="#7a5a33"/><rect y="${GY}" width="${W}" height="6" fill="#4f9a47"/>`;
+    g += `<rect y="${GY}" width="${W}" height="${H - GY}" fill="#7a5a33"/><rect y="${GY}" width="${W}" height="6" fill="#4f9a47"/>`;
     // 그림자: 땅 위에 누운 띠 (해가 가려지면 흐려짐)
     s.stakes.forEach((st) => {
       const seg = L.segment(s, st, s.t);
@@ -101,7 +102,7 @@
     L.tick(s, dt * speed);
     while (s.events.length) {
       const e = s.events.shift();
-      if (e.type === 'bloom') { const r = $('field').getBoundingClientRect(); J.sfx('coin'); J.burst(r.left + px(e.x) / W * r.width, r.top + GY / 230 * r.height - 10, '#ff7eb6', 14); note(T('bloom')); }
+      if (e.type === 'bloom') { const r = $('field').getBoundingClientRect(); J.sfx('coin'); J.burst(r.left + px(e.x) / W * r.width, r.top + GY / H * r.height - 10, '#ff7eb6', 14); note(T('bloom')); }
     }
     draw(); hud();
     if (s.phase !== 'play') { endRound(); return; }
