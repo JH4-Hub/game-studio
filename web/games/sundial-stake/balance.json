@@ -10,7 +10,7 @@
     "flowerPoints": { "value": 10, "min": 5, "max": 20, "step": 1, "tune": false, "desc": "살린 꽃 한 송이 점수" },
     "perfectBonus": { "value": 20, "min": 0, "max": 50, "step": 5, "tune": false, "desc": "라운드 꽃 전부 살리면 보너스" }
   },
-  "fixed": { "rounds": 3, "stakes": 3, "sunStart": 0.28, "sunEnd": 0.9, "extraFlowers": 0 },
+  "fixed": { "rounds": 3, "stakes": 3, "sunStart": 0.28, "sunEnd": 0.9, "extraFlowers": 0, "maxReach": 34 },
   "targets": {
     "avgSaveRate": { "min": 0.55, "max": 0.75, "why": "꽃 평균 55~75%: 첫 판에 3송이 안팎, 잘하면 전부" },
     "perfectRoundRate": { "min": 0.08, "max": 0.3, "why": "라운드 전부 살리기는 가끔 나와야 '한 번 더'가 생김" },

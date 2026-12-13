@@ -58,7 +58,10 @@
   // 해 각도: 왼쪽 위(작은 각)에서 오른쪽 아래(큰 각)로
   function sunAngle(P, t) { return Math.PI * (P.sunStart + (P.sunEnd - P.sunStart) * Math.min(1, t / P.time)); }
   // 그림자가 말뚝에서 가로로 뻗는 길이(부호 있음: +오른쪽). 해가 머리 위면 0, 지평선에 가까울수록 길다
-  function shadowReach(h, a) { return h * Math.cos(a) / Math.sin(a); }
+  function shadowReach(h, a, cap) {
+    const r = h * Math.cos(a) / Math.sin(a);
+    return cap > 0 ? Math.max(-cap, Math.min(cap, r)) : r; // 해가 낮아도 최대 길이 고정
+  }
   function clouded(s, t) { return !!s.cloud && t >= s.cloud.from && t < s.cloud.to; }
 
   // 움직이는 말뚝 위치 (삼각파 왕복 4~96)
@@ -69,7 +72,7 @@
   }
 
   function segment(s, stake, t) {
-    const reach = shadowReach(s.h, sunAngle(s.P, t));
+    const reach = shadowReach(s.h, sunAngle(s.P, t), s.P.maxReach);
     const lo = Math.min(stake.x, stake.x + reach) - s.P.stakeWidth;
     const hi = Math.max(stake.x, stake.x + reach) + s.P.stakeWidth;
     return { lo, hi, reach };
