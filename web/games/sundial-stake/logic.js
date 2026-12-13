@@ -43,7 +43,7 @@
     let guard = 0;
     while (flowers.length < n && guard++ < 500) {
       const x = 8 + s.rand() * 84;
-      if (flowers.every((f) => Math.abs(f.x - x) >= P.flowerGap)) flowers.push({ x, shade: 0, alive: false });
+      if (flowers.every((f) => Math.abs(f.x - x) >= P.flowerGap)) flowers.push({ x, shade: 0, alive: false, by: [] });
     }
     flowers.sort((a, b) => a.x - b.x);
     let cloud = null;
@@ -93,12 +93,12 @@
       const d = Math.min(STEP, left); left -= d;
       s.t = Math.min(s.P.time, s.t + d);
       if (!clouded(s, s.t)) {
-        for (const st of s.stakes) {
+        s.stakes.forEach((st, i) => {
           const g = segment(s, st, s.t);
           for (const f of s.flowers) {
-            if (f.x >= g.lo && f.x <= g.hi && !f._hit) f._hit = true;
+            if (f.x >= g.lo && f.x <= g.hi) { f._hit = true; f.by[i] = (f.by[i] || 0) + d; }
           }
-        }
+        });
         for (const f of s.flowers) {
           if (f._hit) { f.shade += d; f._hit = false; if (!f.alive && f.shade >= s.P.shadeNeed) { f.alive = true; s.events.push({ type: 'bloom', x: f.x }); } }
         }
@@ -114,7 +114,17 @@
     const stars = starsFor(alive, n);
     const gain = alive * s.P.flowerPoints + (stars === 3 ? s.P.perfectBonus : 0);
     s.score += gain;
-    s.last = { alive, n, stars, gain };
+    // 말뚝 공로: 산 꽃마다 그늘을 가장 오래 드린 말뚝 한 개에게 1송이씩 (번호는 박은 순서 1부터)
+    const credit = s.stakes.map(() => 0);
+    for (const f of s.flowers) {
+      if (!f.alive) continue;
+      let bi = -1, bv = 0;
+      f.by.forEach((v, i) => { if (v > bv) { bv = v; bi = i; } });
+      if (bi >= 0) credit[bi]++;
+    }
+    let top = -1;
+    credit.forEach((c, i) => { if (c > 0 && (top < 0 || c > credit[top])) top = i; });
+    s.last = { alive, n, stars, gain, credit, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
     s.results.push(s.last);
     s.phase = s.round >= s.P.rounds - 1 ? 'done' : 'roundEnd';
   }

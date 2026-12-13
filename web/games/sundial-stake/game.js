@@ -20,10 +20,11 @@
     // 그림은 art/ 의 SVG (살아남: flower-alive, 시듦: flower-wilt). 줄기 밑동이 땅(GY)에 닿도록 놓는다.
     const pic = `<image href="art/${f.alive ? 'flower-alive' : 'flower-wilt'}.svg" x="${x - 24}" y="${GY - 40}" width="48" height="48"/>`;
     if (f.alive) return `<g>${pic}</g>`;
-    const arc = 2 * Math.PI * 13;
+    // 진행 고리는 땅 속 아래쪽(그림자 끝 점과 겹치지 않게)에 그린다
+    const arc = 2 * Math.PI * 9;
     return `<g>${pic}
-      <circle cx="${x}" cy="${GY + 12}" r="13" fill="none" stroke="#fff6" stroke-width="3"/>
-      <circle cx="${x}" cy="${GY + 12}" r="13" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="${arc * p} ${arc}" transform="rotate(-90 ${x} ${GY + 12})"/></g>`;
+      <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#fff6" stroke-width="3"/>
+      <circle cx="${x}" cy="${GY + 22}" r="9" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="${arc * p} ${arc}" transform="rotate(-90 ${x} ${GY + 22})"/></g>`;
   }
 
   function draw() {
@@ -33,6 +34,10 @@
     let g = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgb(top)}"/><stop offset="1" stop-color="${rgb(bot)}"/></linearGradient></defs>
       <rect width="${W}" height="230" fill="url(#sk)"/>
       <path d="M${W / 2 - 160 * Math.cos(P.sunStart * Math.PI)} ${GY - 10 - 150 * Math.sin(P.sunStart * Math.PI)}" fill="none"/>`;
+    if (s.round === 0 && s.stakes.length < 1) { // 첫 판 시작 전: 해의 길(점선 호)
+      const pts = []; for (let i = 0; i <= 24; i++) { const aa = Math.PI * (P.sunStart + (P.sunEnd - P.sunStart) * i / 24); pts.push(`${(W / 2 - Math.cos(aa) * 160).toFixed(1)},${(GY - 10 - Math.sin(aa) * 150).toFixed(1)}`); }
+      g += `<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/><text x="${W / 2}" y="${GY - 10 - 150 - 8}" text-anchor="middle" font-size="12" fill="#fff" opacity=".9">${T('sunPath')}</text>`;
+    }
     g += `<image href="art/sun.svg" x="${sx - 32}" y="${sy - 32}" width="64" height="64" opacity="${clouded ? .45 : 1}"/>`;
     if (s.cloud) {
       const k = (s.t - s.cloud.from) / (s.cloud.to - s.cloud.from);
@@ -44,7 +49,7 @@
     s.stakes.forEach((st) => {
       const seg = L.segment(s, st, s.t);
       const lo = px(Math.max(0, seg.lo)), hi = px(Math.min(100, seg.hi));
-      g += `<rect x="${lo}" y="${GY - 1}" width="${Math.max(2, hi - lo)}" height="12" rx="5" fill="#1b1530" opacity="${clouded ? .18 : .5}"/>`;
+      g += `<rect x="${lo}" y="${GY - 1}" width="${Math.max(2, hi - lo)}" height="12" rx="5" fill="#1b1530" opacity="${clouded ? .18 : .62}"/>`;
       // 그림자 끝: 말뚝 → 끝점 선 + 점 + 방향 화살표
       const x0 = px(st.x), x1 = px(Math.max(0, Math.min(100, st.x + seg.reach))), dir = seg.reach >= 0 ? 1 : -1, yy = GY + 5;
       if (Math.abs(x1 - x0) > 4) g += `<line x1="${x0}" y1="${yy}" x2="${x1}" y2="${yy}" stroke="#ffd166" stroke-width="2" stroke-dasharray="3 3" opacity="${clouded ? .4 : .9}"/><circle cx="${x1}" cy="${yy}" r="4.5" fill="#ffd166" stroke="#1b1530" stroke-width="1.5"/><polygon points="${x1 + dir * 9},${yy} ${x1 + dir * 4},${yy - 4.5} ${x1 + dir * 4},${yy + 4.5}" fill="#ffd166" opacity="${clouded ? .4 : .95}"/>`;
@@ -113,6 +118,7 @@
       $('dnStars').textContent = `★ ${L.totalStars(s)} / ${P.rounds * 3}`;
       $('dnTotal').textContent = T('total', s.score);
       $('dnNew').textContent = (!daily && s.score > prev) ? T('newBest') : '';
+      $('dnCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('dnBest').textContent = T('bestLine', best);
       J.sfx(r.stars >= 2 ? 'win' : 'lose');
     } else {
@@ -120,6 +126,7 @@
       $('roText').textContent = T('roundEnd', r.alive, r.n);
       $('roStars').textContent = T('stars', r.stars);
       $('roGain').textContent = T('gain', r.gain);
+      $('roCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('roNote').textContent = r.stars === 3 ? T('perfect') : r.stars < 3 && r.n - r.alive === 1 ? T('nearMiss', r.stars + 1) : '';
       J.sfx(r.stars >= 2 ? 'win' : 'up');
     }
