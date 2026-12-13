@@ -158,9 +158,10 @@
     const r = s.last;
     if (s.phase === 'done') {
       const prev = best; best = Math.max(best, s.score);
-      const key = daily ? 'dailyBest' : 'best';
+      const d0 = J.load('dailyBest', { date: '', best: 0 });
+      const ref = daily ? (d0.date === todayStr() ? d0.best : 0) : prev;
       if (daily) {
-        const d = J.load('dailyBest', { date: '', best: 0 }); if (d.date !== todayStr() || s.score > d.best) J.save('dailyBest', { date: todayStr(), best: s.score });
+        const d = d0; if (d.date !== todayStr() || s.score > d.best) J.save('dailyBest', { date: todayStr(), best: s.score });
         const sk = J.load('dailyStreak', { date: '', n: 0 });
         if (sk.date !== todayStr()) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); J.save('dailyStreak', { date: todayStr(), n: sk.date === y ? sk.n + 1 : 1 }); }
       }
@@ -174,7 +175,8 @@
       $('dnWilt').textContent = wiltText(r);
       $('dnOver').textContent = T('overlap', r.overlap);
       $('dnBands').innerHTML = bandsSvg(r);
-      $('dnBest').textContent = T('bestLine', best);
+      $('dnBest').textContent = T('bestLine', daily ? Math.max(ref, s.score) : best);
+      $('dnGap').textContent = ref > 0 && s.score < ref ? T('gapLine', ref - s.score) : '';
       J.sfx(r.stars >= 2 ? 'win' : 'lose');
     } else {
       $('roundOv').hidden = false;
