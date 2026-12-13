@@ -51,7 +51,7 @@
       const start = P.time * (0.25 + s.rand() * 0.35);
       cloud = { from: start, to: start + P.cloudLen };
     }
-    s.t = 0; s.flowers = flowers; s.stakes = []; s.cloud = cloud;
+    s.t = 0; s.flowers = flowers; s.stakes = []; s.spans = []; s.cloud = cloud;
     s.h = ROUND_H[r % ROUND_H.length]; s.phase = 'play'; s.last = null;
   }
 
@@ -95,6 +95,8 @@
       if (!clouded(s, s.t)) {
         s.stakes.forEach((st, i) => {
           const g = segment(s, st, s.t);
+          const sp = s.spans[i] || (s.spans[i] = { lo: g.lo, hi: g.hi });
+          if (g.lo < sp.lo) sp.lo = g.lo; if (g.hi > sp.hi) sp.hi = g.hi;
           for (const f of s.flowers) {
             if (f.x >= g.lo && f.x <= g.hi) { f._hit = true; f.by[i] = (f.by[i] || 0) + d; }
           }
@@ -127,7 +129,9 @@
     // 시든 꽃: 왼쪽부터 번호(1~), 모은 그늘 시간
     const wilted = [];
     s.flowers.forEach((f, i) => { if (!f.alive) wilted.push({ no: i + 1, shade: Math.round(f.shade * 10) / 10 }); });
-    s.last = { alive, n, stars, gain, credit, wilted, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
+    const spans = s.stakes.map((st, i) => { const sp = s.spans[i] || segment(s, st, s.t); return { x: Math.round(st.x * 10) / 10, lo: Math.max(0, Math.round(sp.lo * 10) / 10), hi: Math.min(100, Math.round(sp.hi * 10) / 10) }; });
+    const field = s.flowers.map((f) => ({ x: Math.round(f.x * 10) / 10, alive: f.alive }));
+    s.last = { spans, field, alive, n, stars, gain, credit, wilted, top: top < 0 ? 0 : top + 1, topCount: top < 0 ? 0 : credit[top] };
     s.results.push(s.last);
     s.phase = s.round >= s.P.rounds - 1 ? 'done' : 'roundEnd';
   }

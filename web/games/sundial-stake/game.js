@@ -107,6 +107,48 @@
     requestAnimationFrame(frame);
   }
 
+  const BAND = ['#ffd166', '#5eead4', '#c4a1ff', '#ff9aa2', '#a5d8ff'];
+  // 결과 그림: 땅 위에 말뚝별 그늘 띠(말뚝마다 한 줄) + 꽃 위치(산 꽃 분홍, 시든 꽃 회색) + 말뚝 위치.
+  // 도형만 써서 화면에도, 저장 그림(PNG)에도 같이 쓴다.
+  function bandsSvg(r, title, sub) {
+    // 글자는 휴대폰 카드에서 0.8배로 줄어 보이므로 크게 잡는다 (띠 행 간격 20 → 3줄 + 땅은 항상 같은 자리)
+    const w = 360, hd = title ? 44 : 0, gx = (x) => 10 + x * 3.4, gy = hd + 74, h = gy + 58;
+    let g = `<rect width="${w}" height="${h}" fill="#2a1f3d"/>`;
+    if (title) g += `<text x="12" y="20" font-size="16" font-weight="900" fill="#ffd166" font-family="sans-serif">${title}</text><text x="12" y="38" font-size="13" fill="#fff" font-family="sans-serif">${sub}</text>`;
+    r.spans.forEach((sp, i) => {
+      const y = hd + 8 + i * 20, c = BAND[i % BAND.length];
+      g += `<rect x="${gx(sp.lo)}" y="${y}" width="${Math.max(3, gx(sp.hi) - gx(sp.lo))}" height="16" rx="8" fill="${c}" opacity=".85"/>`
+        + `<text x="${gx(sp.lo) + 6}" y="${y + 12}" font-size="13" font-weight="900" fill="#1b1530" font-family="sans-serif">${T('bandLab', i + 1)}</text>`
+        + `<line x1="${gx(sp.x)}" y1="${y - 2}" x2="${gx(sp.x)}" y2="${gy}" stroke="${c}" stroke-width="2" stroke-dasharray="2 3" opacity=".8"/>`;
+    });
+    g += `<rect y="${gy}" width="${w}" height="${h - gy}" fill="#7a5a33"/><rect y="${gy}" width="${w}" height="4" fill="#4f9a47"/>`;
+    r.spans.forEach((sp, i) => { g += `<rect x="${gx(sp.x) - 3}" y="${gy - 14}" width="6" height="14" rx="2" fill="${BAND[i % BAND.length]}" stroke="#5b3a1e" stroke-width="1"/>`; });
+    r.field.forEach((f, i) => {
+      const x = gx(f.x);
+      g += f.alive
+        ? `<circle cx="${x}" cy="${gy + 18}" r="9" fill="#ff7eb6" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${gy + 18}" r="3.5" fill="#ffd166"/>`
+        : `<circle cx="${x}" cy="${gy + 18}" r="9" fill="#9a8f80" stroke="#fff6" stroke-width="2"/><path d="M${x - 4} ${gy + 14} L${x + 4} ${gy + 22} M${x + 4} ${gy + 14} L${x - 4} ${gy + 22}" stroke="#3b2f2a" stroke-width="2"/>`;
+      g += `<text x="${x}" y="${gy + 46}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="sans-serif">${'①②③④⑤⑥⑦⑧'[i] || i + 1}</text>`;
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${g}</svg>`;
+  }
+
+  function savePicture() {
+    const r = s.last, svg = bandsSvg(r, T('imgTitle', s.score), T('imgSub', r.alive, r.n));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 720; c.height = Math.round(720 * img.height / img.width);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => {
+        if (!b) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sundial-stake.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        $('dnSave').textContent = T('saved'); setTimeout(() => { $('dnSave').textContent = T('save'); }, 1500);
+      }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   const wiltText = (r) => (r.wilted || []).map((w) => T('wilt', w.no, w.shade, P.shadeNeed)).join('\n');
 
   function endRound() {
@@ -124,6 +166,7 @@
       $('dnNew').textContent = (!daily && s.score > prev) ? T('newBest') : '';
       $('dnCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('dnWilt').textContent = wiltText(r);
+      $('dnBands').innerHTML = bandsSvg(r);
       $('dnBest').textContent = T('bestLine', best);
       J.sfx(r.stars >= 2 ? 'win' : 'lose');
     } else {
@@ -133,6 +176,7 @@
       $('roGain').textContent = T('gain', r.gain);
       $('roCredit').textContent = r.topCount > 0 ? T('credit', r.top, r.topCount) : T('creditNone');
       $('roWilt').textContent = wiltText(r);
+      $('roBands').innerHTML = bandsSvg(r);
       $('roNote').textContent = r.stars === 3 ? T('perfect') : r.stars < 3 && r.n - r.alive === 1 ? T('nearMiss', r.stars + 1) : '';
       J.sfx(r.stars >= 2 ? 'win' : 'up');
     }
@@ -152,7 +196,7 @@
     const d = J.load('dailyBest', { date: '', best: 0 });
     $('stToday').textContent = T('todayBest', d.date === todayStr() ? d.best : 0);
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
-    $('roNext').textContent = T('next'); $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
+    $('roNext').textContent = T('next'); $('dnSave').textContent = T('save'); $('dnSave').onclick = savePicture; $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
     $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
   }
 

@@ -25,7 +25,10 @@
   .kit details.howto summary, .kit details.howto p { font-size:15px; white-space:pre-line; }
   .big-note { position:absolute; left:0; right:0; top:34%; text-align:center; font-size:30px; font-weight:900; color:#fff; text-shadow:0 3px 8px #000c; pointer-events:none; animation:bn 1.1s ease forwards; }
   @keyframes bn { 0%{opacity:0; transform:scale(.5)} 20%{opacity:1; transform:scale(1.1)} 80%{opacity:1} 100%{opacity:0; transform:translateY(-24px)} }
+  .bands svg { display:block; width:100%; height:auto; border-radius:10px; margin:6px 0; }
   html.land .stage { padding-top:10px !important; } html.land .howto { max-height:110px; overflow:auto; }
+  /* 결과 카드가 키 작은 휴대폰(높이 667px)에서도 위·아래가 잘리지 않게: 넘치면 스크롤, 카드는 margin:auto 로 가운데 */
+  .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
 </style>
 </head>
 <body class="kit pal-sunset">
@@ -50,14 +53,15 @@
 </div>
 <div class="overlay" id="roundOv" hidden>
   <div class="card">
-    <h2 id="roText"></h2><div class="stars" id="roStars"></div><p class="big" id="roGain"></p><p id="roCredit"></p><p id="roWilt" style="white-space:pre-line;font-size:.9em"></p><p id="roNote"></p>
+    <h2 id="roText"></h2><div class="stars" id="roStars"></div><p class="big" id="roGain"></p><p id="roCredit"></p><div class="bands" id="roBands"></div><p id="roWilt" style="white-space:pre-line;font-size:.9em"></p><p id="roNote"></p>
     <button class="btn a1 wide" id="roNext"></button>
   </div>
 </div>
 <div class="overlay" id="doneOv" hidden>
   <div class="card">
-    <h2 id="dnTitle"></h2><div class="stars" id="dnStars"></div><p class="big" id="dnTotal"></p><div class="newbest" id="dnNew"></div><p id="dnCredit"></p><p id="dnWilt" style="white-space:pre-line;font-size:.9em"></p><p id="dnBest"></p>
+    <h2 id="dnTitle"></h2><div class="stars" id="dnStars"></div><p class="big" id="dnTotal"></p><div class="newbest" id="dnNew"></div><p id="dnCredit"></p><div class="bands" id="dnBands"></div><p id="dnWilt" style="white-space:pre-line;font-size:.9em"></p><p id="dnBest"></p>
     <button class="btn a1 wide" id="dnAgain"></button>
+    <button class="btn wide" id="dnSave"></button>
     <button class="btn dailyb wide" id="dnDaily"></button>
   </div>
 </div>
