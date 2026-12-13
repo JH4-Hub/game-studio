@@ -323,6 +323,35 @@
   $('dailyAgainBtn').onclick = tapBtn(() => start(true));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // 🤖 봇 플레이 다시보기 (?bot): 밸런스 봇(sim.js)과 같은 판단으로 진짜 화면을 누름
+  let botNote = '';
+  window.GameBot = {
+    next() {
+      const B = window.BeadRingSim;
+      if (!s || !B || !P) return 'wait';
+      if (!$('startBox').hidden) return $('startBtn');
+      if (busy) return 'wait';
+      if (s.over) { botNote = `💍 봇이 ${s.score}점, ${s.turns}번 만에 끝! (💎 ${s.gems}개)`; return null; }
+      if (s.reward) {
+        const id = B.pickReward(s), i = L.rewards(s).findIndex((r) => r.id === id);
+        botNote = '💎 보상: ' + (id === 'slot' ? '칸을 늘려 숨통 트기' : '비움권으로 막힘 대비');
+        return document.querySelectorAll('#rcards .btn')[Math.max(0, i)] || 'wait';
+      }
+      if (s.erasers > 0 && s.ring.every((v) => v !== 0)) {
+        if (!eraseMode) { botNote = '칸이 꽉 차서 비움권 사용'; return document.querySelector('#tools .btn.erase:not(.on)') || 'wait'; }
+        botNote = '작은 구슬을 비움'; return $('ring').querySelectorAll('.bead')[B.pickErase(s) - s.ring.slice(0, B.pickErase(s)).filter((v) => v === 0).length] || 'wait';
+      }
+      const c = B.choose(s);
+      if (!c) return null;
+      botNote = c.why;
+      const slots = $('ring').querySelectorAll('.slot');
+      const k = s.ring.slice(0, c.i).filter((v) => v === 0).length;
+      return slots[k] || 'wait';
+    },
+    say: () => botNote,
+    restart: () => start(false),
+  };
+
   // 처음 화면: 규칙 3줄 카드 뒤로 빈 반지를 보여 준다
   (async function init() {
     const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json());
