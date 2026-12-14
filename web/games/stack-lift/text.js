@@ -25,6 +25,8 @@ window.TEXT = { ko: {
   nothing: '아무 일도 없었어요',
   chain: (n) => `${n}연속 내림!`,
   leave: '화가 나서 떠났어요',
+  leaveAt: (n) => `${n}층 손님 놓침!`,
+  chain2: '×2 연속',
   vipNote: '⚡ 급행 손님 등장! (참을성 짧고 점수 2배)',
   outageNote: '🔌 정전! 정원이 3명으로 줄었어요',
   warnNote: '⚠️ 10초 뒤 정전! 정원이 3명으로 줄어요',

@@ -31,6 +31,7 @@
     } catch (e) { /* 소리 없이 진행 */ }
   }
   // 다음 손님 미리 보기: 판 아래 카드 (글자 16px, 행선지 칩). 바뀔 때만 다시 그린다
+  let missFx = [];
   let nextKey = '';
   function showNext() {
     const n = s.next, k = n ? n.from + '>' + n.to : '';
@@ -96,6 +97,12 @@
       g += `<rect x="2" y="${fy(top.to) - 27}" width="356" height="52" rx="8" fill="none" stroke="${FC[top.to - 1]}" stroke-width="${strong ? 4 : 2}" opacity="${on ? (strong ? 0.95 : 0.5) : 0.15}"/>`;
       if (strong) g += `<text x="8" y="${fy(top.to) - 31}" font-size="15" font-weight="800" fill="${FC[top.to - 1]}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('goal', top.to)}</text>`;
     }
+    // 맨 위 두 명이 같은 층행이면 '×2 연속' 표시
+    { const sc = s.cars.length, t2 = s.cars[sc - 2];
+      if (top && t2 && t2.to === top.to && s.phase === 'play') g += `<text x="352" y="${fy(top.to) - 31}" text-anchor="end" font-size="15" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('chain2')}</text><rect x="2" y="${fy(top.to) - 27}" width="356" height="52" rx="8" fill="none" stroke="#ffd166" stroke-width="3" opacity=".9"/>`; }
+    // 손님이 떠난 층: 붉게 번쩍
+    missFx = missFx.filter((m) => m.until > s.t);
+    missFx.forEach((m) => { g += `<rect x="0" y="${fy(m.floor) - 27}" width="360" height="52" rx="8" fill="#ff3b3b" opacity="${0.5 * (m.until - s.t) / 0.8}"/>`; });
     if (ready) g += `<rect x="146" y="${fy(near) - 26}" width="68" height="54" rx="8" fill="none" stroke="#ffd166" stroke-width="3" opacity=".9"/>`;
     // 승강기 안 쌓임(오른쪽 패널): 맨 위가 먼저 내림
     g += `<rect x="268" y="30" width="84" height="${4 * 54 + 8}" rx="10" fill="#0f1830" stroke="#33466b" stroke-width="2"/>`;
@@ -159,7 +166,7 @@
   function handleEvents() {
     updHold();
     for (const e of s.events.splice(0)) {
-      if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leave')); }
+      if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leaveAt', e.floor)); missFx.push({ floor: e.floor, until: s.t + 0.8 }); }
       if (e.type === 'vip') { note(T('vipNote')); J.sfx('up'); }
       if (e.type === 'rushWarn') { note(T('rushWarnNote')); J.sfx('error'); }
       if (e.type === 'rush') { note(T('rushNote')); J.sfx('up'); J.flash('#ff4d4d44'); }
