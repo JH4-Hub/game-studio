@@ -1,0 +1,157 @@
+// 쌓기 승강기 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.StackLiftLogic, J = window.Juice;
+  const $ = (id) => document.getElementById(id);
+  const FC = ['#ff6b6b', '#ffb14e', '#ffd166', '#4ade80', '#5aa9ff']; // 층별 색
+  const fy = (f) => 254 - (f - 1) * 54;
+  let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), todayKey = '', fingerOn = false, noteT = 0, flashes = [];
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+
+  function person(x, y, p, r, extra) {
+    const c = FC[p.to - 1];
+    // 급행 손님: 흰 테두리 + 왼쪽 위 번개 뱃지 (art/express.svg)
+    const badge = p.vip ? `<image href="art/express.svg" x="${x - r - 4}" y="${y - r - 2}" width="16" height="16"/>` : '';
+    return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${p.vip ? '#fff' : '#1b1530'}" stroke-width="${p.vip ? 3 : 2}"/>
+      <text x="${x}" y="${y + r * 0.38}" text-anchor="middle" font-size="${r * 1.1}" font-weight="900" fill="#1b1530" font-family="sans-serif">${p.to}</text>${badge}${extra || ''}</g>`;
+  }
+
+  function draw() {
+    const pos = L.posAt(P, s.t), near = Math.round(pos), ready = Math.abs(pos - near) <= P.tolerance && s.cool <= 0;
+    // 배경: 밤 건물 그림 (art/bg-night.svg), 못 불러오면 남색 바탕
+    let g = `<rect width="360" height="300" fill="#1d2a44"/><image href="art/bg-night.svg" x="0" y="0" width="360" height="300" preserveAspectRatio="none"/>`;
+    // 층 바닥선·층 번호
+    for (let f = 1; f <= P.floors; f++) {
+      const y = fy(f) + 22, on = ready && f === near;
+      g += `<rect x="0" y="${y}" width="360" height="4" fill="${on ? '#ffd166' : '#33466b'}"/>`;
+      g += `<text x="222" y="${fy(f) + 7}" font-size="20" font-weight="900" fill="${FC[f - 1]}" font-family="sans-serif">${f}층</text>`;
+    }
+    // 승강기 통로
+    g += `<rect x="146" y="14" width="68" height="${fy(1) + 24 - 14}" fill="#0f1830"/>`;
+    // 대기줄 (맨 앞이 통로 쪽)
+    s.queues.forEach((q, i) => {
+      q.forEach((p, k) => {
+        const x = 124 - k * 28, y = fy(i + 1), w = 22 * Math.max(0, p.pat / p.maxPat), low = p.pat / p.maxPat < 0.3;
+        const blink = low && Math.floor(s.t * 5) % 2 === 0;
+        // 참을성 30% 밑이면 화난 얼굴 뱃지 (art/angry.svg) 오른쪽 위
+        const mad = low ? `<image href="art/angry.svg" x="${x + 4}" y="${y - 18}" width="12" height="12"/>` : '';
+        g += person(x, y - 4, p, 12, `<rect x="${x - 11}" y="${y + 11}" width="22" height="5" rx="2" fill="#0007"/><rect x="${x - 11}" y="${y + 11}" width="${w}" height="5" rx="2" fill="${blink ? '#ff3b3b' : low ? '#ff6b6b' : '#4ade80'}"/>${mad}`);
+      });
+    });
+    // 승강기 칸 (art/car.svg). 정전 중엔 회색 덮개
+    const cy = fy(pos) - 0;
+    const cap = L.capacity(s), top = s.cars[s.cars.length - 1];
+    g += `<image href="art/car.svg" x="148" y="${cy - 31}" width="64" height="52"/>`;
+    if (s.t < s.outageUntil) g += `<rect x="148" y="${cy - 31}" width="64" height="52" rx="10" fill="#555a6b" opacity=".6"/>`;
+    g += `<text x="180" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="${top ? FC[top.to - 1] : '#8a93ad'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${top ? top.to : '·'}</text>`;
+    g += `<polygon points="${pos > 1 && L.dirAt(P, s.t) < 0 ? '180,' + (cy + 20) + ' 174,' + (cy + 13) + ' 186,' + (cy + 13) : '180,' + (cy - 20) + ' 174,' + (cy - 13) + ' 186,' + (cy - 13)}" fill="#ffd166" opacity=".85"/>`;
+    if (ready) g += `<rect x="146" y="${fy(near) - 26}" width="68" height="54" rx="8" fill="none" stroke="#ffd166" stroke-width="3" opacity=".9"/>`;
+    // 승강기 안 쌓임(오른쪽 패널): 맨 위가 먼저 내림
+    g += `<rect x="268" y="30" width="84" height="${4 * 54 + 8}" rx="10" fill="#0f1830" stroke="#33466b" stroke-width="2"/>`;
+    for (let i = 0; i < 4; i++) {
+      const y = 30 + 4 + (3 - i) * 54 + 27, p = s.cars[i], blocked = i >= cap;
+      g += `<rect x="274" y="${y - 25}" width="72" height="50" rx="8" fill="${blocked ? '#3a2030' : '#1a2542'}" stroke="${p && i === s.cars.length - 1 ? '#ffd166' : '#33466b'}" stroke-width="${p && i === s.cars.length - 1 ? 3 : 1}"/>`;
+      if (p) g += person(310, y, p, 18);
+      if (blocked) g += `<image href="art/plug.svg" x="296" y="${y - 12}" width="28" height="28"/>`;
+    }
+    g += `<text x="310" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#a7b4d6" font-family="sans-serif">${T('stack')}</text>`;
+    // 짧은 팝업 글자 (img 가 있으면 아이콘)
+    flashes = flashes.filter((f) => f.until > s.t);
+    flashes.forEach((f) => {
+      const dy = f.y - (0.9 - (f.until - s.t)) * 25, op = Math.min(1, (f.until - s.t) * 2);
+      g += f.img
+        ? `<image href="${f.img}" x="${f.x - 14}" y="${dy - 14}" width="28" height="28" opacity="${op}"/>`
+        : `<text x="${f.x}" y="${dy}" text-anchor="middle" font-size="18" font-weight="900" fill="${f.c}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif" opacity="${op}">${f.text}</text>`;
+    });
+    $('board').innerHTML = g;
+    $('score').textContent = T('score', s.score);
+    $('hearts').textContent = '♥'.repeat(s.hearts) + '♡'.repeat(P.hearts - s.hearts);
+    $('hearts').style.color = '#ff5e7a';
+    $('timeLab').textContent = T('timeLeft', Math.max(0, Math.ceil(P.duration - s.t)));
+    if (noteT > 0 && (noteT -= 1) === 0) $('msg').innerHTML = '&nbsp;';
+  }
+
+  function note(text) { $('msg').textContent = text; noteT = 150; }
+  function say(x, y, text, c, img) { flashes.push({ x, y, text, c, img, until: s.t + 0.9 }); }
+
+  function doTap() {
+    if (!running) return;
+    $('finger').hidden = true;
+    const r = L.tap(s);
+    if (!r.ok) { if (r.why === 'between') { J.sfx('error'); note(T('between')); } return; }
+    const y = fy(r.floor);
+    if (r.out.length) {
+      J.sfx(r.chain > 1 ? 'up' : 'coin'); J.bump($('score'));
+      say(180, y - 30, `+${r.points}`, '#ffd166');
+      if (r.chain > 1) { say(180, y - 52, T('chain', r.chain), '#fff'); J.flash('#ffd16655'); }
+    }
+    if (r.boarded) J.sfx('tap');
+    if (r.full) { note(T('full')); J.sfx('error'); }
+    else if (!r.out.length && !r.boarded) { note(T('nothing')); J.sfx('error'); }
+  }
+
+  function handleEvents() {
+    for (const e of s.events.splice(0)) {
+      if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leave')); }
+      if (e.type === 'vip') { note(T('vipNote')); J.sfx('up'); }
+      if (e.type === 'outage') { note(T('outageNote')); J.sfx('lose'); J.flash('#00000066'); }
+      if (e.type === 'power') { note(T('powerNote')); J.sfx('up'); }
+    }
+  }
+
+  function frame(ts) {
+    if (!running) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
+    L.step(s, dt);
+    handleEvents(); draw();
+    if (s.phase !== 'play') return finish();
+    requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    running = false;
+    const n = s.delivered, key = daily ? 'today:' + todayKey : 'best';
+    const prev = daily ? J.load(key, 0) : best, isNew = n > prev;
+    if (isNew) { J.save(key, n); if (!daily) best = n; }
+    J.sfx(s.phase === 'won' ? 'win' : 'lose');
+    $('dnTitle').textContent = s.phase === 'won' ? T('win') : T('lose');
+    $('dnTotal').textContent = T('result', n, s.bestChain);
+    $('dnScore').textContent = T('score', s.score);
+    $('dnNew').textContent = isNew ? T('newBest') : '';
+    $('dnGap').textContent = !isNew && prev > n ? T('gap', prev - n + 1) : '';
+    setTimeout(() => { $('doneOv').hidden = false; }, 500);
+  }
+
+  async function begin(isDaily) {
+    daily = isDaily; todayKey = todayStr();
+    if (!begin.P) { const res = await fetch('balance.json', { cache: 'no-store' }); begin.P = L.paramsFrom(await res.json()); }
+    P = begin.P;
+    s = L.newRun(P, daily ? seedOf(todayKey) : (Math.random() * 2 ** 31) | 0);
+    flashes = []; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    $('startOv').hidden = true; $('doneOv').hidden = true;
+    draw();
+    const first = !J.load('played', false);
+    if (first) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '150px'; f.style.top = '230px'; setTimeout(() => { f.hidden = true; }, 6000); }
+    running = true; lastTs = performance.now(); requestAnimationFrame(frame);
+  }
+
+  function init() {
+    document.title = T('title');
+    $('stTitle').textContent = T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint');
+    $('stBest').textContent = T('bestLine', best);
+    $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0));
+    $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('dailyBtn');
+    $('door').textContent = T('open'); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
+    $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
+    $('startBtn').onclick = () => begin(false); $('dailyBtn').onclick = () => begin(true);
+    $('dnAgain').onclick = () => begin(false); $('dnDaily').onclick = () => begin(true);
+    const press = (e) => { e.preventDefault(); doTap(); };
+    $('door').addEventListener('pointerdown', press);
+    $('boardwrap').addEventListener('pointerdown', press);
+    addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); doTap(); } });
+    // 시작 화면 뒤에 보이는 빈 건물
+    fetch('balance.json').then((r) => r.json()).then((b) => { P = L.paramsFrom(b); s = L.newRun(P, 1); draw(); });
+  }
+  init();
+})();

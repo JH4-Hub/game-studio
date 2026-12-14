@@ -1,0 +1,104 @@
+{
+ "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+ "params": {
+  "speed": {
+   "value": 1,
+   "min": 0.6,
+   "max": 2,
+   "step": 0.1,
+   "tune": true,
+   "desc": "승강기 속도(초당 층)"
+  },
+  "tolerance": {
+   "value": 0.33,
+   "min": 0.15,
+   "max": 0.45,
+   "step": 0.01,
+   "tune": true,
+   "desc": "층과 이만큼 이내일 때 문이 열림"
+  },
+  "spawnStart": {
+   "value": 3.5,
+   "min": 1.2,
+   "max": 5,
+   "step": 0.1,
+   "tune": true,
+   "desc": "처음 손님 등장 간격(초)"
+  },
+  "spawnEnd": {
+   "value": 2.2,
+   "min": 0.6,
+   "max": 4,
+   "step": 0.1,
+   "tune": true,
+   "desc": "끝 무렵 손님 등장 간격(초)"
+  },
+  "patience": {
+   "value": 18,
+   "min": 8,
+   "max": 30,
+   "step": 1,
+   "tune": true,
+   "desc": "참을성(초)"
+  },
+  "vipPatience": {
+   "value": 0.6,
+   "min": 0.4,
+   "max": 1,
+   "step": 0.05,
+   "tune": false,
+   "desc": "급행 손님 참을성 배수"
+  },
+  "vipChance": {
+   "value": 0.25,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.05,
+   "tune": true,
+   "desc": "급행 손님 비율"
+  },
+  "cooldown": {
+   "value": 0.35,
+   "min": 0.1,
+   "max": 0.8,
+   "step": 0.05,
+   "tune": false,
+   "desc": "문 닫힘 대기(초)"
+  }
+ },
+ "fixed": {
+  "floors": 5,
+  "capacity": 4,
+  "blackoutCap": 3,
+  "hearts": 3,
+  "queueMax": 4,
+  "duration": 180,
+  "vipAt": 60,
+  "blackoutAt": 120,
+  "blackoutLen": 20,
+  "points": 10,
+  "vipPoints": 20,
+  "chainBonus": 5
+ },
+ "targets": {
+  "clearRate": {
+   "min": 0.3,
+   "max": 0.5,
+   "why": "잘하는 봇이 3분을 버티는 판 30~50% — 첫 판엔 지고 몇 판 안에 깨는 정도"
+  },
+  "earlyDeathRate": {
+   "min": 0,
+   "max": 0.05,
+   "why": "처음 60초 안에 끝나는 판 5% 이하"
+  },
+  "avgDelivered": {
+   "min": 45,
+   "max": 90,
+   "why": "3분 동안 태워 보낸 손님 수"
+  }
+ },
+ "sim": {
+  "runs": 300,
+  "seed": 7
+ }
+}
