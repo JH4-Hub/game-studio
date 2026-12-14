@@ -74,6 +74,10 @@
     }
     g += `<text x="310" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#a7b4d6" font-family="sans-serif">${T('stack')}</text>`;
     { const wl2 = L.warnLeft(s); if (wl2 > 0) g += `<text x="180" y="16" text-anchor="middle" font-size="17" font-weight="900" fill="#ffb14e" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('warnCount', Math.ceil(wl2))}</text>`; }
+    { const rl = L.rushLeft(s), rw = L.rushWarnLeft(s);
+      if (rl > 0) g += `<rect x="0" y="0" width="360" height="300" fill="none" stroke="#ff4d4d" stroke-width="${Math.floor(s.t * 4) % 2 ? 6 : 3}" opacity=".7"/><text x="180" y="16" text-anchor="middle" font-size="17" font-weight="900" fill="#ff6b6b" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('rushCount', Math.ceil(rl))}</text>`;
+      else if (rw > 0 && Math.floor(s.t * 4) % 2 === 0) g += `<text x="180" y="16" text-anchor="middle" font-size="17" font-weight="900" fill="#ff9f43" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('rushWarnCount', Math.ceil(rw))}</text>`; }
+    g += `<text x="8" y="16" font-size="13" font-weight="800" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('bestChainLive', s.bestChain)}</text>`;
     // 짧은 팝업 글자 (img 가 있으면 아이콘)
     flashes = flashes.filter((f) => f.until > s.t);
     flashes.forEach((f) => {
@@ -114,6 +118,9 @@
     for (const e of s.events.splice(0)) {
       if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leave')); }
       if (e.type === 'vip') { note(T('vipNote')); J.sfx('up'); }
+      if (e.type === 'rushWarn') { note(T('rushWarnNote')); J.sfx('error'); }
+      if (e.type === 'rush') { note(T('rushNote')); J.sfx('up'); J.flash('#ff4d4d44'); }
+      if (e.type === 'rushEnd') { note(T('rushEndNote')); J.sfx('coin'); }
       if (e.type === 'warn') { note(T('warnNote')); J.sfx('error'); }
       if (e.type === 'outage') { note(T('outageNote')); J.sfx('lose'); J.flash('#00000066'); }
       if (e.type === 'power') { note(T('powerNote')); J.sfx('up'); }

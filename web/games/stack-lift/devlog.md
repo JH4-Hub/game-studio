@@ -15,3 +15,7 @@
 ## 0.3 (보류 반영)
 - 선택한 개선 2개: ① 정전 10초 전 예고(위에 '정전까지 N초' 카운트다운, 승강기 칸이 회색으로 깜빡 흐려짐, 알림). ② 층 한가운데(±0.1)에서 열면 '딱!' +2점.
 - logic.js: warnLeft·warn 이벤트, tap 의 perfect. balance.json fixed 에 warnLen·centerTol·perfectPoints 추가. 클리어 판정에 영향 없음(점수만).
+
+## 0.4 (보류 반영)
+- 선택한 개선 2개: ① 90초에 '러시 타임' 10초 — 손님 등장 간격 절반(rushMul 2), 5초 전부터 주황 '러시까지 N초' 예고, 중에는 빨간 테두리+카운트다운. ② 판 왼쪽 위에 '최고 연속 N' 실시간 표시.
+- logic.js: rushLeft·rushWarnLeft·이벤트(rushWarn/rush/rushEnd), spawnGap 에 반영. balance.json fixed 에 rushAt·rushLen·rushWarn·rushMul. 테스트 95/95.

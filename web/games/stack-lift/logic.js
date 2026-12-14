@@ -39,9 +39,13 @@
   function warnLeft(s) { const l = s.P.blackoutAt - s.t; return !s.outageDone && l > 0 && l <= s.P.warnLen ? l : 0; }
   function capacity(s) { return s.t < s.outageUntil ? s.P.blackoutCap : s.P.capacity; }
   function isVipTime(s) { return s.t >= s.P.vipAt; }
+  // 러시 타임: rushAt 부터 rushLen 초 동안 손님이 rushMul 배로 몰림 (rushWarn 초 전부터 예고)
+  function rushLeft(s) { const l = s.P.rushAt + s.P.rushLen - s.t; return s.t >= s.P.rushAt && l > 0 ? l : 0; }
+  function rushWarnLeft(s) { const l = s.P.rushAt - s.t; return l > 0 && l <= s.P.rushWarn ? l : 0; }
   function spawnGap(s) { // 시간이 갈수록 촘촘해짐
     const k = Math.min(1, s.t / s.P.duration);
-    return s.P.spawnStart + (s.P.spawnEnd - s.P.spawnStart) * k;
+    const g = s.P.spawnStart + (s.P.spawnEnd - s.P.spawnStart) * k;
+    return rushLeft(s) > 0 ? g / s.P.rushMul : g;
   }
 
   function spawn(s) {
@@ -62,6 +66,9 @@
     if (!s.outageDone && !s.warned && s.t >= P.blackoutAt - P.warnLen) { s.warned = true; s.events.push({ type: 'warn' }); }
     if (!s.outageDone && s.t >= P.blackoutAt) { s.outageDone = true; s.outageUntil = s.t + P.blackoutLen; s.events.push({ type: 'outage' }); }
     if (s.outageUntil > 0 && s.t >= s.outageUntil && !s.outageEnded) { s.outageEnded = true; s.events.push({ type: 'power' }); }
+    if (!s.rushWarned && s.t >= P.rushAt - P.rushWarn) { s.rushWarned = true; s.events.push({ type: 'rushWarn' }); }
+    if (!s.rushOn && s.t >= P.rushAt) { s.rushOn = true; s.events.push({ type: 'rush' }); }
+    if (s.rushOn && !s.rushEnded && s.t >= P.rushAt + P.rushLen) { s.rushEnded = true; s.events.push({ type: 'rushEnd' }); }
     if (s.t >= s.P.vipAt && !s.vipAnnounced) { s.vipAnnounced = true; s.events.push({ type: 'vip' }); }
     while (s.t >= s.nextSpawn) { spawn(s); s.nextSpawn += spawnGap(s); }
     s.queues.forEach((q, f) => {
@@ -107,5 +114,5 @@
     return { exits: !!top && top.to === floor, canBoard: s.queues[floor - 1].length > 0 && s.cars.length - (top && top.to === floor ? 1 : 0) < capacity(s) };
   }
 
-  return { makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap };
+  return { makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
 });
