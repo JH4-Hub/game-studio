@@ -81,6 +81,7 @@
   "rushLen": 10,
   "rushWarn": 5,
   "rushMul": 2,
+  "grace": 10,
   "holdLen": 2,
   "centerTol": 0.1,
   "perfectPoints": 2,

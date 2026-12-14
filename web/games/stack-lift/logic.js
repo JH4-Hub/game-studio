@@ -30,7 +30,7 @@
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, hearts: P.hearts, score: 0, delivered: 0, bestChain: 0,
-      mt: 0, holdLeft: 0, holdUsed: false, cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: 1.2, cool: 0, nextId: 1,
+      mt: 0, holdLeft: 0, holdUsed: false, cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: P.grace != null ? P.grace : 10, cool: 0, nextId: 1,
       phase: 'play', events: [], lost: 0, lostBy: Array(P.floors).fill(0), taps: 0, wasted: 0, outageUntil: -1, outageDone: false };
     s.next = drawNext(s);
     return s;
@@ -96,7 +96,12 @@
     s.taps++;
     if (s.cool > 0) return { ok: false, why: 'cool' };
     const pos = posAt(P, s.mt), floor = Math.round(pos);
-    if (Math.abs(pos - floor) > P.tolerance) { s.wasted++; return { ok: false, why: 'between' }; }
+    if (Math.abs(pos - floor) > P.tolerance) {
+      s.wasted++;
+      // 가까운 층 기준: 그 층을 향해 오는 중이면 '일찍', 이미 지나쳤으면 '늦음'
+      const approaching = (floor - pos) * dirAt(P, s.mt) > 0;
+      return { ok: false, why: 'between', floor, early: approaching, arrow: floor > pos ? 'up' : 'down' };
+    }
     s.cool = P.cooldown;
     const r = { ok: true, floor, out: [], boarded: null, points: 0 };
     // 맨 위 손님부터, 목적지가 같으면 연달아 내림

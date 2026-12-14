@@ -141,7 +141,7 @@
     if (!running) return;
     $('finger').hidden = true;
     const r = L.tap(s);
-    if (!r.ok) { if (r.why === 'between') { J.sfx('error'); note(T('between')); } return; }
+    if (!r.ok) { if (r.why === 'between') { J.sfx('error'); note(r.early ? T('tooEarly', r.arrow === 'up') : T('tooLate', r.arrow === 'up')); } return; }
     const y = fy(r.floor);
     bounceT = s.t;
     r.out.forEach((p, i) => outs.push({ p, y: fy(r.floor) + 0, dir: i % 2 ? 1 : -1, until: s.t + 0.5 }));
@@ -250,7 +250,7 @@
     if (!begin.P) { const res = await fetch('balance.json', { cache: 'no-store' }); begin.P = L.paramsFrom(await res.json()); }
     P = begin.P;
     s = L.newRun(P, daily ? seedOf(todayKey) : (Math.random() * 2 ** 31) | 0);
-    flashes = []; outs = []; lastPos = 1; bounceT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    flashes = []; outs = []; lastPos = 1; bounceT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;'; note(T('graceHint')); noteT = 600;
     $('startOv').hidden = true; $('doneOv').hidden = true;
     draw();
     const first = !J.load('played', false);
