@@ -31,7 +31,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, hearts: P.hearts, score: 0, delivered: 0, bestChain: 0,
       mt: 0, holdLeft: 0, holdUsed: false, cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: 1.2, cool: 0, nextId: 1,
-      phase: 'play', events: [], lost: 0, taps: 0, wasted: 0, outageUntil: -1, outageDone: false };
+      phase: 'play', events: [], lost: 0, lostBy: Array(P.floors).fill(0), taps: 0, wasted: 0, outageUntil: -1, outageDone: false };
     return s;
   }
 
@@ -75,7 +75,7 @@
     s.queues.forEach((q, f) => {
       for (let i = q.length - 1; i >= 0; i--) {
         q[i].pat -= dt;
-        if (q[i].pat <= 0) { s.events.push({ type: 'leave', floor: f + 1, vip: q[i].vip }); q.splice(i, 1); s.hearts--; s.lost++; }
+        if (q[i].pat <= 0) { s.events.push({ type: 'leave', floor: f + 1, vip: q[i].vip }); q.splice(i, 1); s.hearts--; s.lost++; s.lostBy[f]++; }
       }
     });
     if (s.hearts <= 0) { s.hearts = 0; s.phase = 'lost'; return; }
@@ -123,5 +123,12 @@
     return { exits: !!top && top.to === floor, canBoard: s.queues[floor - 1].length > 0 && s.cars.length - (top && top.to === floor ? 1 : 0) < capacity(s) };
   }
 
-  return { hold, posNow, dirNow, makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
+  // 가장 많이 떠나보낸 층: { floor, n } (없으면 null, 동률이면 낮은 층)
+  function worstFloor(s) {
+    let bf = 0, bn = 0;
+    s.lostBy.forEach((n, i) => { if (n > bn) { bn = n; bf = i + 1; } });
+    return bn ? { floor: bf, n: bn } : null;
+  }
+
+  return { worstFloor, hold, posNow, dirNow, makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
 });

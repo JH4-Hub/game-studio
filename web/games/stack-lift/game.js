@@ -160,7 +160,52 @@
     $('dnScore').textContent = T('score', s.score);
     $('dnNew').textContent = isNew ? T('newBest') : '';
     $('dnGap').textContent = !isNew && prev > n ? T('gap', prev - n + 1) : '';
+    const w = L.worstFloor(s);
+    $('dnWorst').textContent = w ? T('worst', w.floor, w.n) : T('noWorst'); $('dnToast').textContent = '';
     setTimeout(() => { $('doneOv').hidden = false; }, 500);
+  }
+
+  function drawCard() {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 400; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 400); bg.addColorStop(0, '#1d2b4f'); bg.addColorStop(1, '#0d1226');
+    g.fillStyle = bg; g.fillRect(0, 0, 600, 400);
+    // 건물 그림: 게임과 같은 층 색 5종(art.md) 띠 + 맨 아래 승강기 칸(art/car.svg 와 같은 모양)
+    const fl = P.floors, bx = 40, bw = 150, fh = 56, by = 60, font = 'system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    const FC = ['#ff6b6b', '#ffb14e', '#ffd166', '#4ade80', '#5aa9ff'];
+    for (let i = 0; i < fl; i++) {
+      const y = by + (fl - 1 - i) * fh; // 1층이 맨 아래
+      g.fillStyle = '#243659'; g.fillRect(bx, y, bw, fh - 4);
+      g.fillStyle = FC[i]; g.fillRect(bx, y, 10, fh - 4);
+      g.fillStyle = FC[i]; g.font = `bold 22px ${font}`; g.textAlign = 'left'; g.fillText(`${i + 1}층`, bx + 22, y + fh / 2 + 6);
+    }
+    const cy = by + (fl - 1) * fh + 2, cx = bx + bw - 66; // 칸은 맨 아래층 오른쪽에 선다 (층 글자와 안 겹치게)
+    // 둥근 사각형 (roundRect 를 안 쓴다: 구형 폰 브라우저에서 저장이 깨지지 않게)
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    g.fillStyle = '#6f7ea3'; rr(cx - 2, cy - 2, 56, 48, 10); g.fill();
+    g.fillStyle = s.phase === 'won' ? '#dfe6f6' : '#9aa6c4'; rr(cx, cy, 52, 44, 9); g.fill();
+    g.fillStyle = '#1b2a4a'; rr(cx + 6, cy + 5, 40, 8, 4); g.fill();
+    g.fillStyle = '#ffd166'; g.beginPath(); g.arc(cx + 16, cy + 9, 2.6, 0, 7); g.fill(); g.beginPath(); g.arc(cx + 36, cy + 9, 2.6, 0, 7); g.fill();
+    g.fillStyle = '#b5c1dd'; g.fillRect(cx + 6, cy + 16, 40, 24);
+    g.fillStyle = '#7d8db2'; g.fillRect(cx + 25, cy + 16, 2, 24);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = `bold 30px ${font}`; g.fillText(T('cardTitle'), 230, 80);
+    g.font = `bold 44px ${font}`; g.fillStyle = '#ffd23f'; g.fillText(T('cardDeliv', s.delivered), 230, 160);
+    g.font = `bold 28px ${font}`; g.fillStyle = '#fff'; g.fillText(T('cardChain', s.bestChain), 230, 215); g.fillText(T('cardScore', s.score), 230, 255);
+    g.font = `20px ${font}`; g.fillStyle = '#9fb3e8'; g.fillText(daily ? T('cardDate', todayKey) : T('cardNormal'), 230, 320);
+    g.fillText(s.phase === 'won' ? T('win') : T('lose'), 230, 352);
+    return c;
+  }
+  function cardBlob() { return new Promise((res) => drawCard().toBlob(res, 'image/png')); }
+  function toastCard(k) { $('dnToast').textContent = T(k); }
+  async function saveCard() {
+    try {
+      const b = await cardBlob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'stack-lift.png'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); toastCard('cardSaved');
+    } catch (e) { toastCard('cardFail'); }
+  }
+  async function copyCard() {
+    try { const b = await cardBlob(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toastCard('cardCopied'); }
+    catch (e) { toastCard('cardFail'); }
   }
 
   async function begin(isDaily) {
@@ -185,6 +230,7 @@
     $('door').textContent = T('open'); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
     $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
     $('startBtn').onclick = () => begin(false); $('dailyBtn').onclick = () => begin(true);
+    $('dnSave').textContent = T('saveCard'); $('dnCopy').textContent = T('copyCard'); $('dnSave').onclick = saveCard; $('dnCopy').onclick = copyCard;
     $('dnAgain').onclick = () => begin(false); $('dnDaily').onclick = () => begin(true);
     $('hold').textContent = T('hold'); $('hold').onclick = doHold;
     const press = (e) => { e.preventDefault(); doTap(); };

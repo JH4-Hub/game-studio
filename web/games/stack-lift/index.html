@@ -23,6 +23,9 @@
   .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
   .kit .btn.dailyb { margin-top:8px; background:var(--a2); color:#fff; }
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  .kit .cardbtns { display:flex; gap:8px; margin:6px 0 2px; }
+  .kit .cardbtns .btn { font-size:15px; min-height:46px; padding:10px 8px; background:#3d3270; color:var(--ink); box-shadow:0 4px 0 #0005; }
+  .kit .toast { min-height:1.4em; font-size:14px; margin:2px 0 4px; color:var(--a3); font-weight:800; text-align:center; }
   .kit details.howto summary, .kit details.howto p { font-size:15px; white-space:pre-line; }
   html.land .stage { padding-top:10px !important; } html.land .howto { max-height:130px; overflow:auto; }
   .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
@@ -53,7 +56,8 @@
 </div>
 <div class="overlay" id="doneOv" hidden>
   <div class="card">
-    <h2 id="dnTitle"></h2><p class="big" id="dnTotal"></p><p class="big" id="dnScore"></p><div class="newbest" id="dnNew"></div><p id="dnGap"></p>
+    <h2 id="dnTitle"></h2><p class="big" id="dnTotal"></p><p class="big" id="dnScore"></p><div class="newbest" id="dnNew"></div><p id="dnGap"></p><p id="dnWorst" class="big"></p>
+    <div class="cardbtns"><button class="btn ghost wide" id="dnSave"></button><button class="btn ghost wide" id="dnCopy"></button></div><p id="dnToast" class="toast"></p>
     <button class="btn a1 wide" id="dnAgain"></button>
     <button class="btn dailyb wide" id="dnDaily"></button>
   </div>
