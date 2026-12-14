@@ -42,6 +42,7 @@ window.TEXT = { ko: {
   result: (n, c) => `${n}명 배달 · 최고 ${c}연속 내림`,
   newBest: '🏆 새 기록!',
   gap: (n) => `최고 기록까지 ${n}명`,
+  nextLab: (f) => `다음 손님: ${f}층에서 →`,
   worst: (f, n) => `가장 많이 떠난 층: ${f}층 (${n}명) — 다음 판엔 ${f}층부터 보세요`,
   noWorst: '한 명도 안 떠났어요!',
   saveCard: '🖼 결과 카드 저장',

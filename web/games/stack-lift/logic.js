@@ -32,7 +32,14 @@
     const s = { P, seed, rand: makeRng(seed), t: 0, hearts: P.hearts, score: 0, delivered: 0, bestChain: 0,
       mt: 0, holdLeft: 0, holdUsed: false, cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: 1.2, cool: 0, nextId: 1,
       phase: 'play', events: [], lost: 0, lostBy: Array(P.floors).fill(0), taps: 0, wasted: 0, outageUntil: -1, outageDone: false };
+    s.next = drawNext(s);
     return s;
+  }
+  // 다음에 등장할 손님의 출발·도착 층을 미리 뽑아 둠 (화면 미리 보기용)
+  function drawNext(s) {
+    const P = s.P, from = Math.floor(s.rand() * P.floors);
+    let to = Math.floor(s.rand() * (P.floors - 1)); if (to >= from) to++;
+    return { from: from + 1, to: to + 1 };
   }
 
   // 정전까지 남은 초 (예고 구간 밖이면 0)
@@ -49,8 +56,8 @@
   }
 
   function spawn(s) {
-    const P = s.P, from = Math.floor(s.rand() * P.floors);
-    let to = Math.floor(s.rand() * (P.floors - 1)); if (to >= from) to++;
+    const P = s.P, nx = s.next, from = nx.from - 1, to = nx.to - 1;
+    s.next = drawNext(s);
     const vip = isVipTime(s) && s.rand() < P.vipChance;
     const q = s.queues[from];
     if (q.length >= P.queueMax) return; // 줄이 꽉 차면 못 섬
@@ -130,5 +137,5 @@
     return bn ? { floor: bf, n: bn } : null;
   }
 
-  return { worstFloor, hold, posNow, dirNow, makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
+  return { nextCustomer: (s) => s.next, worstFloor, hold, posNow, dirNow, makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
 });

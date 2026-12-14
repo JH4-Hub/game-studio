@@ -17,6 +17,35 @@
       <text x="${x}" y="${y + r * 0.38}" text-anchor="middle" font-size="${r * 1.1}" font-weight="900" fill="#1b1530" font-family="sans-serif">${p.to}</text>${badge}${extra || ''}</g>`;
   }
 
+  // 층마다 다른 음: 승강기가 층 한가운데를 지날 때 층 번호만큼 높아짐 (WebAudio 합성, 연속 내리기 땐 한 칸씩 더 위로)
+  let ac = null, lastPos = 1;
+  const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784];
+  function ping(i, vol) {
+    try {
+      if (localStorage.getItem('kit:muted') === '1') return;
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(SCALE[Math.min(SCALE.length - 1, i)], t);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + 0.2);
+    } catch (e) { /* 소리 없이 진행 */ }
+  }
+  // 다음 손님 미리 보기: 판 아래 카드 (글자 16px, 행선지 칩). 바뀔 때만 다시 그린다
+  let nextKey = '';
+  function showNext() {
+    const n = s.next, k = n ? n.from + '>' + n.to : '';
+    if (k === nextKey) return;
+    nextKey = k;
+    const box = $('nextBox');
+    box.hidden = !n;
+    if (n) box.innerHTML = `<span>${T('nextLab', n.from)}</span><span class="chip" style="background:${FC[n.to - 1]}">${n.to}</span>`;
+  }
+  function floorSound() {
+    const pos = L.posNow(s), a = Math.round(lastPos), b = Math.round(pos);
+    if (running && a !== b && s.holdLeft <= 0) ping(Math.max(a, b) - 1, 0.035);
+    lastPos = pos;
+  }
+
   function draw() {
     const pos = L.posNow(s), near = Math.round(pos), ready = Math.abs(pos - near) <= P.tolerance && s.cool <= 0;
     // 배경: 밤 건물 그림 (art/bg-night.svg), 못 불러오면 남색 바탕
@@ -110,6 +139,7 @@
     bounceT = s.t;
     r.out.forEach((p, i) => outs.push({ p, y: fy(r.floor) + 0, dir: i % 2 ? 1 : -1, until: s.t + 0.5 }));
     if (r.out.length) {
+      for (let k = 0; k < r.out.length; k++) setTimeout(() => ping(r.floor - 1 + k, 0.07), k * 90);
       J.sfx(r.chain > 1 ? 'up' : 'coin'); J.bump($('score'));
       say(180, y - 30, `+${r.points}`, '#ffd166');
       if (r.chain > 1) { say(180, y - 52, T('chain', r.chain), '#fff'); J.flash('#ffd16655'); }
@@ -144,7 +174,7 @@
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
     L.step(s, dt);
-    handleEvents(); draw();
+    handleEvents(); floorSound(); draw(); showNext();
     if (s.phase !== 'play') return finish();
     requestAnimationFrame(frame);
   }
@@ -213,7 +243,7 @@
     if (!begin.P) { const res = await fetch('balance.json', { cache: 'no-store' }); begin.P = L.paramsFrom(await res.json()); }
     P = begin.P;
     s = L.newRun(P, daily ? seedOf(todayKey) : (Math.random() * 2 ** 31) | 0);
-    flashes = []; outs = []; bounceT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    flashes = []; outs = []; lastPos = 1; bounceT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
     draw();
     const first = !J.load('played', false);

@@ -30,6 +30,9 @@
   html.land .stage { padding-top:10px !important; } html.land .howto { max-height:130px; overflow:auto; }
   .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
   .kit .overlay .logo { display:block; margin:0 auto 2px; filter:drop-shadow(0 4px 0 #0004); }
+  .nextBox { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 0; padding:12px 14px; font-size:16px; font-weight:800; color:var(--dim); }
+  .nextBox[hidden] { display:none; }
+  .nextBox .chip { flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#1b1530; font-size:20px; font-weight:900; border:3px solid #1b1530; box-shadow:0 3px 0 #0005; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -43,6 +46,7 @@
     <button class="btn door wide" id="door"></button>
     <button class="btn wide hold" id="hold"></button>
     <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+    <div class="card nextBox" id="nextBox" hidden></div>
   </div>
 </main>
 <div class="overlay" id="startOv">
