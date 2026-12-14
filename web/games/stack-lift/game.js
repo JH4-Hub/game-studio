@@ -43,7 +43,8 @@
     const cy = fy(pos) - 0;
     const cap = L.capacity(s), top = s.cars[s.cars.length - 1];
     g += `<image href="art/car.svg" x="148" y="${cy - 31}" width="64" height="52"/>`;
-    if (s.t < s.outageUntil) g += `<rect x="148" y="${cy - 31}" width="64" height="52" rx="10" fill="#555a6b" opacity=".6"/>`;
+    const wl = L.warnLeft(s);
+    if (s.t < s.outageUntil || (wl > 0 && Math.floor(s.t * 4) % 2 === 0)) g += `<rect x="148" y="${cy - 31}" width="64" height="52" rx="10" fill="#555a6b" opacity=".6"/>`;
     g += `<text x="180" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="${top ? FC[top.to - 1] : '#8a93ad'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${top ? top.to : '·'}</text>`;
     g += `<polygon points="${pos > 1 && L.dirAt(P, s.t) < 0 ? '180,' + (cy + 20) + ' 174,' + (cy + 13) + ' 186,' + (cy + 13) : '180,' + (cy - 20) + ' 174,' + (cy - 13) + ' 186,' + (cy - 13)}" fill="#ffd166" opacity=".85"/>`;
     // 타이밍 띠: 다가오는 층에서 띠가 줄어들다 문이 열리는 구간에 닿으면 '지금!'
@@ -72,6 +73,7 @@
       if (blocked) g += `<image href="art/plug.svg" x="296" y="${y - 12}" width="28" height="28"/>`;
     }
     g += `<text x="310" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#a7b4d6" font-family="sans-serif">${T('stack')}</text>`;
+    { const wl2 = L.warnLeft(s); if (wl2 > 0) g += `<text x="180" y="16" text-anchor="middle" font-size="17" font-weight="900" fill="#ffb14e" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('warnCount', Math.ceil(wl2))}</text>`; }
     // 짧은 팝업 글자 (img 가 있으면 아이콘)
     flashes = flashes.filter((f) => f.until > s.t);
     flashes.forEach((f) => {
@@ -102,6 +104,7 @@
       say(180, y - 30, `+${r.points}`, '#ffd166');
       if (r.chain > 1) { say(180, y - 52, T('chain', r.chain), '#fff'); J.flash('#ffd16655'); }
     }
+    if (r.perfect) say(180, y - 70, T('perfect'), '#4ade80');
     if (r.boarded) J.sfx('tap');
     if (r.full) { note(T('full')); J.sfx('error'); }
     else if (!r.out.length && !r.boarded) { note(T('nothing')); J.sfx('error'); }
@@ -111,6 +114,7 @@
     for (const e of s.events.splice(0)) {
       if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leave')); }
       if (e.type === 'vip') { note(T('vipNote')); J.sfx('up'); }
+      if (e.type === 'warn') { note(T('warnNote')); J.sfx('error'); }
       if (e.type === 'outage') { note(T('outageNote')); J.sfx('lose'); J.flash('#00000066'); }
       if (e.type === 'power') { note(T('powerNote')); J.sfx('up'); }
     }

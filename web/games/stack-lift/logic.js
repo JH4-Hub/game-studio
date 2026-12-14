@@ -35,6 +35,8 @@
     return s;
   }
 
+  // 정전까지 남은 초 (예고 구간 밖이면 0)
+  function warnLeft(s) { const l = s.P.blackoutAt - s.t; return !s.outageDone && l > 0 && l <= s.P.warnLen ? l : 0; }
   function capacity(s) { return s.t < s.outageUntil ? s.P.blackoutCap : s.P.capacity; }
   function isVipTime(s) { return s.t >= s.P.vipAt; }
   function spawnGap(s) { // 시간이 갈수록 촘촘해짐
@@ -57,6 +59,7 @@
     if (s.phase !== 'play') return;
     const P = s.P;
     s.t += dt; s.cool = Math.max(0, s.cool - dt);
+    if (!s.outageDone && !s.warned && s.t >= P.blackoutAt - P.warnLen) { s.warned = true; s.events.push({ type: 'warn' }); }
     if (!s.outageDone && s.t >= P.blackoutAt) { s.outageDone = true; s.outageUntil = s.t + P.blackoutLen; s.events.push({ type: 'outage' }); }
     if (s.outageUntil > 0 && s.t >= s.outageUntil && !s.outageEnded) { s.outageEnded = true; s.events.push({ type: 'power' }); }
     if (s.t >= s.P.vipAt && !s.vipAnnounced) { s.vipAnnounced = true; s.events.push({ type: 'vip' }); }
@@ -94,6 +97,7 @@
     if (q.length && s.cars.length < capacity(s)) { r.boarded = q.shift(); s.cars.push(r.boarded); }
     else if (q.length) r.full = true;
     if (!r.out.length && !r.boarded) s.wasted++;
+    else if (Math.abs(pos - floor) <= P.centerTol) { r.perfect = true; r.points += P.perfectPoints; s.score += P.perfectPoints; s.perfects = (s.perfects || 0) + 1; }
     return r;
   }
 
@@ -103,5 +107,5 @@
     return { exits: !!top && top.to === floor, canBoard: s.queues[floor - 1].length > 0 && s.cars.length - (top && top.to === floor ? 1 : 0) < capacity(s) };
   }
 
-  return { makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, spawnGap };
+  return { makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap };
 });

@@ -76,6 +76,9 @@
   "vipAt": 60,
   "blackoutAt": 120,
   "blackoutLen": 20,
+  "warnLen": 10,
+  "centerTol": 0.1,
+  "perfectPoints": 2,
   "points": 10,
   "vipPoints": 20,
   "chainBonus": 5
