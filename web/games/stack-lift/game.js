@@ -46,6 +46,22 @@
     if (s.t < s.outageUntil) g += `<rect x="148" y="${cy - 31}" width="64" height="52" rx="10" fill="#555a6b" opacity=".6"/>`;
     g += `<text x="180" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="${top ? FC[top.to - 1] : '#8a93ad'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${top ? top.to : '·'}</text>`;
     g += `<polygon points="${pos > 1 && L.dirAt(P, s.t) < 0 ? '180,' + (cy + 20) + ' 174,' + (cy + 13) + ' 186,' + (cy + 13) : '180,' + (cy - 20) + ' 174,' + (cy - 13) + ' 186,' + (cy - 13)}" fill="#ffd166" opacity=".85"/>`;
+    // 타이밍 띠: 다가오는 층에서 띠가 줄어들다 문이 열리는 구간에 닿으면 '지금!'
+    {
+      const dr = L.dirAt(P, s.t), nf = dr > 0 ? Math.ceil(pos - 1e-9) : Math.floor(pos + 1e-9), d = Math.abs(pos - nf);
+      if (nf >= 1 && nf <= P.floors && d <= 1 && d > P.tolerance) {
+        const k = (d - P.tolerance) / (1 - P.tolerance), w = 64 * k + 4;
+        g += `<rect x="${180 - w / 2}" y="${fy(nf) + 14}" width="${w}" height="6" rx="3" fill="#ffd166" opacity="${0.35 + 0.5 * (1 - k)}"/>`;
+      } else if (ready) {
+        g += `<rect x="148" y="${fy(near) + 14}" width="64" height="6" rx="3" fill="#4ade80"/><text x="180" y="${fy(near) - 34}" text-anchor="middle" font-size="16" font-weight="900" fill="#4ade80" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('now')}</text>`;
+      }
+    }
+    // 목표 강조: 맨 위 손님이 내릴 층 테두리 깜빡 (첫 하차 전엔 더 크게)
+    if (top && s.phase === 'play') {
+      const strong = s.delivered === 0, on = Math.floor(s.t * 3) % 2 === 0;
+      g += `<rect x="2" y="${fy(top.to) - 27}" width="356" height="52" rx="8" fill="none" stroke="${FC[top.to - 1]}" stroke-width="${strong ? 4 : 2}" opacity="${on ? (strong ? 0.95 : 0.5) : 0.15}"/>`;
+      if (strong) g += `<text x="8" y="${fy(top.to) - 31}" font-size="15" font-weight="800" fill="${FC[top.to - 1]}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('goal', top.to)}</text>`;
+    }
     if (ready) g += `<rect x="146" y="${fy(near) - 26}" width="68" height="54" rx="8" fill="none" stroke="#ffd166" stroke-width="3" opacity=".9"/>`;
     // 승강기 안 쌓임(오른쪽 패널): 맨 위가 먼저 내림
     g += `<rect x="268" y="30" width="84" height="${4 * 54 + 8}" rx="10" fill="#0f1830" stroke="#33466b" stroke-width="2"/>`;
