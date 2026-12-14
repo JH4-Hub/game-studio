@@ -16,6 +16,8 @@
   .finger { position:absolute; font-size:40px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
   @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
   .kit .btn.door { background:var(--a3); color:#1b1530; font-size:24px; min-height:68px; }
+  .kit .btn.hold { background:var(--a2); color:#0d1830; font-size:16px; min-height:44px; margin-top:6px; }
+  .kit .btn.hold:disabled { background:#3a4a6b; color:var(--dim); box-shadow:none; }
   .kit .overlay h2 { font-size:28px; } .kit .overlay .big { font-size:17px; font-weight:700; }
   .kit .overlay .hint { white-space:pre-line; font-size:15px; text-align:left; }
   .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
@@ -36,6 +38,7 @@
   <div class="zone-side">
     <div class="msg" id="msg">&nbsp;</div>
     <button class="btn door wide" id="door"></button>
+    <button class="btn wide hold" id="hold"></button>
     <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
   </div>
 </main>

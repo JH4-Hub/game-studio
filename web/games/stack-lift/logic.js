@@ -30,7 +30,7 @@
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, hearts: P.hearts, score: 0, delivered: 0, bestChain: 0,
-      cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: 1.2, cool: 0, nextId: 1,
+      mt: 0, holdLeft: 0, holdUsed: false, cars: [], queues: Array.from({ length: P.floors }, () => []), nextSpawn: 1.2, cool: 0, nextId: 1,
       phase: 'play', events: [], lost: 0, taps: 0, wasted: 0, outageUntil: -1, outageDone: false };
     return s;
   }
@@ -62,7 +62,8 @@
   function step(s, dt) {
     if (s.phase !== 'play') return;
     const P = s.P;
-    s.t += dt; s.cool = Math.max(0, s.cool - dt);
+    s.t += dt; if (s.holdLeft > 0) { s.holdLeft = Math.max(0, s.holdLeft - dt); if (s.holdLeft === 0) s.events.push({ type: 'holdEnd' }); } else s.mt += dt;
+    s.cool = Math.max(0, s.cool - dt);
     if (!s.outageDone && !s.warned && s.t >= P.blackoutAt - P.warnLen) { s.warned = true; s.events.push({ type: 'warn' }); }
     if (!s.outageDone && s.t >= P.blackoutAt) { s.outageDone = true; s.outageUntil = s.t + P.blackoutLen; s.events.push({ type: 'outage' }); }
     if (s.outageUntil > 0 && s.t >= s.outageUntil && !s.outageEnded) { s.outageEnded = true; s.events.push({ type: 'power' }); }
@@ -87,7 +88,7 @@
     const P = s.P;
     s.taps++;
     if (s.cool > 0) return { ok: false, why: 'cool' };
-    const pos = posAt(P, s.t), floor = Math.round(pos);
+    const pos = posAt(P, s.mt), floor = Math.round(pos);
     if (Math.abs(pos - floor) > P.tolerance) { s.wasted++; return { ok: false, why: 'between' }; }
     s.cool = P.cooldown;
     const r = { ok: true, floor, out: [], boarded: null, points: 0 };
@@ -108,11 +109,19 @@
     return r;
   }
 
+  // 잠깐 멈춤: 판당 한 번, P.holdLen 초 동안 승강기가 지금 자리에 멈춤 (손님 참을성은 계속 닳음)
+  function hold(s) {
+    if (s.phase !== 'play' || s.holdUsed || s.holdLeft > 0) return false;
+    s.holdUsed = true; s.holdLeft = s.P.holdLen; return true;
+  }
+  function posNow(s) { return posAt(s.P, s.mt); }
+  function dirNow(s) { return dirAt(s.P, s.mt); }
+
   // 지금 문을 열면 어떻게 되는지 (화면 미리보기용)
   function peek(s, floor) {
     const top = s.cars[s.cars.length - 1];
     return { exits: !!top && top.to === floor, canBoard: s.queues[floor - 1].length > 0 && s.cars.length - (top && top.to === floor ? 1 : 0) < capacity(s) };
   }
 
-  return { makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
+  return { hold, posNow, dirNow, makeRng, paramsFrom, posAt, dirAt, newRun, step, tap, peek, capacity, warnLeft, spawnGap, rushLeft, rushWarnLeft };
 });

@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const FC = ['#ff6b6b', '#ffb14e', '#ffd166', '#4ade80', '#5aa9ff']; // 층별 색
   const fy = (f) => 254 - (f - 1) * 54;
-  let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), todayKey = '', fingerOn = false, noteT = 0, flashes = [];
+  let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), todayKey = '', fingerOn = false, noteT = 0, flashes = [], bounceT = -9, outs = [];
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
 
@@ -18,7 +18,7 @@
   }
 
   function draw() {
-    const pos = L.posAt(P, s.t), near = Math.round(pos), ready = Math.abs(pos - near) <= P.tolerance && s.cool <= 0;
+    const pos = L.posNow(s), near = Math.round(pos), ready = Math.abs(pos - near) <= P.tolerance && s.cool <= 0;
     // 배경: 밤 건물 그림 (art/bg-night.svg), 못 불러오면 남색 바탕
     let g = `<rect width="360" height="300" fill="#1d2a44"/><image href="art/bg-night.svg" x="0" y="0" width="360" height="300" preserveAspectRatio="none"/>`;
     // 층 바닥선·층 번호
@@ -42,14 +42,18 @@
     // 승강기 칸 (art/car.svg). 정전 중엔 회색 덮개
     const cy = fy(pos) - 0;
     const cap = L.capacity(s), top = s.cars[s.cars.length - 1];
-    g += `<image href="art/car.svg" x="148" y="${cy - 31}" width="64" height="52"/>`;
+    const bk = s.t - bounceT, bw = bk >= 0 && bk < 0.25 ? Math.sin(bk / 0.25 * Math.PI) : 0;
+    g += `<image href="art/car.svg" x="${148 - 4 * bw}" y="${cy - 31 - 3 * bw}" width="${64 + 8 * bw}" height="${52 + 6 * bw}"/>`;
+    outs = outs.filter((o) => o.until > s.t);
+    outs.forEach((o) => { const k = 1 - (o.until - s.t) / 0.5; g += `<g opacity="${1 - k}">${person(180 + o.dir * (30 + 60 * k), o.y - 20 * Math.sin(k * Math.PI) - 4, o.p, 12)}</g>`; });
+    if (s.holdLeft > 0) g += `<rect x="146" y="${cy - 33}" width="68" height="56" rx="10" fill="none" stroke="#5aa9ff" stroke-width="3" stroke-dasharray="6 4"/>`;
     const wl = L.warnLeft(s);
     if (s.t < s.outageUntil || (wl > 0 && Math.floor(s.t * 4) % 2 === 0)) g += `<rect x="148" y="${cy - 31}" width="64" height="52" rx="10" fill="#555a6b" opacity=".6"/>`;
     g += `<text x="180" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="${top ? FC[top.to - 1] : '#8a93ad'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${top ? top.to : '·'}</text>`;
-    g += `<polygon points="${pos > 1 && L.dirAt(P, s.t) < 0 ? '180,' + (cy + 20) + ' 174,' + (cy + 13) + ' 186,' + (cy + 13) : '180,' + (cy - 20) + ' 174,' + (cy - 13) + ' 186,' + (cy - 13)}" fill="#ffd166" opacity=".85"/>`;
+    g += `<polygon points="${pos > 1 && L.dirNow(s) < 0 ? '180,' + (cy + 20) + ' 174,' + (cy + 13) + ' 186,' + (cy + 13) : '180,' + (cy - 20) + ' 174,' + (cy - 13) + ' 186,' + (cy - 13)}" fill="#ffd166" opacity=".85"/>`;
     // 타이밍 띠: 다가오는 층에서 띠가 줄어들다 문이 열리는 구간에 닿으면 '지금!'
     {
-      const dr = L.dirAt(P, s.t), nf = dr > 0 ? Math.ceil(pos - 1e-9) : Math.floor(pos + 1e-9), d = Math.abs(pos - nf);
+      const dr = L.dirNow(s), nf = dr > 0 ? Math.ceil(pos - 1e-9) : Math.floor(pos + 1e-9), d = Math.abs(pos - nf);
       if (nf >= 1 && nf <= P.floors && d <= 1 && d > P.tolerance) {
         const k = (d - P.tolerance) / (1 - P.tolerance), w = 64 * k + 4;
         g += `<rect x="${180 - w / 2}" y="${fy(nf) + 14}" width="${w}" height="6" rx="3" fill="#ffd166" opacity="${0.35 + 0.5 * (1 - k)}"/>`;
@@ -103,6 +107,8 @@
     const r = L.tap(s);
     if (!r.ok) { if (r.why === 'between') { J.sfx('error'); note(T('between')); } return; }
     const y = fy(r.floor);
+    bounceT = s.t;
+    r.out.forEach((p, i) => outs.push({ p, y: fy(r.floor) + 0, dir: i % 2 ? 1 : -1, until: s.t + 0.5 }));
     if (r.out.length) {
       J.sfx(r.chain > 1 ? 'up' : 'coin'); J.bump($('score'));
       say(180, y - 30, `+${r.points}`, '#ffd166');
@@ -114,7 +120,14 @@
     else if (!r.out.length && !r.boarded) { note(T('nothing')); J.sfx('error'); }
   }
 
+  function doHold() {
+    if (!running) return;
+    if (L.hold(s)) { J.sfx('up'); note(T('holdNote')); J.flash('#5aa9ff44'); updHold(); }
+  }
+  function updHold() { const b = $('hold'); b.disabled = s.holdUsed; b.textContent = s.holdLeft > 0 ? T('holdOn', Math.ceil(s.holdLeft)) : s.holdUsed ? T('holdUsed') : T('hold'); }
+
   function handleEvents() {
+    updHold();
     for (const e of s.events.splice(0)) {
       if (e.type === 'leave') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(100, fy(e.floor) - 24, '', '#ff6b6b', 'art/angry.svg'); note(T('leave')); }
       if (e.type === 'vip') { note(T('vipNote')); J.sfx('up'); }
@@ -155,7 +168,7 @@
     if (!begin.P) { const res = await fetch('balance.json', { cache: 'no-store' }); begin.P = L.paramsFrom(await res.json()); }
     P = begin.P;
     s = L.newRun(P, daily ? seedOf(todayKey) : (Math.random() * 2 ** 31) | 0);
-    flashes = []; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    flashes = []; outs = []; bounceT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
     draw();
     const first = !J.load('played', false);
@@ -173,10 +186,11 @@
     $('dnAgain').textContent = T('again'); $('dnDaily').textContent = T('daily');
     $('startBtn').onclick = () => begin(false); $('dailyBtn').onclick = () => begin(true);
     $('dnAgain').onclick = () => begin(false); $('dnDaily').onclick = () => begin(true);
+    $('hold').textContent = T('hold'); $('hold').onclick = doHold;
     const press = (e) => { e.preventDefault(); doTap(); };
     $('door').addEventListener('pointerdown', press);
     $('boardwrap').addEventListener('pointerdown', press);
-    addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); doTap(); } });
+    addEventListener('keydown', (e) => { if (e.code === 'KeyH') doHold(); if (e.code === 'Space') { e.preventDefault(); doTap(); } });
     // 시작 화면 뒤에 보이는 빈 건물
     fetch('balance.json').then((r) => r.json()).then((b) => { P = L.paramsFrom(b); s = L.newRun(P, 1); draw(); });
   }

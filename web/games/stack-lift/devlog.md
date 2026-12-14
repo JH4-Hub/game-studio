@@ -19,3 +19,7 @@
 ## 0.4 (보류 반영)
 - 선택한 개선 2개: ① 90초에 '러시 타임' 10초 — 손님 등장 간격 절반(rushMul 2), 5초 전부터 주황 '러시까지 N초' 예고, 중에는 빨간 테두리+카운트다운. ② 판 왼쪽 위에 '최고 연속 N' 실시간 표시.
 - logic.js: rushLeft·rushWarnLeft·이벤트(rushWarn/rush/rushEnd), spawnGap 에 반영. balance.json fixed 에 rushAt·rushLen·rushWarn·rushMul. 테스트 95/95.
+
+## 0.5 (보류 반영)
+- 선택한 개선 2개: ① '⏸ 잠깐 멈춤' 버튼(키 H) — 판당 한 번, 2초 동안 승강기가 그 자리에 멈춤(손님 참을성은 계속 닳음). ② 탭이 먹으면 승강기 칸이 살짝 튕기고, 내린 손님이 좌우로 튀어 나가며 사라짐.
+- logic.js: 승강기 움직임 시간 mt 를 따로 둠(멈춤 중엔 안 흐름), hold/posNow/dirNow, holdEnd 이벤트. balance.json fixed 에 holdLen. 테스트 95/95.
