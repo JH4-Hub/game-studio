@@ -21,6 +21,7 @@
     let g = `<line x1="${x - 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3"/><line x1="${x + 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3" opacity="0"/>`;
     const ok = h >= L.goldAt(s);
     if (ok) g += `<ellipse cx="${x}" cy="${y - 4}" rx="38" ry="10" fill="#ffd166" opacity=".35"/>`;
+    g += `<rect x="${x - 50}" y="${y - 32}" width="100" height="19" rx="8" fill="#1b1530" opacity=".55"/>`; // 라벨 뒤 어두운 바탕: 금색 선과 겹쳐도 읽힘 (선은 비쳐 보이게)
     g += `<text x="${x}" y="${y - 18}" text-anchor="middle" font-size="14" font-weight="900" fill="${ok ? '#ffd166' : '#9fb0d0'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T(ok ? 'goldOk' : 'goldLow')}</text>`;
     g += `<g transform="translate(${wob} ${-bw})">`;
     g += `<image href="art/bucket.svg" x="${x - 32}" y="${y - 12}" width="64" height="58"/>`;
@@ -55,10 +56,12 @@
     fx.forEach((f) => { const k = (s.t - f.t0) / 0.9; g += `<text x="${f.x}" y="${f.y - 30 * k}" text-anchor="middle" font-size="18" font-weight="900" fill="${f.color}" stroke="#1b1530" stroke-width="4" paint-order="stroke" opacity="${1 - k * k}" font-family="sans-serif">${f.text}</text>`; });
     if (warn > 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('rainWarn', Math.ceil(warn))}</text>`;
     if (s.bottomT > 0.2) g += `<rect x="0" y="0" width="360" height="300" fill="none" stroke="#ff4d4d" stroke-width="6" opacity="${0.4 + 0.4 * Math.sin(s.t * 14)}"/>`;
-    $('board').innerHTML = g;
     $('score').textContent = T('score', s.score);
     $('hearts').textContent = T('spills', s.spills, P.maxSpills);
-    $('timeLab').textContent = T('timeLeft', Math.max(0, Math.ceil(P.duration - s.t)));
+    const left = Math.max(0, Math.ceil(P.duration - s.t));
+    const tl = $('timeLab'); tl.textContent = T('timeLeft', left); tl.style.color = left <= 30 ? (Math.floor(s.t * 2) % 2 ? '#ff6b6b' : '#ffd166') : ''; tl.style.fontWeight = left <= 30 ? '900' : '';
+    if (s.t < 4) g2 = `<g opacity="${Math.min(1, (4 - s.t) * 2)}"><rect x="30" y="76" width="300" height="30" rx="15" fill="#1b1530" opacity=".85"/><text x="180" y="97" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('practice')}</text></g>`; else g2 = '';
+    $('board').innerHTML = g + g2;
     [0, 1].forEach((i) => { const b = $(i ? 'br' : 'bl'); b.disabled = s.cool[i] > 0; b.textContent = s.cool[i] > 0 ? T('cool', s.cool[i]) : T(i ? 'right' : 'left'); });
   }
 
@@ -87,7 +90,8 @@
       if (e.type === 'end') finish();
     }
   }
-  let warned = false, goldWarned = false;
+  let g2 = '';
+  let warned = false, goldWarned = false, lastWarned = false;
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
@@ -95,6 +99,7 @@
     L.step(s, dt);
     if (!warned && L.rainWarnLeft(s) > 0 && before === 0) { warned = true; note(T('rainWarnNote')); J.sfx('error'); }
     if (!goldWarned && s.t >= (P.goldRiseAt || 60) && P.goldRise > 0) { goldWarned = true; note(T('goldRising')); J.sfx('up'); }
+    if (!lastWarned && s.t >= P.duration - 30) { lastWarned = true; note(T('lastWarn')); J.sfx('error'); J.flash('#ff6b6b33'); }
     if (s.bottomT > 0.2 && noteT <= 0) note(T('bottomWarn'));
     handle(s.events);
     if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
@@ -119,7 +124,7 @@
   function begin(isDaily) {
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newRun(P, seed); fx = []; pours = []; warned = false; goldWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    s = L.newRun(P, seed); fx = []; pours = []; warned = false; goldWarned = false; lastWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
     if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 6000); }
     running = true; lastTs = performance.now(); requestAnimationFrame(frame);

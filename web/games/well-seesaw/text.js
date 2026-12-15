@@ -19,6 +19,8 @@ window.TEXT = { ko: {
   coin: (p) => `+${p}`,
   combo: (n) => `${n}연속 금화!`,
   miss: '금화 놓침',
+  practice: '★ 금색 선 위로 올라온 두레박만 금화를 받아요',
+  lastWarn: '🔥 막판 30초! 끝까지 버텨요',
   goldOk: '★ 금화 OK',
   goldLow: '▲ 더 올려요',
   goldRising: '⬆️ 금화 선이 올라가요!',
