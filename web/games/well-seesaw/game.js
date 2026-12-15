@@ -19,6 +19,9 @@
     const wy = y + 30 - 34 * full;
     const stones = Math.floor(load / P.stoneW); // 표시용: 무게의 3분의 1 정도를 돌로
     let g = `<line x1="${x - 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3"/><line x1="${x + 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3" opacity="0"/>`;
+    const ok = h >= L.goldAt(s);
+    if (ok) g += `<ellipse cx="${x}" cy="${y - 4}" rx="38" ry="10" fill="#ffd166" opacity=".35"/>`;
+    g += `<text x="${x}" y="${y - 18}" text-anchor="middle" font-size="14" font-weight="900" fill="${ok ? '#ffd166' : '#9fb0d0'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T(ok ? 'goldOk' : 'goldLow')}</text>`;
     g += `<g transform="translate(${wob} ${-bw})">`;
     g += `<image href="art/bucket.svg" x="${x - 32}" y="${y - 12}" width="64" height="58"/>`;
     g += `<clipPath id="wc${lane}"><path d="M${x - 25} ${y - 4} L${x - 20} ${y + 33} Q${x} ${y + 39} ${x + 20} ${y + 33} L${x + 25} ${y - 4} Z"/></clipPath>`;
@@ -29,11 +32,11 @@
   }
 
   function draw() {
-    const gy = yOf(P.goldH), warn = L.rainWarnLeft(s), rain = L.rainActive(s);
+    const gy = yOf(L.goldAt(s)), warn = L.rainWarnLeft(s), rain = L.rainActive(s);
     let g = `<image href="art/bg-well.svg" x="0" y="0" width="360" height="300"/>`;
     if (rain) g += `<rect width="360" height="300" fill="#2a2036" opacity=".6"/>`;
     g += `<rect x="40" y="${yOf(0.04)}" width="280" height="12" fill="#3b78c4" opacity=".7"/>`;
-    g += `<rect x="40" y="${gy - 1}" width="280" height="3" fill="#ffd166"/><text x="316" y="${gy - 5}" text-anchor="end" font-size="12" font-weight="900" fill="#ffd166" font-family="sans-serif">★ 금화 선</text>`;
+    g += `<rect x="40" y="${gy - 1}" width="280" height="3" fill="#ffd166"/><text x="180" y="${gy - 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">★ 금화 선</text>`;
     // 도르래
     g += `<circle cx="180" cy="22" r="14" fill="#c9b27a" stroke="#1b1530" stroke-width="3"/><circle cx="180" cy="22" r="4" fill="#1b1530"/>`;
     g += `<line x1="${BX[0] - 24}" y1="${yOf(L.heightOf(s, 0)) - 8}" x2="166" y2="22" stroke="#c9b27a" stroke-width="3"/><line x1="${BX[1] + 24}" y1="${yOf(L.heightOf(s, 1)) - 8}" x2="194" y2="22" stroke="#c9b27a" stroke-width="3"/>`;
@@ -76,7 +79,7 @@
         const [px, py] = screenXY(x, y); J.burst(px, py, '#ffd166', 10);
         if (e.combo >= 3) { say(180, 120, T('combo', e.combo), '#fff'); J.flash('#ffd16633'); }
       }
-      if (e.type === 'coinMiss') { J.sfx('error'); say(x, yOf(P.goldH) - 6, T('miss'), '#ff8a8a'); note(T('missLow')); }
+      if (e.type === 'coinMiss') { J.sfx('error'); say(x, yOf(L.goldAt(s)) - 6, T('miss'), '#ff8a8a'); note(T('missLow')); }
       if (e.type === 'catch') J.sfx('tap');
       if (e.type === 'spill') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(x, y, T('spill'), '#ff6b6b'); note(T('spill')); }
       if (e.type === 'rain') { note(T('rainNote')); J.sfx('lose'); J.flash('#ffffff33'); }
@@ -84,13 +87,14 @@
       if (e.type === 'end') finish();
     }
   }
-  let warned = false;
+  let warned = false, goldWarned = false;
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
     const before = L.rainWarnLeft(s);
     L.step(s, dt);
     if (!warned && L.rainWarnLeft(s) > 0 && before === 0) { warned = true; note(T('rainWarnNote')); J.sfx('error'); }
+    if (!goldWarned && s.t >= (P.goldRiseAt || 60) && P.goldRise > 0) { goldWarned = true; note(T('goldRising')); J.sfx('up'); }
     if (s.bottomT > 0.2 && noteT <= 0) note(T('bottomWarn'));
     handle(s.events);
     if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
@@ -115,7 +119,7 @@
   function begin(isDaily) {
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newRun(P, seed); fx = []; pours = []; warned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    s = L.newRun(P, seed); fx = []; pours = []; warned = false; goldWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
     if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 6000); }
     running = true; lastTs = performance.now(); requestAnimationFrame(frame);

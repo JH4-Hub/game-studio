@@ -34,6 +34,12 @@
       stoneRainAt: P.rainAt, rainDone: false, rainLeft: 0, rainSpawned: 0, phase: 'play', events: [], why: '' };
   }
 
+  // 금화 선: 1분 이후 조금씩 올라감
+  function goldAt(s) {
+    const P = s.P, a = P.goldRiseAt == null ? 60 : P.goldRiseAt, r = P.goldRise || 0;
+    const k = Math.max(0, Math.min(1, (s.t - a) / Math.max(1, P.duration - a)));
+    return P.goldH + r * k;
+  }
   function rainWarnLeft(s) { const l = s.stoneRainAt - s.t; return !s.rainDone && l > 0 && l <= s.P.rainWarn ? l : 0; }
   function rainActive(s) { return s.rainLeft > 0; }
 
@@ -102,7 +108,7 @@
       if (fall(s, it)) { keep.push(it); continue; }
       const h = heightOf(s, it.lane);
       if (it.kind === 'coin') {
-        if (h >= P.goldH) {
+        if (h >= goldAt(s)) {
           s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo); s.coins++;
           const pts = P.coinPoints + P.comboPoints * Math.min(s.combo - 1, P.comboCap);
           s.score += pts; s.events.push({ type: 'coin', lane: it.lane, pts, combo: s.combo });
@@ -127,5 +133,5 @@
     if (s.phase === 'play' && s.t >= P.duration) { s.phase = 'won'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, rainActive, spawnGap };
+  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, rainActive, goldAt, spawnGap };
 });

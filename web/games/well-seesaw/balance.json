@@ -12,7 +12,7 @@
  },
  "fixed": {
   "duration": 120, "grace": 4, "cap": 6, "waterW": 1, "stoneW": 3, "maxSpills": 3,
-  "goldH": 0.6, "topH": 1.1, "spring": 60, "damp": 5, "bottomX": 0.96, "bottomGrace": 1.2,
+  "goldH": 0.6, "goldRise": 0.12, "goldRiseAt": 60, "topH": 1.1, "spring": 60, "damp": 5, "bottomX": 0.96, "bottomGrace": 1.2,
   "coinPoints": 10, "comboPoints": 2, "comboCap": 10,
   "rainAt": 40, "rainWarn": 4, "rainLen": 4, "rainCount": 8
  },
