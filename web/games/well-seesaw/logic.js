@@ -31,7 +31,7 @@
   function newRun(P, seed) {
     return { P, seed, rand: makeRng(seed), t: 0, x: 0, v: 0, load: [0, 0], cool: [0, 0], items: [], nextId: 1,
       nextSpawn: P.grace, score: 0, coins: 0, combo: 0, bestCombo: 0, spills: 0, bottomT: 0, missed: 0, missedCoins: 0,
-      stoneRainAt: P.rainAt, rainDone: false, rainLeft: 0, rainSpawned: 0, phase: 'play', events: [], why: '' };
+      stoneRainAt: P.rainAt, rainDone: false, rainLeft: 0, rainSpawned: 0, pairAt: P.pairAt == null ? 80 : P.pairAt, pairWavesLeft: -1, pairNext: 0, pairDone: false, phase: 'play', events: [], why: '' };
   }
 
   // 금화 선: 1분 이후 조금씩 올라감
@@ -41,6 +41,7 @@
     return P.goldH + r * k;
   }
   function rainWarnLeft(s) { const l = s.stoneRainAt - s.t; return !s.rainDone && l > 0 && l <= s.P.rainWarn ? l : 0; }
+  function pairWarnLeft(s) { const l = s.pairAt - s.t; return !s.pairDone && s.pairWavesLeft < 0 && l > 0 && l <= (s.P.pairWarn || 3) ? l : 0; }
   function rainActive(s) { return s.rainLeft > 0; }
 
   function pickKind(s) {
@@ -101,6 +102,17 @@
       if (s.rainLeft <= 0) s.events.push({ type: 'rainEnd' });
     }
 
+    // 짝 낙하: 양쪽에 동시에 (한쪽 돌, 반대쪽 물방울) 몇 번 연달아
+    if (!s.pairDone && s.pairWavesLeft < 0 && s.t >= s.pairAt) { s.pairWavesLeft = P.pairWaves || 4; s.pairNext = 0; s.pairIdx = 0; s.events.push({ type: 'pair' }); }
+    if (s.pairWavesLeft > 0) {
+      s.pairNext -= dt;
+      if (s.pairNext <= 0) {
+        const a = s.pairIdx % 2; spawn(s, 'stone', a); spawn(s, 'water', 1 - a); s.pairIdx++;
+        s.pairWavesLeft--; s.pairNext += P.pairGap || 1.1;
+        if (s.pairWavesLeft <= 0) { s.pairDone = true; s.events.push({ type: 'pairEnd' }); }
+      }
+    }
+
     // 낙하 + 닿음
     const keep = [];
     for (const it of s.items) {
@@ -133,5 +145,5 @@
     if (s.phase === 'play' && s.t >= P.duration) { s.phase = 'won'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, rainActive, goldAt, spawnGap };
+  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, pairWarnLeft, rainActive, goldAt, spawnGap };
 });

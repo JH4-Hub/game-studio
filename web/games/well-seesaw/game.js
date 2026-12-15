@@ -54,6 +54,9 @@
     pours.forEach((o) => { const k = 1 - (o.until - s.t) / 0.4, x = BX[o.lane], y = yOf(o.h); g += `<rect x="${x - 6 + (o.lane ? 24 : -24)}" y="${y}" width="10" height="${40 + 60 * k}" fill="#7cc4ff" opacity="${0.8 - 0.6 * k}"/>`; });
     fx = fx.filter((f) => f.until > s.t);
     fx.forEach((f) => { const k = (s.t - f.t0) / 0.9; g += `<text x="${f.x}" y="${f.y - 30 * k}" text-anchor="middle" font-size="18" font-weight="900" fill="${f.color}" stroke="#1b1530" stroke-width="4" paint-order="stroke" opacity="${1 - k * k}" font-family="sans-serif">${f.text}</text>`; });
+    const pw = L.pairWarnLeft(s);
+    if (pw > 0 && warn <= 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('pairWarn', Math.ceil(pw))}</text>`;
+    if (s.t - bigT < 1.6) { const k = (s.t - bigT) / 1.6; g += `<text x="180" y="150" text-anchor="middle" font-size="${34 + 8 * Math.sin(Math.min(1, k * 3) * Math.PI)}" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="5" paint-order="stroke" opacity="${1 - k * k}" font-family="sans-serif">${T('recordNow')}</text>`; }
     if (warn > 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('rainWarn', Math.ceil(warn))}</text>`;
     if (s.bottomT > 0.2) g += `<rect x="0" y="0" width="360" height="300" fill="none" stroke="#ff4d4d" stroke-width="6" opacity="${0.4 + 0.4 * Math.sin(s.t * 14)}"/>`;
     $('score').textContent = T('score', s.score);
@@ -86,12 +89,14 @@
       if (e.type === 'catch') J.sfx('tap');
       if (e.type === 'spill') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(x, y, T('spill'), '#ff6b6b'); note(T('spill')); }
       if (e.type === 'rain') { note(T('rainNote')); J.sfx('lose'); J.flash('#ffffff33'); }
+      if (e.type === 'pair') { note(T('pairNote')); J.sfx('lose'); J.flash('#ffffff33'); }
+      if (e.type === 'pairEnd') { note(T('pairEnd')); J.sfx('coin'); }
       if (e.type === 'rainEnd') { note(T('rainEnd')); J.sfx('coin'); }
       if (e.type === 'end') finish();
     }
   }
   let g2 = '';
-  let warned = false, goldWarned = false, lastWarned = false;
+  let pairWarned = false, recorded = false, bigT = -9, refBest = 0, warned = false, goldWarned = false, lastWarned = false;
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
@@ -100,6 +105,8 @@
     if (!warned && L.rainWarnLeft(s) > 0 && before === 0) { warned = true; note(T('rainWarnNote')); J.sfx('error'); }
     if (!goldWarned && s.t >= (P.goldRiseAt || 60) && P.goldRise > 0) { goldWarned = true; note(T('goldRising')); J.sfx('up'); }
     if (!lastWarned && s.t >= P.duration - 30) { lastWarned = true; note(T('lastWarn')); J.sfx('error'); J.flash('#ff6b6b33'); }
+    if (!pairWarned && L.pairWarnLeft(s) > 0) { pairWarned = true; note(T('pairWarnNote')); J.sfx('error'); }
+    if (!recorded && refBest > 0 && s.score > refBest) { recorded = true; bigT = s.t; J.sfx('win'); J.flash('#ffd16644'); J.buzz && J.buzz(40); }
     if (s.bottomT > 0.2 && noteT <= 0) note(T('bottomWarn'));
     handle(s.events);
     if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
@@ -124,7 +131,7 @@
   function begin(isDaily) {
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newRun(P, seed); fx = []; pours = []; warned = false; goldWarned = false; lastWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    s = L.newRun(P, seed); fx = []; pours = []; warned = false; pairWarned = false; recorded = false; bigT = -9; refBest = daily ? J.load('today:' + todayStr(), 0) : best; goldWarned = false; lastWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
     if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 6000); }
     running = true; lastTs = performance.now(); requestAnimationFrame(frame);
