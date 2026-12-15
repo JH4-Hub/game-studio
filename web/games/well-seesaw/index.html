@@ -17,10 +17,12 @@
   @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
   .pair { display:flex; gap:8px; }
   .kit .btn.side { flex:1; font-size:16px; min-height:60px; background:var(--a3); color:#1b1530; }
+  .kit .btn.side { --cp:0%; background-image:linear-gradient(90deg,#ff9f43 var(--cp),transparent var(--cp)); background-repeat:no-repeat; background-size:100% 6px; background-position:0 100%; }
   .kit .btn.side:disabled { background:#3a4a6b; color:var(--dim); box-shadow:none; }
   .kit .overlay h2 { font-size:28px; } .kit .overlay .big { font-size:17px; font-weight:700; }
   .kit .overlay .hint { white-space:pre-line; font-size:15px; text-align:left; }
   .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .kit .overlay details.more { margin:6px 0; text-align:left; } .kit .overlay details.more summary { font-size:14px; color:var(--a3); font-weight:800; cursor:pointer; }
   .kit .btn.dailyb { margin-top:8px; background:var(--a2); color:#fff; }
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
   .kit details.howto summary, .kit details.howto p { font-size:16px; white-space:pre-line; }
@@ -43,6 +45,7 @@
 <div class="overlay" id="startOv">
   <div class="card">
     <h2 id="stTitle"></h2><p id="stSub" style="white-space:pre-line"></p><p class="hint" id="stHint"></p>
+    <details class="more"><summary id="stMoreT"></summary><p class="hint" id="stMore"></p></details>
     <div class="todayBest" id="stBest"></div><div class="todayBest" id="stToday"></div>
     <button class="btn a1 wide" id="startBtn"></button>
     <button class="btn dailyb wide" id="dailyBtn"></button>

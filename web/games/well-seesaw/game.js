@@ -67,7 +67,7 @@
     if (demo && s.t < 7) { const dk = s.t < 5.5 ? 1 : Math.max(0, (7 - s.t) / 1.5); g += `<g opacity="${dk}"><rect x="10" y="146" width="340" height="30" rx="15" fill="#1b1530" opacity=".88"/><text x="180" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('demoSay')}</text></g>`; }
     if (s.t < 4) g2 = `<g opacity="${Math.min(1, (4 - s.t) * 2)}"><rect x="12" y="76" width="336" height="30" rx="15" fill="#1b1530" opacity=".85"/><text x="180" y="97" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('practice')}</text></g>`; else g2 = '';
     $('board').innerHTML = g + g2;
-    [0, 1].forEach((i) => { const b = $(i ? 'br' : 'bl'); b.disabled = s.cool[i] > 0; b.textContent = s.cool[i] > 0 ? T('cool', s.cool[i]) : T(i ? 'right' : 'left'); });
+    [0, 1].forEach((i) => { const b = $(i ? 'br' : 'bl'); b.disabled = s.cool[i] > 0; b.style.setProperty('--cp', (Math.max(0, s.cool[i]) / P.cooldown * 100).toFixed(0) + '%'); b.textContent = s.cool[i] > 0 ? T('cool', s.cool[i]) : T(i ? 'right' : 'left'); });
   }
 
   function press(lane) {
@@ -146,7 +146,7 @@
   }
 
   async function init() {
-    $('stTitle').textContent = T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint');
+    $('stTitle').textContent = T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint'); $('stMoreT').textContent = T('startMoreT'); $('stMore').textContent = T('startMore');
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dnDaily').textContent = T('daily');
     $('dnAgain').textContent = T('again'); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
     const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json());
