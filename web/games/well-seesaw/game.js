@@ -63,7 +63,8 @@
     if (warn > 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('rainWarn', Math.ceil(warn))}</text>`;
     if (s.bottomT > 0.2) g += `<rect x="0" y="0" width="360" height="320" fill="none" stroke="#ff4d4d" stroke-width="6" opacity="${0.4 + 0.4 * Math.sin(s.t * 14)}"/>`;
     $('score').textContent = T('score', s.score);
-    $('hearts').textContent = T('spills', s.spills, P.maxSpills);
+    const hl = Math.max(0, P.maxSpills - s.spills);
+    $('hearts').innerHTML = (hl === 1 ? '<span class="lastdrop">💧</span>' : '💧'.repeat(hl)) + '▫️'.repeat(Math.min(s.spills, P.maxSpills));
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     const tl = $('timeLab'); tl.textContent = T('timeLeft', left); tl.style.color = left <= 30 ? (Math.floor(s.t * 2) % 2 ? '#ff6b6b' : '#ffd166') : ''; tl.style.fontWeight = left <= 30 ? '900' : '';
     if (demo && s.t < 7) { const dk = s.t < 5.5 ? 1 : Math.max(0, (7 - s.t) / 1.5); g += `<g opacity="${dk}"><rect x="10" y="146" width="340" height="30" rx="15" fill="#1b1530" opacity=".88"/><text x="180" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('demoSay')}</text></g>`; }
