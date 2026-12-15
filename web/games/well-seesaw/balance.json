@@ -1,0 +1,25 @@
+{
+ "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+ "params": {
+  "tilt": { "value": 0.25, "min": 0.1, "max": 0.4, "step": 0.01, "tune": true, "desc": "무게 차이 1당 기울기" },
+  "fallTime": { "value": 1.6, "min": 0.9, "max": 2.6, "step": 0.1, "tune": true, "desc": "물건이 떨어지는 데 걸리는 시간(초)" },
+  "cooldown": { "value": 1.5, "min": 0.6, "max": 3, "step": 0.1, "tune": true, "desc": "비운 뒤 재충전(초)" },
+  "spawnStart": { "value": 1.5, "min": 0.6, "max": 3, "step": 0.1, "tune": true, "desc": "처음 물건 간격(초)" },
+  "spawnEnd": { "value": 0.8, "min": 0.4, "max": 2, "step": 0.1, "tune": true, "desc": "끝 무렵 물건 간격(초)" },
+  "stoneStart": { "value": 0.1, "min": 0, "max": 0.5, "step": 0.05, "tune": true, "desc": "처음 돌멩이 비율" },
+  "stoneEnd": { "value": 0.4, "min": 0.1, "max": 0.7, "step": 0.05, "tune": true, "desc": "끝 무렵 돌멩이 비율" },
+  "coinChance": { "value": 0.3, "min": 0.1, "max": 0.5, "step": 0.05, "tune": true, "desc": "금화 비율" }
+ },
+ "fixed": {
+  "duration": 120, "grace": 4, "cap": 6, "waterW": 1, "stoneW": 3, "maxSpills": 3,
+  "goldH": 0.6, "topH": 1.1, "spring": 60, "damp": 5, "bottomX": 0.96, "bottomGrace": 1.2,
+  "coinPoints": 10, "comboPoints": 2, "comboCap": 10,
+  "rainAt": 40, "rainWarn": 4, "rainLen": 4, "rainCount": 8
+ },
+ "targets": {
+  "clearRate": { "min": 0.25, "max": 0.5, "why": "2분을 버티는 판 25~50% — 몇 판 안에 깨는 정도" },
+  "earlyDeathRate": { "min": 0, "max": 0.05, "why": "처음 30초 안에 끝나는 판 5% 이하" },
+  "avgCoins": { "min": 5, "max": 25, "why": "한 판에 받는 금화 수" }
+ },
+ "sim": { "runs": 300, "seed": 7 }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 28" width="24" height="28">
+  <!-- 물방울(가벼움 1): 물 색 + 흰 반짝임 -->
+  <path d="M12 2 Q20 13 20 18 A8 8 0 0 1 4 18 Q4 13 12 2Z" fill="#7cc4ff" stroke="#1b1530" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 17 Q8 21 11 22" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/>
+</svg>

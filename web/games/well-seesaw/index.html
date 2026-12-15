@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>우물 두레박 시소</title>
+<meta name="description" content="줄 하나로 이어진 두 두레박 — 한쪽이 무거워지면 다른 쪽이 올라가는 걸 읽어 금화를 받는 2분 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:460px; }
+  .board { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; touch-action:manipulation; cursor:pointer; background:#1d2a44; user-select:none; }
+  #board { display:block; width:100%; height:auto; }
+  .hud .sc { font-size:22px; color:var(--a3); }
+  .hearts { letter-spacing:2px; font-size:20px; }
+  .msg { text-align:center; font-weight:800; font-size:15px; min-height:22px; color:var(--a3); }
+  .finger { position:absolute; font-size:40px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
+  @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
+  .pair { display:flex; gap:8px; }
+  .kit .btn.side { flex:1; font-size:16px; min-height:60px; background:var(--a3); color:#1b1530; }
+  .kit .btn.side:disabled { background:#3a4a6b; color:var(--dim); box-shadow:none; }
+  .kit .overlay h2 { font-size:28px; } .kit .overlay .big { font-size:17px; font-weight:700; }
+  .kit .overlay .hint { white-space:pre-line; font-size:15px; text-align:left; }
+  .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .kit .btn.dailyb { margin-top:8px; background:var(--a2); color:#fff; }
+  .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  .kit details.howto summary, .kit details.howto p { font-size:15px; white-space:pre-line; }
+  html.land .stage { padding-top:10px !important; } html.land .howto { max-height:130px; overflow:auto; }
+  .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
+</style>
+</head>
+<body class="kit pal-night">
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="sc" id="score"></span><span class="hearts" id="hearts"></span><span class="dim" id="timeLab"></span></div>
+    <div class="board" id="boardwrap"><svg id="board" viewBox="0 0 360 300"></svg><div class="finger" id="finger" hidden>👆</div></div>
+  </div>
+  <div class="zone-side">
+    <div class="msg" id="msg">&nbsp;</div>
+    <div class="pair"><button class="btn side" id="bl"></button><button class="btn side" id="br"></button></div>
+    <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+  </div>
+</main>
+<div class="overlay" id="startOv">
+  <div class="card">
+    <h2 id="stTitle"></h2><p id="stSub" style="white-space:pre-line"></p><p class="hint" id="stHint"></p>
+    <div class="todayBest" id="stBest"></div><div class="todayBest" id="stToday"></div>
+    <button class="btn a1 wide" id="startBtn"></button>
+    <button class="btn dailyb wide" id="dailyBtn"></button>
+  </div>
+</div>
+<div class="overlay" id="doneOv" hidden>
+  <div class="card">
+    <h2 id="dnTitle"></h2><p class="big" id="dnScore"></p><p class="big" id="dnCombo"></p><div class="newbest" id="dnNew"></div><p id="dnGap"></p><p id="dnMiss" class="big"></p>
+    <button class="btn a1 wide" id="dnAgain"></button>
+    <button class="btn dailyb wide" id="dnDaily"></button>
+  </div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

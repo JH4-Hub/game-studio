@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300">
+  <!-- 밤하늘 + 우물 벽돌 배경 (판 맨 뒤). 대비를 낮게: 벽돌은 어두운 남색 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16213a"/>
+      <stop offset="1" stop-color="#1d2a44"/>
+    </linearGradient>
+    <pattern id="brick" width="40" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 12H40M0 0V12M20 12V24" stroke="#22345a" stroke-width="2" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="300" fill="url(#sky)"/>
+  <circle cx="318" cy="18" r="1.4" fill="#fff" opacity=".7"/>
+  <circle cx="30" cy="14" r="1.2" fill="#fff" opacity=".6"/>
+  <circle cx="92" cy="8" r="1" fill="#fff" opacity=".5"/>
+  <circle cx="250" cy="10" r="1.2" fill="#fff" opacity=".6"/>
+  <rect x="40" y="36" width="280" height="244" rx="14" fill="url(#brick)" opacity=".9"/>
+  <rect x="40" y="36" width="280" height="244" rx="14" fill="#101a30" opacity=".35"/>
+  <rect x="40" y="36" width="280" height="244" rx="14" fill="none" stroke="#2f4670" stroke-width="4"/>
+</svg>

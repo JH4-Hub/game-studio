@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 58" width="64" height="58">
+  <!-- 두레박(주인공): 나무 통 + 쇠테 + 눈 두 개 + 하이라이트 -->
+  <ellipse cx="32" cy="55" rx="22" ry="2.5" fill="#000" opacity=".3"/>
+  <path d="M4 6 L11 46 Q32 56 53 46 L60 6 Z" fill="#8a5a33" stroke="#1b1530" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 12 Q21 30 23 48 M42 12 Q43 30 41 48" stroke="#6b4426" stroke-width="2" fill="none" opacity=".6"/>
+  <path d="M10 14 L14 40" stroke="#d9a66b" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <rect x="2" y="2" width="60" height="9" rx="4" fill="#6b4426" stroke="#1b1530" stroke-width="2.5"/>
+  <rect x="6" y="4" width="52" height="2" rx="1" fill="#c9b27a" opacity=".7"/>
+  <circle cx="23" cy="20" r="2.4" fill="#1b1530"/>
+  <circle cx="41" cy="20" r="2.4" fill="#1b1530"/>
+  <circle cx="23.8" cy="19.2" r=".8" fill="#fff"/>
+  <circle cx="41.8" cy="19.2" r=".8" fill="#fff"/>
+</svg>
