@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4e8"/><stop offset="0.55" stop-color="#cfeaf6"/><stop offset="1" stop-color="#4a3a2a"/></linearGradient>
+    <linearGradient id="well" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5a4a"/><stop offset="1" stop-color="#2a2018"/></linearGradient>
+    <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a50"/><stop offset="1" stop-color="#8a5a2c"/></linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <!-- 구름 -->
+  <g fill="#fff" opacity=".8"><ellipse cx="80" cy="120" rx="36" ry="12"/><ellipse cx="270" cy="95" rx="42" ry="13"/></g>
+  <!-- UI -->
+  <g font-family="sans-serif" font-weight="700">
+    <text x="16" y="36" font-size="18" fill="#14304a">🪣 두레박 시소</text>
+    <text x="344" y="36" font-size="18" fill="#14304a" text-anchor="end">🪙 12</text>
+    <text x="16" y="60" font-size="14" fill="#c0392b">🪨 ✕ 1 / 3</text>
+    <text x="344" y="60" font-size="14" fill="#14304a" text-anchor="end">콤보 ×3</text>
+  </g>
+  <!-- 떨어지는 물건 -->
+  <circle cx="90" cy="150" r="11" fill="#ffd166" stroke="#b8860b" stroke-width="2"/>
+  <ellipse cx="270" cy="190" rx="9" ry="12" fill="#3aa0e0"/>
+  <polygon points="262,250 282,244 292,262 276,278 258,270" fill="#7a7a82" stroke="#4a4a52" stroke-width="2"/>
+  <!-- 도르래와 줄 -->
+  <rect x="150" y="300" width="60" height="10" rx="4" fill="#4a3a2a"/>
+  <circle cx="180" cy="320" r="22" fill="#9a9aa2" stroke="#4a4a52" stroke-width="4"/>
+  <circle cx="180" cy="320" r="5" fill="#4a4a52"/>
+  <line x1="90" y1="320" x2="90" y2="395" stroke="#5a4020" stroke-width="3"/>
+  <line x1="270" y1="320" x2="270" y2="480" stroke="#5a4020" stroke-width="3"/>
+  <path d="M90 320 A90 90 0 0 1 180 298 A90 90 0 0 1 270 320" fill="none" stroke="#5a4020" stroke-width="3"/>
+  <!-- 금색 선 -->
+  <line x1="0" y1="390" x2="360" y2="390" stroke="#ffb400" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="352" y="384" font-size="11" fill="#b87400" text-anchor="end" font-family="sans-serif" font-weight="700">금화 받는 선</text>
+  <!-- 우물 -->
+  <rect x="0" y="540" width="360" height="100" fill="url(#well)"/>
+  <rect x="0" y="536" width="360" height="8" fill="#9a8a6a"/>
+  <!-- 왼쪽 두레박 (높음, 가벼움) -->
+  <path d="M62 395 L118 395 L110 440 L70 440 Z" fill="url(#bk)" stroke="#5a3a1a" stroke-width="3"/>
+  <ellipse cx="90" cy="395" rx="28" ry="6" fill="#e9c08a"/>
+  <circle cx="82" cy="404" r="5" fill="#3aa0e0"/>
+  <!-- 오른쪽 두레박 (낮음, 무거움) -->
+  <path d="M242 480 L298 480 L290 525 L250 525 Z" fill="url(#bk)" stroke="#5a3a1a" stroke-width="3"/>
+  <ellipse cx="270" cy="480" rx="28" ry="6" fill="#e9c08a"/>
+  <polygon points="256,488 270,482 282,490 276,502 260,500" fill="#7a7a82" stroke="#4a4a52" stroke-width="2"/>
+  <!-- 재충전 막대 -->
+  <rect x="62" y="574" width="56" height="8" rx="4" fill="#0006"/><rect x="62" y="574" width="56" height="8" rx="4" fill="#4ade80"/>
+  <rect x="242" y="574" width="56" height="8" rx="4" fill="#0006"/><rect x="242" y="574" width="24" height="8" rx="4" fill="#ffb547"/>
+  <!-- 손가락 -->
+  <circle cx="270" cy="610" r="22" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2"/>
+  <text x="270" y="620" font-size="26" text-anchor="middle">👆</text>
+  <!-- 말풍선 -->
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="130" y="440" width="190" height="30" rx="10" fill="#ffd166"/><text x="225" y="460" text-anchor="middle">무거운 쪽 탭 → 쏟고 위로</text>
+    <rect x="20" y="326" width="120" height="30" rx="10" fill="#ffd166" transform="translate(0 -60)"/><text x="80" y="236" text-anchor="middle">한쪽이 올라가요</text>
+    <rect x="30" y="500" width="190" height="30" rx="10" fill="#ffd166" transform="translate(0 -10)"/><text x="125" y="480" text-anchor="middle">선 위에서만 금화 획득</text>
+  </g>
+</svg>
