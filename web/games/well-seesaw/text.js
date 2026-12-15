@@ -34,6 +34,8 @@ window.TEXT = { ko: {
   pairWarnNote: '⚠️ 짝 낙하 예고! 양쪽이 동시에 차요',
   pairNote: '🪨💧 짝 낙하! 한쪽은 돌, 반대쪽은 물방울',
   pairEnd: '😮‍💨 짝 낙하 끝!',
+  demoSay: '⬇ 무거운 쪽이 내려가요! 그럼 반대쪽이 올라가요',
+  goldLine: (n) => `★ 금화 선 ${n}`,
   recordNow: '🏆 새 기록!',
   rainEnd: '😮‍💨 돌비 끝!',
   bottomWarn: '⚠️ 바닥에 닿고 있어요! 비우세요',

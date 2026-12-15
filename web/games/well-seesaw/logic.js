@@ -60,6 +60,9 @@
     return s.P.spawnStart + (s.P.spawnEnd - s.P.spawnStart) * k;
   }
 
+  // 첫 판 시범: 돌 한 개를 왼쪽에 떨어뜨림 (난수는 쓰지 않음)
+  function demoStone(s) { s.items.push({ id: s.nextId++, kind: 'stone', lane: 0, p: 0 }); }
+
   // 두레박 비우기 (탭). 재충전 중이면 실패
   function tap(s, lane) {
     if (s.phase !== 'play') return { ok: false, why: 'over' };
@@ -145,5 +148,5 @@
     if (s.phase === 'play' && s.t >= P.duration) { s.phase = 'won'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, pairWarnLeft, rainActive, goldAt, spawnGap };
+  return { makeRng, paramsFrom, newRun, step, tap, heightOf, targetX, rainWarnLeft, pairWarnLeft, rainActive, goldAt, spawnGap, demoStone };
 });

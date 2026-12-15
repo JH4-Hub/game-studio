@@ -37,7 +37,7 @@
     let g = `<image href="art/bg-well.svg" x="0" y="0" width="360" height="300"/>`;
     if (rain) g += `<rect width="360" height="300" fill="#2a2036" opacity=".6"/>`;
     g += `<rect x="40" y="${yOf(0.04)}" width="280" height="12" fill="#3b78c4" opacity=".7"/>`;
-    g += `<rect x="40" y="${gy - 1}" width="280" height="3" fill="#ffd166"/><text x="180" y="${gy - 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">★ 금화 선</text>`;
+    g += `<rect x="40" y="${gy - 1}" width="280" height="3" fill="#ffd166"/><text x="180" y="${gy - 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('goldLine', Math.round(L.goldAt(s) * 100) + '%')}</text>`;
     // 도르래
     g += `<circle cx="180" cy="22" r="14" fill="#c9b27a" stroke="#1b1530" stroke-width="3"/><circle cx="180" cy="22" r="4" fill="#1b1530"/>`;
     g += `<line x1="${BX[0] - 24}" y1="${yOf(L.heightOf(s, 0)) - 8}" x2="166" y2="22" stroke="#c9b27a" stroke-width="3"/><line x1="${BX[1] + 24}" y1="${yOf(L.heightOf(s, 1)) - 8}" x2="194" y2="22" stroke="#c9b27a" stroke-width="3"/>`;
@@ -63,7 +63,8 @@
     $('hearts').textContent = T('spills', s.spills, P.maxSpills);
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     const tl = $('timeLab'); tl.textContent = T('timeLeft', left); tl.style.color = left <= 30 ? (Math.floor(s.t * 2) % 2 ? '#ff6b6b' : '#ffd166') : ''; tl.style.fontWeight = left <= 30 ? '900' : '';
-    if (s.t < 4) g2 = `<g opacity="${Math.min(1, (4 - s.t) * 2)}"><rect x="30" y="76" width="300" height="30" rx="15" fill="#1b1530" opacity=".85"/><text x="180" y="97" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('practice')}</text></g>`; else g2 = '';
+    if (demo && s.t < 7) { const dk = s.t < 5.5 ? 1 : Math.max(0, (7 - s.t) / 1.5); g += `<g opacity="${dk}"><rect x="10" y="222" width="340" height="30" rx="15" fill="#1b1530" opacity=".88"/><text x="180" y="243" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('demoSay')}</text></g>`; }
+    if (s.t < 4) g2 = `<g opacity="${Math.min(1, (4 - s.t) * 2)}"><rect x="12" y="76" width="336" height="30" rx="15" fill="#1b1530" opacity=".85"/><text x="180" y="97" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('practice')}</text></g>`; else g2 = '';
     $('board').innerHTML = g + g2;
     [0, 1].forEach((i) => { const b = $(i ? 'br' : 'bl'); b.disabled = s.cool[i] > 0; b.textContent = s.cool[i] > 0 ? T('cool', s.cool[i]) : T(i ? 'right' : 'left'); });
   }
@@ -95,7 +96,7 @@
       if (e.type === 'end') finish();
     }
   }
-  let g2 = '';
+  let g2 = '', demo = false;
   let pairWarned = false, recorded = false, bigT = -9, refBest = 0, warned = false, goldWarned = false, lastWarned = false;
   function frame(ts) {
     if (!running) return;
@@ -133,7 +134,8 @@
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
     s = L.newRun(P, seed); fx = []; pours = []; warned = false; pairWarned = false; recorded = false; bigT = -9; refBest = daily ? J.load('today:' + todayStr(), 0) : best; goldWarned = false; lastWarned = false; noteT = 0; $('msg').innerHTML = '&nbsp;';
     $('startOv').hidden = true; $('doneOv').hidden = true;
-    if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 6000); }
+    demo = false;
+    if (!J.load('played', false)) { demo = !daily; if (demo) L.demoStone(s); J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 6000); }
     running = true; lastTs = performance.now(); requestAnimationFrame(frame);
   }
   function home() {
