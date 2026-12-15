@@ -27,6 +27,16 @@
   .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
   .kit details.howto summary, .kit details.howto p { font-size:16px; white-space:pre-line; }
   html.land .stage { padding-top:10px !important; } html.land .howto { max-height:130px; overflow:auto; }
+  /* 세로: 남는 아래 공간을 엄지 손가락 자리(큰 버튼)로 쓴다 */
+  html.port .stage { display:flex; flex-direction:column; }
+  html.port .pair { margin-top:auto; }
+  html.port .pair .btn.side { min-height:84px; font-size:20px; }
+  html.port .howto { margin-top:12px; }
+  /* 시작 화면 그림: 두레박·금화·돌멩이가 살짝 떠다님 */
+  .hero { display:flex; justify-content:center; align-items:flex-end; gap:12px; height:64px; margin:0 0 6px; }
+  .hero img { height:56px; width:auto; animation:bob 2.4s ease-in-out infinite; }
+  .hero img:nth-child(2) { animation-delay:-.8s; } .hero img:nth-child(3) { animation-delay:-1.6s; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
 </style>
 </head>
@@ -44,6 +54,7 @@
 </main>
 <div class="overlay" id="startOv">
   <div class="card">
+    <div class="hero" aria-hidden="true"><img src="art/bucket.svg" alt=""><img src="art/coin.svg" alt=""><img src="art/stone.svg" alt=""><img src="art/bucket.svg" alt=""></div>
     <h2 id="stTitle"></h2><p id="stSub" style="white-space:pre-line"></p><p class="hint" id="stHint"></p>
     <details class="more"><summary id="stMoreT"></summary><p class="hint" id="stMore"></p></details>
     <div class="todayBest" id="stBest"></div><div class="todayBest" id="stToday"></div>

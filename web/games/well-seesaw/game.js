@@ -29,7 +29,9 @@
     g += `<clipPath id="wc${lane}"><path d="M${x - 25} ${y - 4} L${x - 20} ${y + 33} Q${x} ${y + 39} ${x + 20} ${y + 33} L${x + 25} ${y - 4} Z"/></clipPath>`;
     g += `<rect x="${x - 30}" y="${wy}" width="60" height="${Math.max(0, y + 40 - wy)}" fill="${load > P.cap - 2 ? '#ff8a6b' : '#5aa9ff'}" opacity=".85" clip-path="url(#wc${lane})"/>`;
     for (let k = 0; k < stones && k < 2; k++) g += `<image href="art/stone.svg" x="${x - 19 + k * 20}" y="${y + 18}" width="18" height="16"/>`;
-    g += `<text x="${x}" y="${y + 20}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${load}</text></g>`;
+    const sn = s.stoneN[lane], wn = (load - sn * P.stoneW) / P.waterW;
+    g += `<text x="${x}" y="${y + 21}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('loadTag', wn, sn)}</text></g>`;
+    if (full >= 0.8) { const on = Math.floor(s.t * 5) % 2; g += `<rect x="${x - 34}" y="${y - 14}" width="68" height="62" rx="12" fill="none" stroke="${on ? '#ff3b3b' : '#ff9a6b'}" stroke-width="4" opacity="${on ? 1 : .6}"/>`; }
     return g;
   }
 

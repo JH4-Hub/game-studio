@@ -29,7 +29,7 @@
   }
 
   function newRun(P, seed) {
-    return { P, seed, rand: makeRng(seed), t: 0, x: 0, v: 0, load: [0, 0], cool: [0, 0], items: [], nextId: 1,
+    return { P, seed, rand: makeRng(seed), t: 0, x: 0, v: 0, load: [0, 0], stoneN: [0, 0], cool: [0, 0], items: [], nextId: 1,
       nextSpawn: P.grace, score: 0, coins: 0, combo: 0, bestCombo: 0, spills: 0, bottomT: 0, missed: 0, missedCoins: 0,
       stoneRainAt: P.rainAt, rainDone: false, rainLeft: 0, rainSpawned: 0, pairAt: P.pairAt == null ? 80 : P.pairAt, pairWavesLeft: -1, pairNext: 0, pairDone: false, phase: 'play', events: [], why: '' };
   }
@@ -68,7 +68,7 @@
     if (s.phase !== 'play') return { ok: false, why: 'over' };
     if (s.cool[lane] > 0) return { ok: false, why: 'cool', left: s.cool[lane] };
     const was = s.load[lane];
-    s.load[lane] = 0; s.cool[lane] = s.P.cooldown;
+    s.load[lane] = 0; s.stoneN[lane] = 0; s.cool[lane] = s.P.cooldown;
     s.events.push({ type: 'pour', lane, was });
     return { ok: true, was };
   }
@@ -136,7 +136,7 @@
           s.spills++; s.events.push({ type: 'spill', lane: it.lane, kind: it.kind });
           if (s.spills >= P.maxSpills) { s.phase = 'lost'; s.why = 'spill'; s.events.push({ type: 'end' }); }
         } else {
-          s.load[it.lane] += w; s.events.push({ type: 'catch', lane: it.lane, kind: it.kind });
+          s.load[it.lane] += w; if (it.kind === 'stone') s.stoneN[it.lane]++; s.events.push({ type: 'catch', lane: it.lane, kind: it.kind });
         }
       }
     }
