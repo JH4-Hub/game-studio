@@ -23,9 +23,9 @@
   // 높이 h: 0=우물 바닥, 1=맨 위. 기울기 x: -1(왼쪽이 올라감) ~ +1(오른쪽이 올라감)
   // 왼쪽 두레박 높이 = 0.5 - x/2, 오른쪽 = 0.5 + x/2
   function heightOf(s, lane) { return lane === 0 ? 0.5 - s.x / 2 : 0.5 + s.x / 2; }
-  function targetX(s) { // 무거운 쪽이 내려감 → 반대쪽이 올라감
+  function targetX(s) { // 무거운 쪽이 내려감 → 반대쪽이 올라감 (x>0 이면 왼쪽 낮음)
     const d = (s.load[0] - s.load[1]) * s.P.tilt; // 왼쪽이 무거우면 +
-    return Math.max(-1, Math.min(1, -d));
+    return Math.max(-1, Math.min(1, d));
   }
 
   function newRun(P, seed) {

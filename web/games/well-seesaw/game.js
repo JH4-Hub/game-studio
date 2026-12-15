@@ -10,7 +10,7 @@
 
   function note(msg) { $('msg').textContent = msg; noteT = 2.2; }
   function say(x, y, text, color) { fx.push({ x, y, text, color, until: s.t + 0.9, t0: s.t }); }
-  function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / 300 * r.height]; }
+  function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / 320 * r.height]; }
 
   function bucket(lane) {
     const h = L.heightOf(s, lane), y = yOf(h), x = BX[lane], load = s.load[lane];
@@ -21,8 +21,9 @@
     let g = `<line x1="${x - 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3"/><line x1="${x + 24}" y1="${y - 8}" x2="180" y2="22" stroke="#c9b27a" stroke-width="3" opacity="0"/>`;
     const ok = h >= L.goldAt(s);
     if (ok) g += `<ellipse cx="${x}" cy="${y - 4}" rx="38" ry="10" fill="#ffd166" opacity=".35"/>`;
-    g += `<rect x="${x - 50}" y="${y - 32}" width="100" height="19" rx="8" fill="#1b1530" opacity=".55"/>`; // 라벨 뒤 어두운 바탕: 금색 선과 겹쳐도 읽힘 (선은 비쳐 보이게)
+    g += `<rect x="${x - 50}" y="${y - 32}" width="100" height="19" rx="8" fill="#1b1530" opacity=".8"/>`; // 라벨 뒤 어두운 바탕: 금색 선과 겹쳐도 읽힘 (선은 비쳐 보이게)
     g += `<text x="${x}" y="${y - 18}" text-anchor="middle" font-size="14" font-weight="900" fill="${ok ? '#ffd166' : '#9fb0d0'}" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T(ok ? 'goldOk' : 'goldLow')}</text>`;
+    if (ok && s.combo >= 3) g += `<rect x="${x - 50}" y="${y - 52}" width="100" height="19" rx="8" fill="#1b1530" opacity=".8"/><text x="${x}" y="${y - 38}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="#b8741a" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('comboTag', s.combo)}</text>`;
     g += `<g transform="translate(${wob} ${-bw})">`;
     g += `<image href="art/bucket.svg" x="${x - 32}" y="${y - 12}" width="64" height="58"/>`;
     g += `<clipPath id="wc${lane}"><path d="M${x - 25} ${y - 4} L${x - 20} ${y + 33} Q${x} ${y + 39} ${x + 20} ${y + 33} L${x + 25} ${y - 4} Z"/></clipPath>`;
@@ -34,8 +35,8 @@
 
   function draw() {
     const gy = yOf(L.goldAt(s)), warn = L.rainWarnLeft(s), rain = L.rainActive(s);
-    let g = `<image href="art/bg-well.svg" x="0" y="0" width="360" height="300"/>`;
-    if (rain) g += `<rect width="360" height="300" fill="#2a2036" opacity=".6"/>`;
+    let g = `<image href="art/bg-well.svg" x="0" y="0" width="360" height="320" preserveAspectRatio="none"/>`;
+    if (rain) g += `<rect width="360" height="320" fill="#2a2036" opacity=".6"/>`;
     g += `<rect x="40" y="${yOf(0.04)}" width="280" height="12" fill="#3b78c4" opacity=".7"/>`;
     g += `<rect x="40" y="${gy - 1}" width="280" height="3" fill="#ffd166"/><text x="180" y="${gy - 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="3" paint-order="stroke" font-family="sans-serif">${T('goldLine', Math.round(L.goldAt(s) * 100) + '%')}</text>`;
     // 도르래
@@ -58,12 +59,12 @@
     if (pw > 0 && warn <= 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('pairWarn', Math.ceil(pw))}</text>`;
     if (s.t - bigT < 1.6) { const k = (s.t - bigT) / 1.6; g += `<text x="180" y="150" text-anchor="middle" font-size="${34 + 8 * Math.sin(Math.min(1, k * 3) * Math.PI)}" font-weight="900" fill="#ffd166" stroke="#1b1530" stroke-width="5" paint-order="stroke" opacity="${1 - k * k}" font-family="sans-serif">${T('recordNow')}</text>`; }
     if (warn > 0) g += `<text x="180" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${Math.floor(s.t * 4) % 2 ? '#ff6b6b' : '#ffd166'}" stroke="#1b1530" stroke-width="4" paint-order="stroke" font-family="sans-serif">${T('rainWarn', Math.ceil(warn))}</text>`;
-    if (s.bottomT > 0.2) g += `<rect x="0" y="0" width="360" height="300" fill="none" stroke="#ff4d4d" stroke-width="6" opacity="${0.4 + 0.4 * Math.sin(s.t * 14)}"/>`;
+    if (s.bottomT > 0.2) g += `<rect x="0" y="0" width="360" height="320" fill="none" stroke="#ff4d4d" stroke-width="6" opacity="${0.4 + 0.4 * Math.sin(s.t * 14)}"/>`;
     $('score').textContent = T('score', s.score);
     $('hearts').textContent = T('spills', s.spills, P.maxSpills);
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     const tl = $('timeLab'); tl.textContent = T('timeLeft', left); tl.style.color = left <= 30 ? (Math.floor(s.t * 2) % 2 ? '#ff6b6b' : '#ffd166') : ''; tl.style.fontWeight = left <= 30 ? '900' : '';
-    if (demo && s.t < 7) { const dk = s.t < 5.5 ? 1 : Math.max(0, (7 - s.t) / 1.5); g += `<g opacity="${dk}"><rect x="10" y="222" width="340" height="30" rx="15" fill="#1b1530" opacity=".88"/><text x="180" y="243" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('demoSay')}</text></g>`; }
+    if (demo && s.t < 7) { const dk = s.t < 5.5 ? 1 : Math.max(0, (7 - s.t) / 1.5); g += `<g opacity="${dk}"><rect x="10" y="146" width="340" height="30" rx="15" fill="#1b1530" opacity=".88"/><text x="180" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('demoSay')}</text></g>`; }
     if (s.t < 4) g2 = `<g opacity="${Math.min(1, (4 - s.t) * 2)}"><rect x="12" y="76" width="336" height="30" rx="15" fill="#1b1530" opacity=".85"/><text x="180" y="97" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd166" font-family="sans-serif">${T('practice')}</text></g>`; else g2 = '';
     $('board').innerHTML = g + g2;
     [0, 1].forEach((i) => { const b = $(i ? 'br' : 'bl'); b.disabled = s.cool[i] > 0; b.textContent = s.cool[i] > 0 ? T('cool', s.cool[i]) : T(i ? 'right' : 'left'); });
