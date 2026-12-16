@@ -56,7 +56,15 @@
     return (P.hopMin + (P.hopMax - P.hopMin) * k) * (1 + P.windK * windNow(s));
   }
   // 지금 놓으면 어디에 내릴지 (미리보기용)
-  function preview(s) { const d = hopDist(s, s.charge); return { d, x: s.x + d }; }
+  function preview(s) { const d = hopDist(s, s.charge); return { d, x: (s.fly ? s.fly.to : s.x) + d }; }
+  // 지금 놓으면 착지 때 살아 있는 파문 안일지 (누르는 중 색 표시용). 날아가는 중이면 그 착지 뒤 기준
+  function previewInside(s) {
+    const P = s.P, d = hopDist(s, s.charge), base = s.fly ? s.fly.to : s.x, t0 = s.fly ? s.fly.t1 : s.t;
+    const x = base + d, tl = t0 + P.flyBase + d * P.flyPer;
+    const list = s.ripples.map((r) => r).concat(s.fly ? [{ x: s.fly.to, t0: s.fly.t1 }] : []);
+    for (const r of list) { const age = tl - r.t0; if (age >= 0 && age < P.rippleLife && Math.abs(x - r.x) <= rippleR(P, age)) return true; }
+    return false;
+  }
   function liveRipples(s, t) { return s.ripples.filter((r) => t - r.t0 < s.P.rippleLife); }
   function stonePos(s) { // 그리기용: 월드 x 와 뜬 높이(0~1)
     if (!s.fly) return { x: s.x, h: 0 };
@@ -135,5 +143,5 @@
     if (s.t >= P.duration) { s.phase = 'over'; s.why = 'time'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, press, release, step, preview, liveRipples, rippleR, multOf, windNow, hopDist, stonePos, carpWarnLeft };
+  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, liveRipples, rippleR, multOf, windNow, hopDist, stonePos, carpWarnLeft };
 });

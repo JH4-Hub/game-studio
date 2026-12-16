@@ -68,10 +68,11 @@
     }
     // 착지 미리보기 (누르는 동안)
     if (s.holding && s.phase !== 'over') {
-      const pv = L.preview(s), px = sx(pv.x);
-      cx.setLineDash([6, 6]); cx.strokeStyle = '#ffd166'; cx.lineWidth = 3; cx.globalAlpha = 0.9;
-      cx.beginPath(); cx.moveTo(sx(s.x), WY - 2); cx.lineTo(px, WY - 2); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
-      ellipse(px, WY + 6, 9, 9, null, '#ffd166', 3); ellipse(px, WY + 6, 3, 3, '#ffd166');
+      const pv = L.preview(s), px = sx(pv.x), ok = L.previewInside(s), col = ok ? '#4ade80' : '#ff6b6b';
+      cx.setLineDash([6, 6]); cx.strokeStyle = col; cx.lineWidth = 3; cx.globalAlpha = 0.95;
+      cx.beginPath(); cx.moveTo(sx(s.fly ? s.fly.to : s.x), WY - 2); cx.lineTo(px, WY - 2); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+      ellipse(px, WY + 6, 9, 9, null, col, 3); ellipse(px, WY + 6, 3, 3, col);
+      txt(px, WY - 10, 14, col, ok ? T('pvIn') : T('pvOut'));
     }
     // 돌 (그림자 + 얼굴 있는 돌)
     const arcH = pos.h * (40 + (s.fly ? (s.fly.to - s.fly.from) * 0.25 : 0));
@@ -125,7 +126,7 @@
     }
     events.length = 0;
   }
-  let recorded = false, refBest = 0, windSeen = 0;
+  let lastLine = '', recorded = false, refBest = 0, windSeen = 0;
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
@@ -147,6 +148,7 @@
     $('dnChain').textContent = T('bestChain', s.bestChain);
     $('dnLily').textContent = T('lilyCount', s.lilies);
     $('dnNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
+    lastLine = T('shareLine', s.score, s.bestChain, s.hops); $('dnCopy').textContent = T('copy');
     $('dnGap').textContent = !isNew && prev > 0 ? T('gap', prev - s.score) : '';
     setTimeout(() => { $('doneOv').hidden = false; }, 600);
   }
@@ -175,6 +177,14 @@
     $('startBtn').addEventListener('click', () => begin(false));
     $('dailyBtn').addEventListener('click', () => begin(true));
     $('dnAgain').addEventListener('click', () => begin(daily));
+    $('dnCopy').addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(lastLine); ok = true; } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = lastLine; document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      $('dnCopy').textContent = ok ? T('copied') : T('copyFail'); if (ok) J.sfx('coin');
+    });
     $('dnDaily').addEventListener('click', () => begin(true));
     for (const el of [$('boardwrap'), $('hold')]) { el.addEventListener('pointerdown', down); }
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
