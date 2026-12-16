@@ -20,7 +20,8 @@
   }
   function pic(n, x, y, w, h) { const im = IMG[n]; if (im.complete && im.naturalWidth) cx.drawImage(im, x, y, w, h); }
   function note(msg) { $('msg').textContent = msg; noteT = 2.2; }
-  function say(wx, text, color, dy) { fx.push({ wx, text, color, t0: s.t, dy: dy || 0 }); }
+  // 같은 자리(가까운 x)에 최근 뜬 글자가 있으면 그 위로 한 줄씩 쌓아 겹치지 않게 한다
+  function say(wx, text, color, dy) { const n = fx.filter((f) => s.t - f.t0 < 0.8 && Math.abs(f.wx - wx) < 70).length; fx.push({ wx, text, color, t0: s.t, dy: (dy || 0) + n * 24 }); }
   function big(text) { bigText = text; bigT = s.t; }
   function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / SH * r.height]; }
   // 글자: 검은 테두리 + 채움 (SVG 의 paint-order 와 같은 모양)
@@ -63,10 +64,11 @@
       else { const rw = th.w, rh = rw * 60 / 90; pic('reed', x - rw / 2, WY + 6 - rh, rw, rh); }
     }
     // 파문 (지금 누르면 닿는 안쪽이 반짝)
+    const hot = s.chain >= 8 ? '#ff9a3c' : s.chain >= 4 ? '#ffd166' : null; // 연쇄가 쌓이면 파문이 금빛→주황
     for (const r of L.liveRipples(s, s.t)) {
       const age = s.t - r.t0, rad = L.rippleR(P, age), op = 0.85 * (1 - age / P.rippleLife);
-      cx.globalAlpha = op * 0.18; ellipse(sx(r.x), WY + 6, rad, rad * 0.22, '#bfeaff');
-      cx.globalAlpha = op; ellipse(sx(r.x), WY + 6, rad, rad * 0.22, null, '#e6f8ff', 2.5);
+      cx.globalAlpha = op * (hot ? 0.26 : 0.18); ellipse(sx(r.x), WY + 6, rad, rad * 0.22, hot || '#bfeaff');
+      cx.globalAlpha = op; ellipse(sx(r.x), WY + 6, rad, rad * 0.22, null, hot || '#e6f8ff', hot ? 3.2 : 2.5);
     }
     cx.globalAlpha = 1;
     // 잉어 그림자 (1.6초 예고 뒤 파문을 지움)
@@ -123,6 +125,16 @@
     if (lh) { const lx = sx(lh.x), bob = 3 * Math.sin(s.t * 8); cx.fillStyle = '#ffd166'; cx.strokeStyle = '#0d2233'; cx.lineWidth = 2; cx.beginPath();
       if (lx > 340) { cx.moveTo(350, WY - 24 + bob); cx.lineTo(332 + bob, WY - 34); cx.lineTo(332 + bob, WY - 14); } else { cx.moveTo(lx, WY - 20 + bob); cx.lineTo(lx - 9, WY - 38 + bob); cx.lineTo(lx + 9, WY - 38 + bob); }
       cx.closePath(); cx.stroke(); cx.fill(); }
+    // 깃발이 화면 밖이면 가장자리 화살표 + 거리
+    if (s.flag && !s.flag.done) {
+      const fxs = sx(s.flag.x), dist = Math.max(0, Math.round(s.flag.x - s.x));
+      if (fxs > 336 || fxs < 24) {
+        const R = fxs > 336, ax = R ? 350 : 10, d = R ? -1 : 1, bob = 3 * Math.sin(s.t * 8) * -d, y = WY + 52;
+        cx.fillStyle = '#ff5d5d'; cx.strokeStyle = '#0d2233'; cx.lineWidth = 2; cx.beginPath();
+        cx.moveTo(ax - d * 0 + (R ? bob : bob), y); cx.lineTo(ax + d * 18 + bob, y - 10); cx.lineTo(ax + d * 18 + bob, y + 10); cx.closePath(); cx.stroke(); cx.fill();
+        txt(R ? 318 : 42, y + 5, 13, '#ffd166', T('flagDist', dist));
+      }
+    }
     // 마지막 10초 큰 숫자
     const fl = L.finalLeft(s);
     if (fl) { cx.globalAlpha = 0.85; txt(180, 135, 56 + 10 * ((s.P.duration - s.t) % 1), fl <= 3 ? '#ff6b6b' : '#ffd166', String(fl)); cx.globalAlpha = 1; }
