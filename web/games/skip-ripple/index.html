@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>물수제비 파문</title>
+<meta name="description" content="누른 길이로 뜀 거리를 정하고, 내가 만든 파문 안에 내려앉아 연쇄를 잇는 2분 물수제비 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .kit .stage { max-width:460px; }
+  .board { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; touch-action:none; cursor:pointer; background:#17324a; user-select:none; -webkit-user-select:none; }
+  #board { display:block; width:100%; height:auto; }  .hud .sc { font-size:22px; color:var(--a3); }
+  .hud .ch { font-weight:900; color:#fff; }
+  .pbar { height:12px; background:#0006; border-radius:8px; overflow:hidden; }
+  .pbar > i { display:block; height:100%; width:100%; background:#4ade80; }
+  .msg { text-align:center; font-weight:800; font-size:16px; min-height:22px; color:var(--a3); }
+  .finger { position:absolute; font-size:40px; pointer-events:none; animation:tapd 1s ease-in-out infinite; filter:drop-shadow(0 3px 4px #0008); }
+  @keyframes tapd { 0%,100% { transform:translateY(-6px); } 50% { transform:translateY(8px) scale(.92); } }
+  .kit .btn.hold { width:100%; min-height:64px; font-size:19px; background:var(--a3); color:#1b1530; touch-action:none; }
+  .kit .btn.hold.on { filter:brightness(1.15); transform:translateY(3px); }
+  .kit .overlay h2 { font-size:28px; } .kit .overlay .big { font-size:17px; font-weight:700; }
+  .kit .overlay .hint { white-space:pre-line; font-size:15px; text-align:left; }
+  .kit .overlay .todayBest { font-size:15px; color:var(--a3); font-weight:800; margin:6px 0; }
+  .kit .overlay details.more { margin:6px 0; text-align:left; } .kit .overlay details.more summary { font-size:14px; color:var(--a3); font-weight:800; cursor:pointer; }
+  .kit .btn.dailyb { margin-top:8px; background:var(--a2); color:#fff; }
+  .newbest { color:var(--a3); font-weight:900; margin:4px 0; }
+  .kit details.howto summary, .kit details.howto p { font-size:15px; white-space:pre-line; }
+  html.land .stage { padding-top:10px !important; } html.land .howto { max-height:130px; overflow:auto; }
+  html.port .stage { display:flex; flex-direction:column; }
+  html.port .btn.hold { min-height:84px; font-size:21px; margin-top:auto; }
+  html.port .howto { margin-top:12px; }
+  .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
+</style>
+</head>
+<body class="kit pal-ocean">
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="sc" id="score"></span><span class="ch" id="chain"></span><span class="dim" id="timeLab"></span></div>
+    <div class="pbar" title="힘"><i id="pw"></i></div>
+    <div class="board" id="boardwrap"><canvas id="board" width="720" height="520"></canvas><div class="finger" id="finger" hidden>👆</div></div>
+  </div>
+  <div class="zone-side">
+    <div class="msg" id="msg">&nbsp;</div>
+    <button class="btn hold" id="hold"></button>
+    <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
+  </div>
+</main>
+<div class="overlay" id="startOv">
+  <div class="card">
+    <h2 id="stTitle"></h2><p id="stSub" style="white-space:pre-line"></p><p class="hint" id="stHint"></p>
+    <details class="more"><summary id="stMoreT"></summary><p class="hint" id="stMore"></p></details>
+    <div class="todayBest" id="stBest"></div><div class="todayBest" id="stToday"></div>
+    <button class="btn a1 wide" id="startBtn"></button>
+    <button class="btn dailyb wide" id="dailyBtn"></button>
+  </div>
+</div>
+<div class="overlay" id="doneOv" hidden>
+  <div class="card">
+    <h2 id="dnTitle"></h2><p class="big" id="dnScore"></p><p class="big" id="dnChain"></p><p class="big" id="dnLily"></p><div class="newbest" id="dnNew"></div><p id="dnGap"></p>
+    <button class="btn a1 wide" id="dnAgain"></button>
+    <button class="btn dailyb wide" id="dnDaily"></button>
+  </div>
+</div>
+<script src="../../shared/layout.js"></script>
+<script src="../../shared/juice.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

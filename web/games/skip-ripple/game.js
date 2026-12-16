@@ -1,0 +1,185 @@
+// 물수제비 파문 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.SkipRippleLogic, J = window.Juice;
+  const $ = (id) => document.getElementById(id);
+  const WY = 190, SX = 110; // 수면 높이, 돌의 화면 x
+  let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), noteT = 0, fx = [], camX = 0, bigT = -9, bigText = '', splashes = [];
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+  const sx = (wx) => SX + (wx - camX);
+
+  // 그림: art/*.svg 를 <img> 로 읽어 캔버스에 그린다. 장면은 캔버스 한 장(360×260 좌표) 위에 그린다.
+  const cv = $('board'), cx = cv.getContext('2d');
+  const IMG = {};
+  for (const n of ['bank', 'lily', 'reed', 'carp', 'stone']) {
+    const im = new Image();
+    im.onload = () => { if (s && P) draw(); };
+    im.src = 'art/' + n + '.svg';
+    IMG[n] = im;
+  }
+  function pic(n, x, y, w, h) { const im = IMG[n]; if (im.complete && im.naturalWidth) cx.drawImage(im, x, y, w, h); }
+  function note(msg) { $('msg').textContent = msg; noteT = 2.2; }
+  function say(wx, text, color, dy) { fx.push({ wx, text, color, t0: s.t, dy: dy || 0 }); }
+  function big(text) { bigText = text; bigT = s.t; }
+  function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / 260 * r.height]; }
+  // 글자: 검은 테두리 + 채움 (SVG 의 paint-order 와 같은 모양)
+  function txt(x, y, size, fill, str) {
+    cx.font = `900 ${size}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineJoin = 'round';
+    cx.lineWidth = 4; cx.strokeStyle = '#0d2233'; cx.strokeText(str, x, y);
+    cx.fillStyle = fill; cx.fillText(str, x, y);
+  }
+  function ellipse(x, y, rx, ry, fill, stroke, lw) {
+    cx.beginPath(); cx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
+    if (fill) { cx.fillStyle = fill; cx.fill(); }
+    if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw || 2; cx.stroke(); }
+  }
+
+  function draw() {
+    const pos = L.stonePos(s);
+    camX += (Math.max(pos.x, s.x) - camX) * 0.12;
+    cx.setTransform(2, 0, 0, 2, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, 360, 260);
+    // 하늘·물
+    const sg = cx.createLinearGradient(0, 0, 0, WY - 22); sg.addColorStop(0, '#2b4e72'); sg.addColorStop(1, '#7fb4c9');
+    cx.fillStyle = sg; cx.fillRect(0, 0, 360, WY - 22);
+    const wg = cx.createLinearGradient(0, WY - 22, 0, 260); wg.addColorStop(0, '#3f8fb0'); wg.addColorStop(1, '#16405c');
+    cx.fillStyle = wg; cx.fillRect(0, WY - 22, 360, 260 - WY + 22);
+    // 멀리 있는 물가 (천천히 움직임)
+    const bankOff = ((-camX * 0.25) % 360 + 360) % 360;
+    for (let i = -1; i <= 1; i++) pic('bank', bankOff + i * 360, WY - 22 - 40, 360, 40);
+    // 연잎·갈대 (화면 밖은 그리지 않음)
+    for (const th of s.things) {
+      const x = sx(th.x); if (x < -80 || x > 440) continue;
+      if (th.kind === 'lily') { const lw = th.w * 2, lh = lw * 40 / 120; cx.globalAlpha = th.used ? 0.45 : 1; pic('lily', x - lw / 2, WY + 4 - lh / 2, lw, lh); cx.globalAlpha = 1; }
+      else { const rw = th.w, rh = rw * 60 / 90; pic('reed', x - rw / 2, WY + 6 - rh, rw, rh); }
+    }
+    // 파문 (지금 누르면 닿는 안쪽이 반짝)
+    for (const r of L.liveRipples(s, s.t)) {
+      const age = s.t - r.t0, rad = L.rippleR(P, age), op = 0.85 * (1 - age / P.rippleLife);
+      cx.globalAlpha = op * 0.18; ellipse(sx(r.x), WY + 6, rad, rad * 0.22, '#bfeaff');
+      cx.globalAlpha = op; ellipse(sx(r.x), WY + 6, rad, rad * 0.22, null, '#e6f8ff', 2.5);
+    }
+    cx.globalAlpha = 1;
+    // 잉어 그림자 (1.6초 예고 뒤 파문을 지움)
+    if (s.carp) {
+      const w = L.carpWarnLeft(s);
+      cx.globalAlpha = 0.35 + 0.25 * Math.sin(s.t * 10); pic('carp', sx(s.carp.x) - P.carpW, WY + 30 - 30, P.carpW * 2, 60); cx.globalAlpha = 1;
+      txt(sx(s.carp.x), WY + 34, 14, '#ffb36b', '🐟 ' + Math.ceil(w));
+    }
+    // 착지 미리보기 (누르는 동안)
+    if (s.holding && s.phase !== 'over') {
+      const pv = L.preview(s), px = sx(pv.x);
+      cx.setLineDash([6, 6]); cx.strokeStyle = '#ffd166'; cx.lineWidth = 3; cx.globalAlpha = 0.9;
+      cx.beginPath(); cx.moveTo(sx(s.x), WY - 2); cx.lineTo(px, WY - 2); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+      ellipse(px, WY + 6, 9, 9, null, '#ffd166', 3); ellipse(px, WY + 6, 3, 3, '#ffd166');
+    }
+    // 돌 (그림자 + 얼굴 있는 돌)
+    const arcH = pos.h * (40 + (s.fly ? (s.fly.to - s.fly.from) * 0.25 : 0));
+    const stY = WY - 6 - arcH, stX = sx(pos.x);
+    cx.globalAlpha = 0.4 - pos.h * 0.2; ellipse(stX, WY + 6, 12 - pos.h * 5, 3, '#0b1c2a'); cx.globalAlpha = 1;
+    cx.save(); cx.translate(stX, stY); cx.rotate(((s.t * 260) % 360) * (pos.h > 0 ? 0.12 : 0) * Math.PI / 180);
+    pic('stone', -15, -9, 30, 18); cx.restore();
+    // 물방울 튀김
+    splashes = splashes.filter((p) => s.t - p.t0 < 0.5);
+    splashes.forEach((p) => { const k = (s.t - p.t0) / 0.5; cx.globalAlpha = 1 - k; for (let i = -2; i <= 2; i++) ellipse(sx(p.x) + i * 8 * (1 + k), WY - 4 - (1 - (2 * k - 1) ** 2) * (14 - Math.abs(i) * 3), 2.4 - k, 2.4 - k, '#e6f8ff'); });
+    cx.globalAlpha = 1;
+    // 말풍선 글자
+    fx = fx.filter((f) => s.t - f.t0 < 1);
+    fx.forEach((f) => { const k = (s.t - f.t0); cx.globalAlpha = 1 - k * k; txt(Math.min(330, Math.max(30, sx(f.wx))), WY - 52 - f.dy - 26 * k, 17, f.color, f.text); });
+    cx.globalAlpha = 1;
+    if (s.t - bigT < 1.4) { const k = (s.t - bigT) / 1.4; cx.globalAlpha = 1 - k * k; txt(180, 80, 30 + 8 * Math.sin(Math.min(1, k * 3) * Math.PI), '#ffd166', bigText); cx.globalAlpha = 1; }
+    // 바람 표시
+    const wd = L.windNow(s); if (wd) txt(300, 24, 16, '#fff', wd > 0 ? '💨 →→' : '💨 ←←');
+    // 충전 게이지
+    if (s.holding) { cx.fillStyle = '#0008'; cx.fillRect(stX - 24, stY - 30, 48, 7); cx.fillStyle = '#ffd166'; cx.fillRect(stX - 24, stY - 30, 48 * s.charge / P.chargeMax, 7); }
+    // 힘 낮음 테두리
+    if (s.power < 25) { cx.globalAlpha = 0.35 + 0.35 * Math.sin(s.t * 12); cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 6; cx.strokeRect(0, 0, 360, 260); cx.globalAlpha = 1; }
+    $('score').textContent = T('score', s.score);
+    $('chain').textContent = T('chain', s.chain, L.multOf(P, s.chain));
+    const left = Math.max(0, Math.ceil(P.duration - s.t)); $('timeLab').textContent = T('timeLeft', left);
+    const pw = $('pw'); pw.style.width = Math.max(0, Math.min(100, s.power / P.powerMax * 100)) + '%'; pw.style.background = s.power < 25 ? '#ff6b6b' : '#4ade80';
+    $('hold').textContent = s.holding ? T('holding') : T('hold'); $('hold').classList.toggle('on', s.holding);
+  }
+
+  function down(e) { if (e && e.preventDefault) e.preventDefault(); if (!running) return; $('finger').hidden = true; if (!s.holding) { L.press(s); J.sfx('tap'); } }
+  function up(e) { if (e && e.preventDefault) e.preventDefault(); if (!running) return; L.release(s); }
+
+  function handle(events) {
+    for (const e of events) {
+      if (e.type === 'hop') { J.sfx('whoosh'); J.buzz && J.buzz(10); }
+      if (e.type === 'land') {
+        splashes.push({ x: e.x, t0: s.t });
+        const [px, py] = screenXY(sx(e.x), WY);
+        if (e.kind === 'reed') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(e.x, T('reed'), '#ff8a8a'); note(T('reed')); J.burst(px, py, '#8aa04a', 10); }
+        else if (e.kind === 'lily') { J.sfx('coin'); J.bump($('score')); say(e.x, T('lily', e.gain), '#ffd166'); J.burst(px, py, '#ff8fb8', 12); }
+        else if (e.inside) { J.sfx(e.chain >= 3 ? 'up' : 'tap'); say(e.x, `+${e.gain}`, '#fff'); }
+        else { J.sfx('error'); say(e.x, e.gain ? `+${e.gain}` : '', '#aab'); }
+        if (e.inside) { J.bump($('chain')); if (e.chain >= 3) say(e.x, T('chainUp', e.chain), '#9be7ff', 22); if (e.chain === 5 || e.chain === 10 || e.chain === 15) { big(T('chainUp', e.chain)); J.flash('#9be7ff33'); } }
+        else if (e.near) note(T('near'));
+        else if (e.had >= 2) note(T('broke', e.had));
+        if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; big(T('newBest')); J.sfx('win'); J.flash('#ffd16644'); }
+      }
+      if (e.type === 'carpWarn') { note(T('carpWarn')); J.sfx('error'); }
+      if (e.type === 'carp') { note(T('carpDone', e.erased)); J.sfx('lose'); J.flash('#ffffff22'); }
+      if (e.type === 'end') finish();
+    }
+    events.length = 0;
+  }
+  let recorded = false, refBest = 0, windSeen = 0;
+  function frame(ts) {
+    if (!running) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    L.step(s, dt);
+    const w = L.windNow(s); if (w !== windSeen) { windSeen = w; if (w) note(T('windNote', w)); }
+    handle(s.events);
+    if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
+    draw();
+    if (running) requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    running = false;
+    const key = daily ? 'today:' + todayStr() : 'best', prev = daily ? J.load(key, 0) : best, isNew = s.score > prev;
+    if (isNew && s.score > 0) { J.save(key, s.score); if (!daily) best = s.score; }
+    J.sfx(s.why === 'time' ? 'win' : 'lose');
+    $('dnTitle').textContent = s.why === 'time' ? T('win') : T('loseSink');
+    $('dnScore').textContent = T('result', s.score, s.hops);
+    $('dnChain').textContent = T('bestChain', s.bestChain);
+    $('dnLily').textContent = T('lilyCount', s.lilies);
+    $('dnNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
+    $('dnGap').textContent = !isNew && prev > 0 ? T('gap', prev - s.score) : '';
+    setTimeout(() => { $('doneOv').hidden = false; }, 600);
+  }
+
+  function begin(isDaily) {
+    daily = !!isDaily;
+    const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
+    s = L.newRun(P, seed); fx = []; splashes = []; camX = 0; recorded = false; windSeen = 0; bigT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    refBest = daily ? J.load('today:' + todayStr(), 0) : best;
+    $('startOv').hidden = true; $('doneOv').hidden = true;
+    if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 7000); note(T('fingerHint')); say(0, T('firstSay'), '#ffd166'); }
+    running = true; lastTs = performance.now(); requestAnimationFrame(frame);
+  }
+  function home() {
+    $('doneOv').hidden = true; $('startOv').hidden = false;
+    $('stBest').textContent = T('bestLine', best);
+    $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0));
+  }
+
+  async function init() {
+    $('stTitle').textContent = T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint'); $('stMoreT').textContent = T('startMoreT'); $('stMore').textContent = T('startMore');
+    $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dnDaily').textContent = T('daily');
+    $('dnAgain').textContent = T('again'); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules'); $('hold').textContent = T('hold');
+    const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json());
+    s = L.newRun(P, 1); draw(); home();
+    $('startBtn').addEventListener('click', () => begin(false));
+    $('dailyBtn').addEventListener('click', () => begin(true));
+    $('dnAgain').addEventListener('click', () => begin(daily));
+    $('dnDaily').addEventListener('click', () => begin(true));
+    for (const el of [$('boardwrap'), $('hold')]) { el.addEventListener('pointerdown', down); }
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) down(e); });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') up(e); });
+  }
+  init();
+})();
