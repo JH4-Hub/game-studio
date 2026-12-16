@@ -66,6 +66,16 @@
       cx.globalAlpha = 0.35 + 0.25 * Math.sin(s.t * 10); pic('carp', sx(s.carp.x) - P.carpW, WY + 30 - 30, P.carpW * 2, 60); cx.globalAlpha = 1;
       txt(sx(s.carp.x), WY + 34, 14, '#ffb36b', '🐟 ' + Math.ceil(w));
     }
+    // 구간 깃발: 금빛 띠 + 깃대
+    if (s.flag) {
+      const fxp = sx(s.flag.x), left = L.flagLeft(s), a = s.flag.done ? 0.25 : 1;
+      cx.globalAlpha = a * 0.22; ellipse(fxp, WY + 6, P.flagW, P.flagW * 0.2, '#ffd166');
+      cx.globalAlpha = a * (left < 4 ? 0.5 + 0.5 * Math.sin(s.t * 14) : 1); ellipse(fxp, WY + 6, P.flagW, P.flagW * 0.2, null, '#ffd166', 2);
+      cx.fillStyle = '#7a4b1c'; cx.fillRect(fxp - 1, WY - 34, 2.5, 40);
+      cx.fillStyle = s.flag.done ? '#8aa' : '#ff5d5d'; cx.beginPath(); cx.moveTo(fxp + 1, WY - 34); cx.lineTo(fxp + 20, WY - 28); cx.lineTo(fxp + 1, WY - 22); cx.fill();
+      txt(fxp, WY - 40, 12, '#ffd166', s.flag.done ? '✓' : Math.ceil(left) + '초');
+      cx.globalAlpha = 1;
+    }
     // 누르는 동안: 파문마다 '사라질 때 크기' 점선 원
     if (s.holding && s.phase !== 'over') {
       cx.setLineDash([3, 5]); cx.lineWidth = 1.5; cx.strokeStyle = '#e6f8ff';
@@ -97,6 +107,7 @@
     if (s.t - bigT < 1.4) { const k = (s.t - bigT) / 1.4; cx.globalAlpha = 1 - k * k; txt(180, 80, 30 + 8 * Math.sin(Math.min(1, k * 3) * Math.PI), '#ffd166', bigText); cx.globalAlpha = 1; }
     // 바람 표시
     const wd = L.windNow(s); if (wd) txt(300, 24, 16, '#fff', wd > 0 ? '💨 →→' : '💨 ←←');
+    txt(70, 22, 13, s.power < 25 ? '#ff8a8a' : '#d8f4ff', T('hopsLeft', L.hopsLeft(s)));
     // 충전 게이지
     if (s.holding) { cx.fillStyle = '#0008'; cx.fillRect(stX - 24, stY - 30, 48, 7); cx.fillStyle = '#ffd166'; cx.fillRect(stX - 24, stY - 30, 48 * s.charge / P.chargeMax, 7); }
     // 힘 낮음 테두리
@@ -126,6 +137,9 @@
         else if (e.had >= 2) note(T('broke', e.had));
         if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; big(T('newBest')); J.sfx('win'); J.flash('#ffd16644'); }
       }
+      if (e.type === 'flagNew') { note(T('flagNew')); J.sfx('up'); }
+      if (e.type === 'flag') { say(e.x, T('flagGot', e.pts), '#ffd166', 44); big(T('flagGot', e.pts)); J.sfx('coin'); J.bump($('score')); const [fx0, fy0] = screenXY(sx(e.x), WY); J.burst(fx0, fy0, '#ffd166', 14); }
+      if (e.type === 'flagEnd' && e.missed) note(T('flagMiss'));
       if (e.type === 'carpWarn') { note(T('carpWarn')); J.sfx('error'); }
       if (e.type === 'carp') { note(T('carpDone', e.erased)); J.sfx('lose'); J.flash('#ffffff22'); }
       if (e.type === 'end') finish();
@@ -152,7 +166,7 @@
     $('dnTitle').textContent = s.why === 'time' ? T('win') : T('loseSink');
     $('dnScore').textContent = T('result', s.score, s.hops);
     $('dnChain').textContent = T('bestChain', s.bestChain);
-    $('dnLily').textContent = T('lilyCount', s.lilies);
+    $('dnLily').textContent = T('lilyCount', s.lilies) + ' · ' + T('flagCount', s.flags);
     $('dnNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
     lastLine = T('shareLine', s.score, s.bestChain, s.hops); $('dnCopy').textContent = T('copy');
     $('dnGap').textContent = !isNew && prev > 0 ? T('gap', prev - s.score) : '';

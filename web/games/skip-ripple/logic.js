@@ -25,6 +25,7 @@
     const s = { P, seed, rand: makeRng(seed), rand2: makeRng(seed ^ 0x9e3779b9), t: 0, x: 0, power: P.power0,
       phase: 'ready', holding: false, charge: 0, queued: null, fly: null, ripples: [{ x: 0, t0: 0 }],
       things: [], gen: P.firstGap, chain: 0, bestChain: 0, score: 0, hops: 0, lilies: 0, reeds: 0, breaks: 0, bestHop: 0,
+      flagRng: makeRng(seed ^ 0x51f15e), flag: null, nextFlag: P.flagFirst, flags: 0, flagPts: 0,
       carp: null, nextCarp: P.carpFirst, windSeed: Math.floor(makeRng(seed ^ 77)() * 2), events: [], why: '' };
     ensureWorld(s);
     return s;
@@ -71,6 +72,12 @@
     const u = Math.min(1, Math.max(0, (s.t - s.fly.t0) / (s.fly.t1 - s.fly.t0)));
     return { x: s.fly.from + (s.fly.to - s.fly.from) * u, h: 4 * u * (1 - u) };
   }
+  // 남은 뜀 약 N번: 평균 한 번에 (뜀 비용 + 누르고 나는 동안 줄어드는 힘)
+  function hopsLeft(s) {
+    const P = s.P, avg = P.hopCost + P.drain * (P.flyBase + 0.5 * (P.hopMin + P.hopMax) * P.flyPer + 0.45);
+    return Math.max(0, Math.floor(s.power / avg));
+  }
+  function flagLeft(s) { return s.flag ? Math.max(0, s.flag.until - s.t) : 0; }
   function carpWarnLeft(s) { return s.carp && s.carp.state === 'warn' ? Math.max(0, s.carp.at - s.t) : 0; }
 
   function press(s) { if (s.phase !== 'over') s.holding = true; }
@@ -111,6 +118,10 @@
     const mult = multOf(P, s.chain);
     const gain = Math.round(pts * mult);
     s.score += gain;
+    if (s.flag && !s.flag.done && Math.abs(x - s.flag.x) <= P.flagW) {
+      s.flag.done = true; s.flags++; s.score += P.flagPts; s.flagPts += P.flagPts;
+      s.events.push({ type: 'flag', x, pts: P.flagPts });
+    }
     s.x = x; s.fly = null; s.phase = 'ready';
     s.ripples.push({ x, t0: s.t });
     if (s.ripples.length > 12) s.ripples = s.ripples.slice(-12);
@@ -137,11 +148,18 @@
       s.events.push({ type: 'carp', x: c.x, erased: before - s.ripples.length });
       s.carp = null; s.nextCarp = s.t + P.carpEvery;
     }
+    // 구간 깃발: 20초마다 앞쪽에 새로 세움 (처음 내려앉으면 보너스)
+    if (s.flag && s.t >= s.flag.until) { s.events.push({ type: 'flagEnd', missed: !s.flag.done }); s.flag = null; }
+    if (!s.flag && s.t >= s.nextFlag && s.t < P.duration - 4) {
+      const ahead = P.flagAhead[0] + s.flagRng() * (P.flagAhead[1] - P.flagAhead[0]);
+      s.flag = { x: (s.fly ? s.fly.to : s.x) + ahead, until: s.t + P.flagEvery, done: false };
+      s.nextFlag = s.t + P.flagEvery; s.events.push({ type: 'flagNew', x: s.flag.x });
+    }
     if (s.fly && s.t >= s.fly.t1) land(s);
     if (s.phase === 'over') return;
     if (s.power <= 0) { s.phase = 'over'; s.why = 'sink'; s.events.push({ type: 'end' }); return; }
     if (s.t >= P.duration) { s.phase = 'over'; s.why = 'time'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, liveRipples, rippleR, multOf, windNow, hopDist, stonePos, carpWarnLeft };
+  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, liveRipples, rippleR, multOf, windNow, hopDist, hopsLeft, flagLeft, stonePos, carpWarnLeft };
 });
