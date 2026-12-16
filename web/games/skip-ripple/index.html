@@ -9,7 +9,8 @@
 <style>
   .kit .stage { max-width:460px; }
   .board { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 #0004; touch-action:none; cursor:pointer; background:#17324a; user-select:none; -webkit-user-select:none; }
-  #board { display:block; width:100%; height:auto; }  .hud .sc { font-size:22px; color:var(--a3); }
+  #board { display:block; width:100%; height:auto; flex:none; }  .hud .sc { font-size:22px; color:var(--a3); }
+  html.land .board { width:min(100%,364px); margin:0 auto; }
   .hud .ch { font-weight:900; color:#fff; }
   .pbar { height:12px; background:#0006; border-radius:8px; overflow:hidden; }
   .pbar > i { display:block; height:100%; width:100%; background:#4ade80; }
@@ -31,7 +32,7 @@
   html.port .howto { margin-top:12px; }
   .kit .overlay { overflow-y:auto; } .kit .overlay .card { margin:auto; }
   #startOv { background:#0003; align-items:flex-end; } #startOv .card { margin:0 auto; padding:12px 14px; } #startOv .hint { text-align:center; font-weight:900; color:var(--a3); font-size:17px; margin:4px 0; }
-  html.land #startOv { align-items:center; } html.land #startOv .card { margin:auto 28px auto auto; width:min(400px,44vw); }
+  html.land #startOv { align-items:center; background:#000b; } html.land #startOv .card { margin:auto 28px auto auto; width:min(400px,44vw); }
   html.port .board { margin:auto 0; }
 </style>
 </head>
@@ -40,7 +41,7 @@
   <div class="zone-play">
     <div class="hud"><span class="sc" id="score"></span><span class="ch" id="chain"></span><span class="dim" id="timeLab"></span></div>
     <div class="pbar" title="힘"><i id="pw"></i></div>
-    <div class="board" id="boardwrap"><canvas id="board" width="720" height="720"></canvas><div class="finger" id="finger" hidden>👆</div></div>
+    <div class="board" id="boardwrap"><canvas id="board" width="720" height="880"></canvas><div class="finger" id="finger" hidden>👆</div></div>
   </div>
   <div class="zone-side">
     <div class="msg" id="msg">&nbsp;</div>

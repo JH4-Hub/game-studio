@@ -3,7 +3,7 @@
   'use strict';
   const L = window.SkipRippleLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const WY = 190, SX = 110, SH = 360; // 수면 높이, 돌의 화면 x, 장면 높이(물을 아래로 더 늘려 휴대폰 빈 공간을 줄임)
+  const WY = 190, SX = 110, SH = 440; // 수면 높이, 돌의 화면 x, 장면 높이(물을 아래로 더 늘려 휴대폰 빈 공간을 줄임)
   let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), noteT = 0, fx = [], camX = 0, bigT = -9, bigText = '', splashes = [];
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
@@ -44,6 +44,15 @@
     cx.fillStyle = sg; cx.fillRect(0, 0, 360, WY - 22);
     const wg = cx.createLinearGradient(0, WY - 22, 0, SH); wg.addColorStop(0, '#3f8fb0'); wg.addColorStop(1, '#16405c');
     cx.fillStyle = wg; cx.fillRect(0, WY - 22, 360, SH - WY + 22);
+    // 물결 결: 아래쪽 빈 물에 얇은 줄 (카메라보다 느리게 흘러서 움직임이 보이게)
+    cx.strokeStyle = '#bfeaff'; cx.lineWidth = 1.2;
+    for (let i = 0; i < 9; i++) {
+      const y = WY + 40 + i * 24 + (i % 2) * 6, sp = 0.3 + (i % 3) * 0.1;
+      const off = (((i * 137) - camX * sp) % 360 + 360) % 360;
+      cx.globalAlpha = 0.10 + 0.03 * (i % 3);
+      for (const x of [off, off - 360]) { cx.beginPath(); cx.moveTo(x - 30, y); cx.quadraticCurveTo(x - 15, y - 3, x, y); cx.quadraticCurveTo(x + 15, y + 3, x + 30, y); cx.stroke(); }
+    }
+    cx.globalAlpha = 1;
     // 멀리 있는 물가 (천천히 움직임)
     const bankOff = ((-camX * 0.25) % 360 + 360) % 360;
     for (let i = -1; i <= 1; i++) pic('bank', bankOff + i * 360, WY - 22 - 40, 360, 40);
@@ -109,6 +118,14 @@
     const wd = L.windNow(s);
     if (wd) { const pc = Math.round(P.windK * 100); const w = 150; cx.globalAlpha = 0.55; cx.fillStyle = wd > 0 ? '#1d6b4a' : '#7a3a2a'; cx.fillRect(345 - w, 10, w, 24); cx.globalAlpha = 1; txt(345 - w / 2, 22, 13, '#fff', T('windChip', wd, pc)); }
     txt(70, 22, 13, s.power < 25 ? '#ff8a8a' : '#d8f4ff', T('hopsLeft', L.hopsLeft(s)));
+    // 힘이 적으면 가장 가까운 연잎 쪽 노란 화살표
+    const lh = L.lilyHint(s);
+    if (lh) { const lx = sx(lh.x), bob = 3 * Math.sin(s.t * 8); cx.fillStyle = '#ffd166'; cx.strokeStyle = '#0d2233'; cx.lineWidth = 2; cx.beginPath();
+      if (lx > 340) { cx.moveTo(350, WY - 24 + bob); cx.lineTo(332 + bob, WY - 34); cx.lineTo(332 + bob, WY - 14); } else { cx.moveTo(lx, WY - 20 + bob); cx.lineTo(lx - 9, WY - 38 + bob); cx.lineTo(lx + 9, WY - 38 + bob); }
+      cx.closePath(); cx.stroke(); cx.fill(); }
+    // 마지막 10초 큰 숫자
+    const fl = L.finalLeft(s);
+    if (fl) { cx.globalAlpha = 0.85; txt(180, 135, 56 + 10 * ((s.P.duration - s.t) % 1), fl <= 3 ? '#ff6b6b' : '#ffd166', String(fl)); cx.globalAlpha = 1; }
     // 충전 게이지
     if (s.holding) { cx.fillStyle = '#0008'; cx.fillRect(stX - 24, stY - 30, 48, 7); cx.fillStyle = '#ffd166'; cx.fillRect(stX - 24, stY - 30, 48 * s.charge / P.chargeMax, 7); }
     // 힘 낮음 테두리
@@ -139,7 +156,7 @@
         if (!e.inside && e.had >= 2) { say(e.x, T('chainBreak', e.had), '#ff6b6b', 20); if (e.kind !== 'reed') J.shake($('boardwrap')); }
         if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; big(T('newBest')); J.sfx('win'); J.flash('#ffd16644'); }
       }
-      if (e.type === 'flagNew') { note(T('flagNew')); J.sfx('up'); }
+      if (e.type === 'flagNew') { note(T('flagNew', e.pts)); if (e.pts > 50) big(T('finalFlag', e.pts)); J.sfx('up'); }
       if (e.type === 'flag') { say(e.x, T('flagGot', e.pts), '#ffd166', 44); big(T('flagGot', e.pts)); J.sfx('coin'); J.bump($('score')); const [fx0, fy0] = screenXY(sx(e.x), WY); J.burst(fx0, fy0, '#ffd166', 14); }
       if (e.type === 'flagEnd' && e.missed) note(T('flagMiss'));
       if (e.type === 'carpWarn') { note(T('carpWarn')); J.sfx('error'); }

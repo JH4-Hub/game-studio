@@ -85,6 +85,15 @@
     const P = s.P, avg = P.hopCost + P.drain * (P.flyBase + 0.5 * (P.hopMin + P.hopMax) * P.flyPer + 0.45);
     return Math.max(0, Math.floor(s.power / avg));
   }
+  // 힘이 적을 때 가야 할 가장 가까운 앞쪽 연잎 (없으면 null)
+  function lilyHint(s) {
+    const P = s.P;
+    if (s.phase === 'over' || hopsLeft(s) > P.hintHops) return null;
+    const base = s.fly ? s.fly.to : s.x; let best = null;
+    for (const th of s.things) if (th.kind === 'lily' && !th.used && th.x > base && (!best || th.x < best.x)) best = th;
+    return best;
+  }
+  const finalLeft = (s) => { const left = s.P.duration - s.t; return s.phase !== 'over' && left > 0 && left <= s.P.finalSec ? Math.ceil(left) : 0; };
   function flagLeft(s) { return s.flag ? Math.max(0, s.flag.until - s.t) : 0; }
   function carpWarnLeft(s) { return s.carp && s.carp.state === 'warn' ? Math.max(0, s.carp.at - s.t) : 0; }
 
@@ -127,8 +136,8 @@
     const gain = Math.round(pts * mult);
     s.score += gain;
     if (s.flag && !s.flag.done && Math.abs(x - s.flag.x) <= P.flagW) {
-      s.flag.done = true; s.flags++; s.score += P.flagPts; s.flagPts += P.flagPts;
-      s.events.push({ type: 'flag', x, pts: P.flagPts });
+      const fp = s.flag.pts || P.flagPts; s.flag.done = true; s.flags++; s.score += fp; s.flagPts += fp;
+      s.events.push({ type: 'flag', x, pts: fp });
     }
     s.x = x; s.fly = null; s.phase = 'ready';
     s.ripples.push({ x, t0: s.t });
@@ -160,8 +169,8 @@
     if (s.flag && s.t >= s.flag.until) { s.events.push({ type: 'flagEnd', missed: !s.flag.done }); s.flag = null; }
     if (!s.flag && s.t >= s.nextFlag && s.t < P.duration - 4) {
       const ahead = P.flagAhead[0] + s.flagRng() * (P.flagAhead[1] - P.flagAhead[0]);
-      s.flag = { x: (s.fly ? s.fly.to : s.x) + ahead, until: s.t + P.flagEvery, done: false };
-      s.nextFlag = s.t + P.flagEvery; s.events.push({ type: 'flagNew', x: s.flag.x });
+      s.flag = { x: (s.fly ? s.fly.to : s.x) + ahead, until: s.t + P.flagEvery, done: false, pts: s.t >= P.duration - P.finalSec ? P.flagFinalPts : P.flagPts };
+      s.nextFlag = s.t + P.flagEvery; s.events.push({ type: 'flagNew', x: s.flag.x, pts: s.flag.pts });
     }
     if (s.fly && s.t >= s.fly.t1) land(s);
     if (s.phase === 'over') return;
@@ -169,5 +178,5 @@
     if (s.t >= P.duration) { s.phase = 'over'; s.why = 'time'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, previewNear, liveRipples, rippleR, multOf, windNow, hopDist, hopsLeft, flagLeft, stonePos, carpWarnLeft };
+  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, previewNear, liveRipples, rippleR, multOf, windNow, hopDist, hopsLeft, flagLeft, stonePos, carpWarnLeft, lilyHint, finalLeft };
 });

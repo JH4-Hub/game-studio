@@ -24,7 +24,7 @@
     "firstGap": 150, "gapMin": 90, "gapMax": 190, "reedRamp": 6000, "reedW": [50, 90],
     "carpFirst": 40, "carpWarn": 1.6, "carpAhead": [60, 200], "carpW": 90,
     "windAt": 80, "windEvery": 12,
-    "flagFirst": 10, "flagEvery": 20, "flagPts": 50, "flagW": 45, "flagAhead": [240, 420]
+    "flagFirst": 10, "flagEvery": 20, "flagPts": 50, "flagFinalPts": 100, "finalSec": 10, "hintHops": 3, "flagW": 45, "flagAhead": [240, 420]
   },
   "targets": {
     "surviveSec": { "min": 50, "max": 120, "why": "완벽한 봇은 끝까지, 사람은 1~2분 사이에 가라앉게" },
