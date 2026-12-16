@@ -3,13 +3,13 @@
   'use strict';
   const L = window.SkipRippleLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const WY = 190, SX = 110; // 수면 높이, 돌의 화면 x
+  const WY = 190, SX = 110, SH = 320; // 수면 높이, 돌의 화면 x, 장면 높이(물을 아래로 늘려 휴대폰 빈 공간을 줄임)
   let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), noteT = 0, fx = [], camX = 0, bigT = -9, bigText = '', splashes = [];
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const sx = (wx) => SX + (wx - camX);
 
-  // 그림: art/*.svg 를 <img> 로 읽어 캔버스에 그린다. 장면은 캔버스 한 장(360×260 좌표) 위에 그린다.
+  // 그림: art/*.svg 를 <img> 로 읽어 캔버스에 그린다. 장면은 캔버스 한 장(360×320 좌표) 위에 그린다.
   const cv = $('board'), cx = cv.getContext('2d');
   const IMG = {};
   for (const n of ['bank', 'lily', 'reed', 'carp', 'stone']) {
@@ -22,7 +22,7 @@
   function note(msg) { $('msg').textContent = msg; noteT = 2.2; }
   function say(wx, text, color, dy) { fx.push({ wx, text, color, t0: s.t, dy: dy || 0 }); }
   function big(text) { bigText = text; bigT = s.t; }
-  function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / 260 * r.height]; }
+  function screenXY(x, y) { const r = $('board').getBoundingClientRect(); return [r.left + x / 360 * r.width, r.top + y / SH * r.height]; }
   // 글자: 검은 테두리 + 채움 (SVG 의 paint-order 와 같은 모양)
   function txt(x, y, size, fill, str) {
     cx.font = `900 ${size}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineJoin = 'round';
@@ -38,12 +38,12 @@
   function draw() {
     const pos = L.stonePos(s);
     camX += (Math.max(pos.x, s.x) - camX) * 0.12;
-    cx.setTransform(2, 0, 0, 2, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, 360, 260);
+    cx.setTransform(2, 0, 0, 2, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, 360, SH);
     // 하늘·물
     const sg = cx.createLinearGradient(0, 0, 0, WY - 22); sg.addColorStop(0, '#2b4e72'); sg.addColorStop(1, '#7fb4c9');
     cx.fillStyle = sg; cx.fillRect(0, 0, 360, WY - 22);
-    const wg = cx.createLinearGradient(0, WY - 22, 0, 260); wg.addColorStop(0, '#3f8fb0'); wg.addColorStop(1, '#16405c');
-    cx.fillStyle = wg; cx.fillRect(0, WY - 22, 360, 260 - WY + 22);
+    const wg = cx.createLinearGradient(0, WY - 22, 0, SH); wg.addColorStop(0, '#3f8fb0'); wg.addColorStop(1, '#16405c');
+    cx.fillStyle = wg; cx.fillRect(0, WY - 22, 360, SH - WY + 22);
     // 멀리 있는 물가 (천천히 움직임)
     const bankOff = ((-camX * 0.25) % 360 + 360) % 360;
     for (let i = -1; i <= 1; i++) pic('bank', bankOff + i * 360, WY - 22 - 40, 360, 40);
@@ -106,12 +106,13 @@
     cx.globalAlpha = 1;
     if (s.t - bigT < 1.4) { const k = (s.t - bigT) / 1.4; cx.globalAlpha = 1 - k * k; txt(180, 80, 30 + 8 * Math.sin(Math.min(1, k * 3) * Math.PI), '#ffd166', bigText); cx.globalAlpha = 1; }
     // 바람 표시
-    const wd = L.windNow(s); if (wd) txt(300, 24, 16, '#fff', wd > 0 ? '💨 →→' : '💨 ←←');
+    const wd = L.windNow(s);
+    if (wd) { const pc = Math.round(P.windK * 100); const w = 150; cx.globalAlpha = 0.55; cx.fillStyle = wd > 0 ? '#1d6b4a' : '#7a3a2a'; cx.fillRect(345 - w, 10, w, 24); cx.globalAlpha = 1; txt(345 - w / 2, 22, 13, '#fff', T('windChip', wd, pc)); }
     txt(70, 22, 13, s.power < 25 ? '#ff8a8a' : '#d8f4ff', T('hopsLeft', L.hopsLeft(s)));
     // 충전 게이지
     if (s.holding) { cx.fillStyle = '#0008'; cx.fillRect(stX - 24, stY - 30, 48, 7); cx.fillStyle = '#ffd166'; cx.fillRect(stX - 24, stY - 30, 48 * s.charge / P.chargeMax, 7); }
     // 힘 낮음 테두리
-    if (s.power < 25) { cx.globalAlpha = 0.35 + 0.35 * Math.sin(s.t * 12); cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 6; cx.strokeRect(0, 0, 360, 260); cx.globalAlpha = 1; }
+    if (s.power < 25) { cx.globalAlpha = 0.35 + 0.35 * Math.sin(s.t * 12); cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 6; cx.strokeRect(0, 0, 360, SH); cx.globalAlpha = 1; }
     $('score').textContent = T('score', s.score);
     $('chain').textContent = T('chain', s.chain, L.multOf(P, s.chain));
     const left = Math.max(0, Math.ceil(P.duration - s.t)); $('timeLab').textContent = T('timeLeft', left);
@@ -135,6 +136,7 @@
         if (e.inside) { J.bump($('chain')); if (e.chain >= 3) say(e.x, T('chainUp', e.chain), '#9be7ff', 22); if (e.chain === 5 || e.chain === 10 || e.chain === 15) { big(T('chainUp', e.chain)); J.flash('#9be7ff33'); } }
         else if (e.near) note(T('near'));
         else if (e.had >= 2) note(T('broke', e.had));
+        if (!e.inside && e.had >= 2) { say(e.x, T('chainBreak', e.had), '#ff6b6b', 20); if (e.kind !== 'reed') J.shake($('boardwrap')); }
         if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; big(T('newBest')); J.sfx('win'); J.flash('#ffd16644'); }
       }
       if (e.type === 'flagNew') { note(T('flagNew')); J.sfx('up'); }

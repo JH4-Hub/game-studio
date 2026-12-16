@@ -26,6 +26,8 @@ window.TEXT = { ko: {
   broke: (n) => `연쇄 ${n} 끊김`,
   carpWarn: '🐟 그림자! 파문이 지워져요',
   carpDone: (n) => n > 0 ? `🐟 파문 ${n}개 사라짐` : '🐟 지나갔어요',
+  windChip: (d, pc) => d > 0 ? `💨 뒷바람 · 뜀 +${pc}%` : `💨 맞바람 · 뜀 -${pc}%`,
+  chainBreak: (n) => `연쇄 ${n} 끊김`,
   windNote: (d) => d > 0 ? '💨 뒷바람: 더 멀리 가요' : '💨 맞바람: 덜 가요',
   hopsLeft: (n) => `남은 뜀 약 ${n}번`,
   flagNew: '🚩 새 깃발! 안에 내려앉으면 +50',
