@@ -66,6 +66,14 @@
     for (const r of list) { const age = tl - r.t0; if (age >= 0 && age < P.rippleLife && Math.abs(x - r.x) <= rippleR(P, age)) return true; }
     return false;
   }
+  // 파문 밖이지만 가장자리 nearGap 안이면 true (누르는 중 노랑 '거의!' 표시용)
+  function previewNear(s) {
+    const P = s.P, d = hopDist(s, s.charge), base = s.fly ? s.fly.to : s.x, t0 = s.fly ? s.fly.t1 : s.t;
+    const x = base + d, tl = t0 + P.flyBase + d * P.flyPer;
+    const list = s.ripples.map((r) => r).concat(s.fly ? [{ x: s.fly.to, t0: s.fly.t1 }] : []);
+    for (const r of list) { const age = tl - r.t0; if (age >= 0 && age < P.rippleLife) { const over = Math.abs(x - r.x) - rippleR(P, age); if (over > 0 && over < P.nearGap) return true; } }
+    return false;
+  }
   function liveRipples(s, t) { return s.ripples.filter((r) => t - r.t0 < s.P.rippleLife); }
   function stonePos(s) { // 그리기용: 월드 x 와 뜬 높이(0~1)
     if (!s.fly) return { x: s.x, h: 0 };
@@ -161,5 +169,5 @@
     if (s.t >= P.duration) { s.phase = 'over'; s.why = 'time'; s.events.push({ type: 'end' }); }
   }
 
-  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, liveRipples, rippleR, multOf, windNow, hopDist, hopsLeft, flagLeft, stonePos, carpWarnLeft };
+  return { makeRng, paramsFrom, newRun, press, release, step, preview, previewInside, previewNear, liveRipples, rippleR, multOf, windNow, hopDist, hopsLeft, flagLeft, stonePos, carpWarnLeft };
 });

@@ -3,13 +3,13 @@
   'use strict';
   const L = window.SkipRippleLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const WY = 190, SX = 110, SH = 320; // 수면 높이, 돌의 화면 x, 장면 높이(물을 아래로 늘려 휴대폰 빈 공간을 줄임)
+  const WY = 190, SX = 110, SH = 360; // 수면 높이, 돌의 화면 x, 장면 높이(물을 아래로 더 늘려 휴대폰 빈 공간을 줄임)
   let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), noteT = 0, fx = [], camX = 0, bigT = -9, bigText = '', splashes = [];
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const sx = (wx) => SX + (wx - camX);
 
-  // 그림: art/*.svg 를 <img> 로 읽어 캔버스에 그린다. 장면은 캔버스 한 장(360×320 좌표) 위에 그린다.
+  // 그림: art/*.svg 를 <img> 로 읽어 캔버스에 그린다. 장면은 캔버스 한 장(360×360 좌표) 위에 그린다.
   const cv = $('board'), cx = cv.getContext('2d');
   const IMG = {};
   for (const n of ['bank', 'lily', 'reed', 'carp', 'stone']) {
@@ -84,11 +84,11 @@
     }
     // 착지 미리보기 (누르는 동안)
     if (s.holding && s.phase !== 'over') {
-      const pv = L.preview(s), px = sx(pv.x), ok = L.previewInside(s), col = ok ? '#4ade80' : '#ff6b6b';
+      const pv = L.preview(s), px = sx(pv.x), ok = L.previewInside(s), nr = !ok && L.previewNear(s), col = ok ? '#4ade80' : nr ? '#ffd166' : '#ff6b6b';
       cx.setLineDash([6, 6]); cx.strokeStyle = col; cx.lineWidth = 3; cx.globalAlpha = 0.95;
       cx.beginPath(); cx.moveTo(sx(s.fly ? s.fly.to : s.x), WY - 2); cx.lineTo(px, WY - 2); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
       ellipse(px, WY + 6, 9, 9, null, col, 3); ellipse(px, WY + 6, 3, 3, col);
-      txt(px, WY - 10, 14, col, ok ? T('pvIn') : T('pvOut'));
+      txt(px, WY - 10, 14, col, ok ? T('pvIn') : nr ? T('pvNear') : T('pvOut'));
     }
     // 돌 (그림자 + 얼굴 있는 돌)
     const arcH = pos.h * (40 + (s.fly ? (s.fly.to - s.fly.from) * 0.25 : 0));
@@ -129,7 +129,7 @@
       if (e.type === 'land') {
         splashes.push({ x: e.x, t0: s.t });
         const [px, py] = screenXY(sx(e.x), WY);
-        if (e.kind === 'reed') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); say(e.x, T('reed'), '#ff8a8a'); note(T('reed')); J.burst(px, py, '#8aa04a', 10); }
+        if (e.kind === 'reed') { J.sfx('hit'); J.shake($('boardwrap')); J.buzz && J.buzz(60); if (!reedSeen) { reedSeen = true; say(e.x, T('reedFirst'), '#ff8a8a', 20); note(T('reedFirst')); } say(e.x, T('reedHit', P.reedHit), '#ff8a8a', 0); J.burst(px, py, '#8aa04a', 10); }
         else if (e.kind === 'lily') { J.sfx('coin'); J.bump($('score')); say(e.x, T('lily', e.gain), '#ffd166'); J.burst(px, py, '#ff8fb8', 12); }
         else if (e.inside) { J.sfx(e.chain >= 3 ? 'up' : 'tap'); say(e.x, `+${e.gain}`, '#fff'); }
         else { J.sfx('error'); say(e.x, e.gain ? `+${e.gain}` : '', '#aab'); }
@@ -148,7 +148,7 @@
     }
     events.length = 0;
   }
-  let lastLine = '', recorded = false, refBest = 0, windSeen = 0;
+  let lastLine = '', recorded = false, refBest = 0, windSeen = 0, reedSeen = false;
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
@@ -178,7 +178,7 @@
   function begin(isDaily) {
     demoOn = false; daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newRun(P, seed); fx = []; splashes = []; camX = 0; recorded = false; windSeen = 0; bigT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
+    s = L.newRun(P, seed); fx = []; splashes = []; camX = 0; recorded = false; windSeen = 0; reedSeen = false; bigT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
     refBest = daily ? J.load('today:' + todayStr(), 0) : best;
     $('startOv').hidden = true; $('doneOv').hidden = true;
     if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 7000); note(T('fingerHint')); say(0, T('firstSay'), '#ffd166'); }
