@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2250"/><stop offset="1" stop-color="#4a2f5e"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".4" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<rect x="0" y="0" width="360" height="56" fill="#00000040"/>
+<text x="14" y="36" font-size="18" font-family="sans-serif" fill="#fff" font-weight="bold">🍯 판매 4</text>
+<text x="346" y="36" font-size="18" font-family="sans-serif" fill="#ffd56b" text-anchor="end" font-weight="bold">1:42</text>
+<rect x="60" y="70" width="240" height="64" rx="16" fill="#fff"/>
+<polygon points="170,134 190,134 180,148" fill="#fff"/>
+<text x="180" y="94" font-size="13" font-family="sans-serif" fill="#553" text-anchor="middle">손님 주문</text>
+<circle cx="130" cy="114" r="9" fill="#e8a317"/><text x="146" y="119" font-size="15" font-family="sans-serif" fill="#333">×2</text>
+<circle cx="180" cy="114" r="9" fill="#f7f1e3" stroke="#bbb"/><text x="196" y="119" font-size="15" font-family="sans-serif" fill="#333">×2</text>
+<circle cx="230" cy="114" r="9" fill="#f2d94e"/><text x="246" y="119" font-size="15" font-family="sans-serif" fill="#333">×1</text>
+<!-- bottles: x, 6 slots of 38 height from y=500 up -->
+<g>
+<rect x="24" y="260" width="50" height="240" rx="12" fill="#ffffff18" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+<rect x="27" y="424" width="44" height="74" fill="#e8a317"/><rect x="27" y="386" width="44" height="38" fill="#e8a317"/><rect x="27" y="348" width="44" height="38" fill="#f7f1e3"/>
+<rect x="24" y="260" width="50" height="240" rx="12" fill="url(#glass)"/>
+<rect x="104" y="260" width="50" height="240" rx="12" fill="#ffffff18" stroke="#ffd56b" stroke-width="4"/>
+<rect x="107" y="462" width="44" height="36" fill="#d9486b"/><rect x="107" y="424" width="44" height="38" fill="#f7f1e3"/><rect x="107" y="386" width="44" height="38" fill="#f2d94e"/>
+<rect x="104" y="260" width="50" height="240" rx="12" fill="url(#glass)"/>
+<rect x="184" y="260" width="50" height="240" rx="12" fill="#ffffff18" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+<rect x="187" y="462" width="44" height="36" fill="#e8a317"/><rect x="187" y="424" width="44" height="38" fill="#d9486b"/>
+<rect x="184" y="260" width="50" height="240" rx="12" fill="url(#glass)"/>
+</g>
+<!-- order cup -->
+<path d="M262 330 L338 330 L328 500 L272 500 Z" fill="#ffffff18" stroke="#7be0a8" stroke-width="4"/>
+<rect x="275" y="460" width="52" height="38" fill="#e8a317"/><rect x="274" y="422" width="53" height="38" fill="#e8a317"/><rect x="273" y="384" width="54" height="38" fill="#f7f1e3"/>
+<line x1="266" y1="346" x2="334" y2="346" stroke="#fff" stroke-dasharray="4 3"/>
+<text x="300" y="320" font-size="13" font-family="sans-serif" fill="#7be0a8" text-anchor="middle" font-weight="bold">주문 컵 3/5</text>
+<!-- falling drop -->
+<rect x="196" y="190" width="26" height="26" rx="8" fill="#f2d94e"/>
+<text x="209" y="244" font-size="20" fill="#fff" text-anchor="middle">▼</text>
+<!-- finger -->
+<text x="300" y="560" font-size="42">👆</text>
+<text x="40" y="540" font-size="12" font-family="sans-serif" fill="#fff" text-anchor="middle">꿀</text>
+<rect x="0" y="580" width="360" height="60" fill="#00000050"/>
+<text x="180" y="616" font-size="15" font-family="sans-serif" fill="#fff" text-anchor="middle">오늘의 주문표 · 도감 5/12</text>
+<!-- bubbles -->
+<g font-family="sans-serif" font-size="13" font-weight="bold" fill="#553">
+<rect x="14" y="196" width="150" height="38" rx="10" fill="#ffe27a"/><polygon points="60,234 76,234 66,250" fill="#ffe27a"/>
+<text x="89" y="212" text-anchor="middle">병을 탭 → 다른 병 탭</text><text x="89" y="226" text-anchor="middle">맨 위 덩어리가 따라져요</text>
+<rect x="228" y="236" width="124" height="38" rx="10" fill="#ffe27a"/><polygon points="300,274 316,274 306,296" fill="#ffe27a"/>
+<text x="290" y="252" text-anchor="middle">무거운 색은 저절로</text><text x="290" y="266" text-anchor="middle">가라앉아 층이 바뀜</text>
+<rect x="20" y="520" width="130" height="36" rx="10" fill="#ffe27a"/>
+<text x="85" y="536" text-anchor="middle">40초마다 새 액체가</text><text x="85" y="549" text-anchor="middle">위에서 떨어져요!</text>
+</g>
+</svg>
