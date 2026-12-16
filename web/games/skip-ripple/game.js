@@ -66,6 +66,12 @@
       cx.globalAlpha = 0.35 + 0.25 * Math.sin(s.t * 10); pic('carp', sx(s.carp.x) - P.carpW, WY + 30 - 30, P.carpW * 2, 60); cx.globalAlpha = 1;
       txt(sx(s.carp.x), WY + 34, 14, '#ffb36b', '🐟 ' + Math.ceil(w));
     }
+    // 누르는 동안: 파문마다 '사라질 때 크기' 점선 원
+    if (s.holding && s.phase !== 'over') {
+      cx.setLineDash([3, 5]); cx.lineWidth = 1.5; cx.strokeStyle = '#e6f8ff';
+      for (const r of L.liveRipples(s, s.t)) { const age = s.t - r.t0; cx.globalAlpha = 0.25 + 0.5 * (1 - age / P.rippleLife); cx.beginPath(); cx.ellipse(sx(r.x), WY + 6, P.rippleMax, P.rippleMax * 0.22, 0, 0, Math.PI * 2); cx.stroke(); }
+      cx.setLineDash([]); cx.globalAlpha = 1;
+    }
     // 착지 미리보기 (누르는 동안)
     if (s.holding && s.phase !== 'over') {
       const pv = L.preview(s), px = sx(pv.x), ok = L.previewInside(s), col = ok ? '#4ade80' : '#ff6b6b';
@@ -154,7 +160,7 @@
   }
 
   function begin(isDaily) {
-    daily = !!isDaily;
+    demoOn = false; daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
     s = L.newRun(P, seed); fx = []; splashes = []; camX = 0; recorded = false; windSeen = 0; bigT = -9; noteT = 0; $('msg').innerHTML = '&nbsp;';
     refBest = daily ? J.load('today:' + todayStr(), 0) : best;
@@ -162,7 +168,23 @@
     if (!J.load('played', false)) { J.save('played', true); const f = $('finger'); f.hidden = false; f.style.left = '60px'; f.style.top = '150px'; setTimeout(() => { f.hidden = true; }, 7000); note(T('fingerHint')); say(0, T('firstSay'), '#ffd166'); }
     running = true; lastTs = performance.now(); requestAnimationFrame(frame);
   }
+  // 시작 화면 배경: 돌이 혼자 뛰는 데모 (글 없이 보여 주기)
+  let demoOn = false, demoGoal = 0;
+  function demoFrame(ts) {
+    if (!demoOn) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (s.phase === 'over' || s.t > 40) { s = L.newRun(P, 7); camX = 0; demoGoal = 0; }
+    if (!s.holding && s.phase === 'ready') { L.press(s); demoGoal = 0.35 + Math.random() * 0.5; }
+    else if (s.holding && s.charge >= demoGoal && L.previewInside(s)) L.release(s);
+    else if (s.holding && s.charge >= P.chargeMax) L.release(s);
+    s.power = P.powerMax; L.step(s, dt);
+    for (const e of s.events) if (e.type === 'land') splashes.push({ x: e.x, t0: s.t });
+    s.events.length = 0; draw();
+    requestAnimationFrame(demoFrame);
+  }
+  function startDemo() { s = L.newRun(P, 7); camX = 0; fx = []; splashes = []; demoOn = true; lastTs = performance.now(); requestAnimationFrame(demoFrame); }
   function home() {
+    startDemo();
     $('doneOv').hidden = true; $('startOv').hidden = false;
     $('stBest').textContent = T('bestLine', best);
     $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0));
@@ -173,7 +195,7 @@
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dnDaily').textContent = T('daily');
     $('dnAgain').textContent = T('again'); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules'); $('hold').textContent = T('hold');
     const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json());
-    s = L.newRun(P, 1); draw(); home();
+    home();
     $('startBtn').addEventListener('click', () => begin(false));
     $('dailyBtn').addEventListener('click', () => begin(true));
     $('dnAgain').addEventListener('click', () => begin(daily));
