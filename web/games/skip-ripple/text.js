@@ -50,6 +50,7 @@ window.TEXT = { ko: {
   pvOut: '파문 밖',
   shareLine: (s, c, h) => `🪨 물수제비 파문 ${s}점 · 최고 연쇄 ${c} · ${h}번 뛰었어요`,
   copy: '📋 결과 한 줄 복사',
+  streak: (n) => `🔥 ${n}일 연속`,
   copied: '복사했어요!',
   copyFail: '복사 못 했어요',
   again: '한 번 더',

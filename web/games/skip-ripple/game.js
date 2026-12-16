@@ -139,7 +139,12 @@
     const fl = L.finalLeft(s);
     if (fl) { cx.globalAlpha = 0.85; txt(180, 135, 56 + 10 * ((s.P.duration - s.t) % 1), fl <= 3 ? '#ff6b6b' : '#ffd166', String(fl)); cx.globalAlpha = 1; }
     // 충전 게이지
-    if (s.holding) { cx.fillStyle = '#0008'; cx.fillRect(stX - 24, stY - 30, 48, 7); cx.fillStyle = '#ffd166'; cx.fillRect(stX - 24, stY - 30, 48 * s.charge / P.chargeMax, 7); }
+    if (s.holding) {
+      const full = s.charge >= P.chargeMax, gx = stX - 32, gy = stY - 36;
+      cx.fillStyle = '#000a'; cx.fillRect(gx - 2, gy - 2, 68, 16);
+      cx.fillStyle = full ? (Math.sin(s.t * 40) > 0 ? '#ff8a3d' : '#fff3b0') : '#ffd166'; cx.fillRect(gx, gy, 64 * Math.min(1, s.charge / P.chargeMax), 12);
+      cx.strokeStyle = full ? '#fff' : '#0d2233'; cx.lineWidth = 2; cx.strokeRect(gx - 2, gy - 2, 68, 16);
+    }
     // 힘 낮음 테두리
     if (s.power < 25) { cx.globalAlpha = 0.35 + 0.35 * Math.sin(s.t * 12); cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 6; cx.strokeRect(0, 0, 360, SH); cx.globalAlpha = 1; }
     $('score').textContent = T('score', s.score);
@@ -152,7 +157,13 @@
   function down(e) { if (e && e.preventDefault) e.preventDefault(); if (!running) return; $('finger').hidden = true; if (!s.holding) { L.press(s); J.sfx('tap'); } }
   function up(e) { if (e && e.preventDefault) e.preventDefault(); if (!running) return; L.release(s); }
 
+  let tickDone = false;
+  function chargeTick() {
+    if (!s.holding) { tickDone = false; return; }
+    if (!tickDone && s.charge >= P.chargeMax) { tickDone = true; J.sfx('tap'); J.buzz && J.buzz(25); }
+  }
   function handle(events) {
+    chargeTick();
     for (const e of events) {
       if (e.type === 'hop') { J.sfx('whoosh'); J.buzz && J.buzz(10); }
       if (e.type === 'land') {
@@ -189,9 +200,20 @@
     if (running) requestAnimationFrame(frame);
   }
 
+  const dayStr = (d) => d.toISOString().slice(0, 10);
+  function streakNow() {
+    const st = J.load('streak', null); if (!st || !st.last) return 0;
+    const y = new Date(); y.setUTCDate(y.getUTCDate() - 1);
+    return st.last === todayStr() || st.last === dayStr(y) ? st.n : 0;
+  }
+  function bumpStreak() {
+    const st = J.load('streak', null), t = todayStr(); if (st && st.last === t) return;
+    J.save('streak', { last: t, n: streakNow() + 1 });
+  }
   function finish() {
     running = false;
     const key = daily ? 'today:' + todayStr() : 'best', prev = daily ? J.load(key, 0) : best, isNew = s.score > prev;
+    if (daily) bumpStreak();
     if (isNew && s.score > 0) { J.save(key, s.score); if (!daily) best = s.score; }
     J.sfx(s.why === 'time' ? 'win' : 'lose');
     $('dnTitle').textContent = s.why === 'time' ? T('win') : T('loseSink');
@@ -232,7 +254,7 @@
     startDemo();
     $('doneOv').hidden = true; $('startOv').hidden = false;
     $('stBest').textContent = T('bestLine', best);
-    $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0));
+    $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0)) + (streakNow() > 0 ? ' · ' + T('streak', streakNow()) : '');
   }
 
   async function init() {
