@@ -89,6 +89,8 @@
     const r = L.tap(s, id);
     if (r.type === 'covered') {
       J.sfx('error'); J.buzz(40); J.pop(T('covered', r.lost), px, py, '#e4572e'); J.shake(board);
+      (r.by || []).forEach((j) => { const c = els[j]; if (!c) return; c.classList.remove('cov'); void c.getBoundingClientRect(); c.classList.add('cov'); setTimeout(() => c.classList.remove('cov'), 1000); });
+      if (r.by && r.by.length) J.pop(T('coveredBy'), px, py - 30, '#ffffff');
       const g = els[id]; g.classList.remove('nope'); void g.getBoundingClientRect(); g.classList.add('nope');
     } else if (r.type !== 'none') {
       const g = els[id], dx = (a.x - 0.5) * 90 + (a.x < 0.5 ? -25 : 25), dy = (a.y - 0.5) * 90 - 20;
@@ -140,12 +142,29 @@
     setTimeout(() => { $('endOv').hidden = false; }, won ? 500 : 700);
   }
 
+  // 첫 판 첫 3초: 걸을 수 있는 종이 위에 손가락을 두 번 깜빡
+  function firstHint() {
+    document.querySelectorAll('.finger').forEach((f) => f.remove());
+    if (J.load('hinted', 0)) return;
+    J.save('hinted', 1);
+    const ids = L.freeIds(s); if (!ids.length) return;
+    const id = ids[0], a = s.sheets[id];
+    const f = document.createElement('div'); f.className = 'finger';
+    f.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M9 2.5a1.6 1.6 0 0 1 3.2 0V10l1.6-.5 1.8.6 1.4-.4c1 0 2 .8 2 2V16c0 3.5-2.4 6-5.5 6h-1.4c-2 0-3.3-1-4.4-2.6L4.500 14.800c-.6-1 .6-2.100 1.600-1.400L9 15.500z" fill="#fff" stroke="#1b1530" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+    const r = board.getBoundingClientRect(), pr = board.parentElement.getBoundingClientRect();
+    f.style.left = (r.left - pr.left + ((a.x * 100 + VB) / VBW) * r.width) + 'px';
+    f.style.top = (r.top - pr.top + ((a.y * 100 + VB) / VBW) * r.height) + 'px';
+    board.parentElement.style.position = board.parentElement.style.position || 'relative';
+    board.parentElement.appendChild(f);
+    els[id].classList.add('cov'); setTimeout(() => { els[id] && els[id].classList.remove('cov'); f.remove(); }, 2300);
+  }
+
   async function start(isDaily) {
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 2 ** 31) | 0;
     s = L.newRun(P, seed, daily ? seed % L.PICS.length : undefined);
-    lastCombo = 0; build(); hud();
+    lastCombo = 0; build(); hud(); firstHint();
     $('startOv').hidden = true; $('endOv').hidden = true;
     running = true; last = performance.now(); requestAnimationFrame(frame);
   }

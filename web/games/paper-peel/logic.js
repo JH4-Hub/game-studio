@@ -107,6 +107,8 @@
     const a = s.sheets[id];
     return s.over[id].some((j) => !s.sheets[j].gone && s.sheets[j].z > a.z);
   }
+  // 이 종이를 덮고 있는(위에 얹힌) 종이 id 목록
+  const coverersOf = (s, id) => s.over[id].filter((j) => !s.sheets[j].gone && s.sheets[j].z > s.sheets[id].z);
   const freeIds = (s) => alive(s).filter((a) => !isCovered(s, a.id)).map((a) => a.id);
   const timeLeft = (s) => Math.max(0, s.P.duration - s.t);
 
@@ -133,7 +135,7 @@
     if (isCovered(s, id)) {
       s.t += P.penalty; s.combo = 0; s.mistakes++;
       if (s.t >= P.duration) { s.t = P.duration; s.phase = 'lost'; }
-      return { type: 'covered', lost: P.penalty };
+      return { type: 'covered', lost: P.penalty, by: coverersOf(s, id) };
     }
     a.gone = true; s.removed++;
     let gain = P.baseScore, type = 'plain';
@@ -179,5 +181,5 @@
     return { wind: w };
   }
 
-  return { PICS, N, COLORS, makeRng, paramsFrom, corners, newRun, isCovered, freeIds, alive, timeLeft, revealInfo, cellRevealed, tap, wind, tick, pickOrder };
+  return { PICS, N, COLORS, makeRng, paramsFrom, corners, newRun, isCovered, coverersOf, freeIds, alive, timeLeft, revealInfo, cellRevealed, tap, wind, tick, pickOrder };
 });

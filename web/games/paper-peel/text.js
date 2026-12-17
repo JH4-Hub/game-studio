@@ -19,6 +19,8 @@ window.TEXT = { ko: {
   windNow: '후우—',
   windWarn: '바람 곧!',
   covered: (n) => `덮여 있어요 -${n}초`,
+  coveredBy: '이 종이가 덮고 있어요',
+  firstHint: '이 종이부터 걷어 보세요',
   comboPop: (n) => `콤보 ${n}!`,
   newPic: '새 그림 발견!',
   picNames: { sunflower: '해바라기', house: '작은 집', fish: '물고기', heart: '하트', tree: '나무' },
