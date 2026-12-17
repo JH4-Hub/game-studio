@@ -20,7 +20,7 @@
   .slab { font-size:14px; color:#4ade80; font-weight:800; margin:4px 0 2px; } .pbar { position:relative; height:8px; background:#0006; border-radius:6px; overflow:hidden; } .pbar > i { display:block; height:100%; background:#4ade80; width:100%; }
   .shelf { display:flex; gap:10px; justify-content:center; align-items:flex-end; padding:14px 6px 8px; background:linear-gradient(#0000,#0003), url(art/shop.svg) center / cover no-repeat, #0000; border-radius:18px; }
   .bt { position:relative; flex:1; max-width:76px; cursor:pointer; touch-action:manipulation; }
-  .bt .glass { position:relative; width:100%; height:calc(var(--cell) * 6 + 8px); border:3px solid #ffffff88; border-top:0; border-radius:6px 6px 18px 18px; background:#ffffff14; display:flex; flex-direction:column-reverse; padding:2px; overflow:hidden; --cell:38px; }
+  .bt .glass { position:relative; width:100%; height:calc(var(--cell) * 6 + 8px); border:3px solid #ffffff88; border-top:0; border-radius:6px 6px 18px 18px; background:#ffffff14; display:flex; flex-direction:column-reverse; padding:2px; overflow:hidden; --cell:34px; }
   .bt::before { content:''; position:absolute; left:14%; right:14%; top:-8px; height:10px; border:3px solid #ffffff88; border-bottom:0; border-radius:4px 4px 0 0; }
   .bt.sel .glass { border-color:var(--a3); box-shadow:0 0 14px var(--a3); transform:translateY(-8px); }
   .bt.can .glass { border-color:#4ade80; box-shadow:0 0 10px #4ade8088; }
@@ -41,6 +41,7 @@
   @keyframes cellsink { from { transform:translateY(calc(var(--d) * (var(--cell) + 1px) * -1)); } 35% { transform:translateY(calc(var(--d) * (var(--cell) + 1px) * -1)); } }
   .cell.rise { animation:cellrise .65s cubic-bezier(.5,0,.4,1); }
   @keyframes cellrise { from { transform:translateY(calc(var(--d) * (var(--cell) + 1px))); } 35% { transform:translateY(calc(var(--d) * (var(--cell) + 1px))); } }
+  .tip { display:flex; gap:8px; align-items:center; justify-content:center; background:#fff3e0; color:#5a3a00; font-weight:800; font-size:15px; border-radius:14px; padding:6px 10px; margin-bottom:6px; } .tip button { border:0; background:#0002; border-radius:10px; padding:4px 8px; font-weight:800; font-size:13px; } .tip[hidden] { display:none; }
   .btn.undo { margin-top:8px; } .btn.undo:disabled { opacity:.45; }
   .cell.lift { animation:celllift .45s ease-out; } @keyframes celllift { from { transform:translateY(34px); } }
   .bt.cup { max-width:84px; margin-left:6px; } .bt.cup .glass { border-color:var(--a2); }
@@ -79,12 +80,14 @@
       <div class="slab" id="speedLab"></div>
       <div class="pbar"><i id="pat"></i><b class="zone"></b></div>
     </div>
+    <div class="tip" id="tip" hidden><span id="tipTxt"></span><button id="tipX"></button></div>
     <div class="shelf" id="shelf"></div>
   </div>
   <div class="zone-side">
     <div class="legend" id="legend"></div>
     <div class="msg" id="msg">&nbsp;</div>
     <button class="btn dailyb wide undo" id="undoBtn"></button>
+    <button class="btn dailyb wide undo" id="skimBtn"></button>
     <div class="undohint" id="undoHint"></div>
     <details class="howto card"><summary id="rulesTitle"></summary><p id="rules"></p></details>
   </div>

@@ -28,7 +28,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), rand2: makeRng(seed ^ 0x9e3779b9), t: 0, phase: 'play',
       bottles: [[], [], [], []], cup: [], order: null, hearts: P.hearts, score: 0, sold: 0, fails: 0, wasted: 0,
-      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0, undosLeft: P.undos || 0, snap: null, pre: null, foamWarned: false };
+      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0, undosLeft: P.undos || 0, snap: null, pre: null, foamWarned: false, skimsLeft: P.skims || 0 };
     // 처음: 병 0~2 에 무작위로 나눠 채우고 한 병은 비워 둔다
     for (let i = 0; i < P.startCells; i++) {
       const b = Math.floor(s.rand() * 3);
@@ -118,6 +118,17 @@
     return { ok: true };
   }
 
+  // 거품 걷어내기: 병 맨 위가 거품이면 그 한 칸을 버린다 (하트·점수 손해 없음, 되돌리기와 별개)
+  function skimTargets(s) { return [0, 1, 2, 3].filter((i) => { const b = s.bottles[i]; return b.length && b[b.length - 1] === FOAM; }); }
+  function canSkim(s) { return s.phase === 'play' && s.skimsLeft > 0 && skimTargets(s).length > 0; }
+  function skim(s, bottle) {
+    if (!canSkim(s)) return { ok: false };
+    const ts = skimTargets(s), b = bottle != null && ts.includes(bottle) ? bottle : ts[0];
+    s.bottles[b].pop(); s.skimsLeft--; s.snap = null;
+    s.events.push({ type: 'skim', bottle: b });
+    return { ok: true, bottle: b };
+  }
+
   function checkCup(s) {
     const have = countsOf(s.cup), need = s.order.need;
     for (let c = 0; c < 4; c++) if (have[c] > need[c]) return failOrder(s, 'over', c);
@@ -172,5 +183,5 @@
   // 칸 수 부족 표시용: 컵에 아직 더 필요한 색
   function remaining(s) { const h = countsOf(s.cup); return s.order.need.map((n, i) => Math.max(0, n - h[i])); }
 
-  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, canUndo, undoInfo, speedNow, undo, tick, remaining, supply, countsOf, settle };
+  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, canUndo, undoInfo, canSkim, skim, skimTargets, speedNow, undo, tick, remaining, supply, countsOf, settle };
 });

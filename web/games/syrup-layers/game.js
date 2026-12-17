@@ -3,7 +3,7 @@
   'use strict';
   const L = window.SyrupLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  let lastPre = -2, s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), sel = -1, noteT = 0, anim = {}, refBest = 0, recorded = false;
+  let tipShown = false, tipT = 0, lastPre = -2, s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), sel = -1, noteT = 0, anim = {}, refBest = 0, recorded = false;
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const COLORS = ['#f2a900', '#e8486a', '#fff3e0', '#a8d34a', '#cfeaff'];
@@ -46,6 +46,7 @@
     const ui = L.undoInfo(s);
     for (let i = 0; i < 5; i++) { btEls[i].classList.toggle('uFrom', !!ui && ui.from === i); btEls[i].classList.toggle('uTo', !!ui && ui.to === i); }
     $('undoHint').textContent = ui ? T('undoHint', nameOf(ui.color), ui.n, ui.from + 1, ui.to === 4 ? T('cupName') : ui.to + 1) : '';
+    const sb = $('skimBtn'); sb.textContent = T('skim', s.skimsLeft); sb.disabled = !L.canSkim(s);
     const ub = $('undoBtn'); ub.textContent = T('undo', s.undosLeft); ub.disabled = !L.canUndo(s);
     const cg = btEls[4].querySelector('.glass'), tot = s.order.total;
     cg.style.height = `calc(var(--cell) * ${tot} + 8px)`;
@@ -89,6 +90,7 @@
     const before = (i === 4 ? s.cup : s.bottles[i]).slice(), destLen = before.length;
     const res = L.pour(s, from, i);
     if (res.ok) {
+      if (!tipShown) { tipShown = true; $('tipTxt').textContent = T('tip'); $('tip').hidden = false; tipT = 6; }
       const after = i === 4 ? s.cup : s.bottles[i], cls = [];
       if (res.lifted > 0) {
         // 새 칸은 맨 위에서 lifted 칸만큼 가라앉고, 가벼운 칸은 n 칸만큼 밀려 올라간다
@@ -124,6 +126,10 @@
     if (!running || !L.canUndo(s)) { J.sfx('error'); return; }
     L.undo(s); sel = -1; J.sfx('up'); note(T('undone')); drain(); render();
   }
+  function doSkim() {
+    if (!running || !L.canSkim(s)) { note(T('skimNone')); J.sfx('error'); return; }
+    L.skim(s, sel >= 0 ? sel : null); sel = -1; drain(); render();
+  }
   function drain() {
     for (const e of s.events.splice(0)) {
       if (e.type === 'pour' && e.lifted) { const [x, y] = pt(e.to); note(T('lifted')); J.pop && J.pop(T('sunk'), x, y, '#fff'); }
@@ -138,6 +144,7 @@
       if (e.type === 'drop') { const cls = []; cls[s.bottles[e.bottle].lastIndexOf(e.color)] = 'new'; anim[e.bottle] = cls; J.sfx('tap'); note(e.color === 4 ? T('foamDrop') : T('drop')); }
       if (e.type === 'foamWarn') { J.sfx('up'); J.flash('#cfeaff33'); note(T('foamWarn')); }
       if (e.type === 'overflow') { J.sfx('error'); J.shake(shelf); note(T('overflow')); }
+      if (e.type === 'skim') { J.sfx('up'); const [x, y] = pt(e.bottle); J.burst(x, y, '#cfeaff', 10); note(T('skimmed')); }
       if (e.type === 'recharge') { note(T('recharged', e.left)); }
       if (e.type === 'undo') { /* 화면은 doUndo 가 다시 그림 */ }
       if (e.type === 'end') { finish(); }
@@ -168,6 +175,7 @@
     const dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
     if (!running) return;
     L.tick(s, dt); drain();
+    if (tipT > 0) { tipT -= dt; if (tipT <= 0) $('tip').hidden = true; }
     if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
     if (running) { hud(); if (s.events.length === 0 && (Math.floor(s.t * 10) % 5 === 0)) { /* 느린 갱신 */ } }
     if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; J.sfx('win'); note(T('newBest')); }
@@ -178,7 +186,7 @@
   function begin(isDaily) {
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newRun(P, seed); sel = -1; anim = {}; recorded = false; noteT = 0;
+    s = L.newRun(P, seed); sel = -1; tipShown = false; tipT = 0; $('tip').hidden = true; anim = {}; recorded = false; noteT = 0;
     refBest = daily ? J.load('today:' + todayStr(), 0) : best;
     $('startOv').hidden = true; $('doneOv').hidden = true; $('msg').innerHTML = '&nbsp;';
     s.events.length = 0; running = true; render(); hud();
@@ -200,7 +208,8 @@
     s = L.newRun(P, 12345); s.events.length = 0; render(); hud();
     $('startBtn').addEventListener('click', () => begin(false));
     $('dailyBtn').addEventListener('click', () => begin(true));
-    $('undoBtn').addEventListener('click', doUndo);
+    $('undoBtn').addEventListener('click', doUndo); $('skimBtn').addEventListener('click', doSkim);
+    $('tipX').textContent = T('tipSkip'); $('tipX').addEventListener('click', () => { $('tip').hidden = true; tipT = 0; });
     $('dnAgain').addEventListener('click', () => begin(daily));
     $('dnDaily').addEventListener('click', () => begin(true));
     $('dnCopy').addEventListener('click', async () => {
