@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- 종이책상 배경 타일: 아주 옅은 점과 긁힌 자국 -->
+  <rect width="120" height="120" fill="#f4efe4"/>
+  <g fill="#e3d9c4">
+    <circle cx="18" cy="22" r="1.6"/>
+    <circle cx="74" cy="12" r="1.2"/>
+    <circle cx="102" cy="58" r="1.8"/>
+    <circle cx="44" cy="70" r="1.4"/>
+    <circle cx="90" cy="100" r="1.5"/>
+    <circle cx="10" cy="104" r="1.1"/>
+  </g>
+  <g fill="none" stroke="#e6dccb" stroke-width="1" stroke-linecap="round">
+    <path d="M30 46 q8 -4 16 0"/>
+    <path d="M62 88 q10 3 20 -2"/>
+    <path d="M96 30 q6 2 10 -3"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "duration": { "value": 60, "min": 30, "max": 120, "step": 5, "tune": true, "desc": "한 판 제한 시간(초)" },
+    "sheets": { "value": 14, "min": 8, "max": 16, "step": 1, "tune": true, "desc": "색종이 장수" },
+    "penalty": { "value": 2, "min": 1, "max": 5, "step": 0.5, "tune": true, "desc": "덮인 종이를 눌렀을 때 줄어드는 시간(초)" },
+    "windEvery": { "value": 15, "min": 8, "max": 30, "step": 1, "tune": true, "desc": "바람이 부는 간격(초)" },
+    "windSwaps": { "value": 2, "min": 1, "max": 4, "step": 1, "tune": true, "desc": "바람 한 번에 위아래가 뒤바뀌는 종이 쌍 수" },
+    "baseScore": { "value": 10, "min": 5, "max": 30, "step": 1, "tune": false, "desc": "종이 한 장 기본 점수" },
+    "comboScore": { "value": 5, "min": 1, "max": 15, "step": 1, "tune": false, "desc": "주문 색 콤보 한 칸당 추가 점수" },
+    "comboCap": { "value": 5, "min": 2, "max": 10, "step": 1, "tune": false, "desc": "콤보 점수 상한" },
+    "timeScore": { "value": 5, "min": 1, "max": 20, "step": 1, "tune": false, "desc": "다 걷었을 때 남은 1초당 점수" }
+  },
+  "fixed": {},
+  "targets": {
+    "clearRate": { "min": 0.4, "max": 0.7, "why": "잘 읽는 사람 기준 40~70% 완주: 첫 판엔 시간이 모자라고 몇 판 안에 깰 수 있게" },
+    "avgMistakes": { "min": 0.5, "max": 3, "why": "덮인 종이를 잘못 누르는 실수가 판당 평균 0.5~3번: 겹침 읽기가 쉽지도 불가능하지도 않게" },
+    "avgTimeLeft": { "min": 3, "max": 18, "why": "완주해도 남는 시간이 3~18초: 아슬아슬한 긴장 유지" }
+  },
+  "sim": { "runs": 500, "seed": 7 }
+}

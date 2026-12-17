@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- 바람 아이콘: 바람 곡선 3줄 + 나뭇잎 -->
+  <g fill="none" stroke="#2e86ab" stroke-width="2.6" stroke-linecap="round">
+    <path d="M3 11 H19 q4 0 4 -4 q0 -4 -4 -4"/>
+    <path d="M3 17 H24 q4 0 4 4 q0 4 -4 4"/>
+    <path d="M3 23 H12"/>
+  </g>
+  <path d="M22 4 C30 4 31 12 26 14 C24 10 22 9 19 9 C20 7 21 5 22 4 Z" fill="#29bf12"/>
+  <path d="M22 4 C24 8 25 10 26 14" fill="none" stroke="#1f8a0c" stroke-width="1" stroke-linecap="round"/>
+</svg>

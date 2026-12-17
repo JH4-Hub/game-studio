@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>색종이 걷기</title>
+<meta name="description" content="겹쳐 쌓인 색종이에서 맨 위 한 장씩 걷어 바닥 그림을 드러내는 1분 퍼즐">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .hud .sc { font-size:22px; color:var(--a1); }
+  .hud .tm { font-size:20px; }
+  .tbar { height:10px; } .tbar > i { transition:none; background:var(--ok); }
+  .order { display:flex; align-items:center; gap:10px; padding:8px 12px; }
+  .order .lab { font-size:13px; font-weight:800; color:var(--dim); }
+  .order .chip { display:flex; align-items:center; gap:8px; font-weight:900; font-size:18px; padding:4px 14px 4px 8px; border-radius:20px; background:#0001; }
+  .order .chip b { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; border:2px solid #0003; }
+  .order .combo { margin-left:auto; font-weight:900; color:var(--a1); font-size:16px; min-width:70px; text-align:right; }
+  .order .wind { font-size:12px; color:var(--dim); font-weight:800; }
+  .board { width:100%; max-width:420px; aspect-ratio:1; margin:0 auto; display:block; touch-action:manipulation; }
+  .board .frame { fill:#efe6d2; stroke:#00000022; stroke-width:.6; }
+  .sheet { cursor:pointer; filter:drop-shadow(0 .5px .6px #0006); transform-box:fill-box; transform-origin:center; transition:transform .45s ease-in, opacity .45s ease-in; }
+  .sheet polygon.main { stroke:#ffffffcc; stroke-width:.5; }
+  .sheet.free polygon.main { stroke:#fff; stroke-width:1; }
+  .sheet polygon.veil { fill:#1b1530; opacity:.28; pointer-events:none; }
+  .sheet polygon.fiber { pointer-events:none; }
+  .sheet.free polygon.veil { opacity:0; }
+  .sheet text { font-size:12px; fill:#fff; font-weight:900; text-anchor:middle; dominant-baseline:central; pointer-events:none; opacity:.9; }
+  .sheet.fly { transform:translate(var(--dx),var(--dy)) rotate(50deg) scale(.7); opacity:0; pointer-events:none; }
+  .sheet.wob { animation:wob .6s ease; } @keyframes wob { 20%{transform:rotate(-8deg) scale(1.06)} 50%{transform:rotate(7deg) scale(1.06)} 100%{transform:none} }
+  .sheet.nope { animation:nope .3s; } @keyframes nope { 25%{transform:translateX(-1.4px)} 50%{transform:translateX(1.4px)} 75%{transform:translateX(-.8px)} }
+  .pic rect { transition:none; }
+  .side .row2 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .side .small { color:var(--dim); font-size:13px; font-weight:700; }
+  .mutebtn { min-height:40px; padding:6px 12px; }
+  .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; color:var(--ink); }
+  .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a1); margin:2px 0; }
+  .overlay .btn + .btn { margin-top:10px; }
+  html.land .board { max-width:370px; } html.land .order { padding:5px 10px; } html.land .order .chip { font-size:16px; }
+  html.land .howto p { max-height:150px; overflow:auto; }
+  /* 디자인부: 종이책상 배경 + 바람 아이콘 (art/) */
+  body.kit.pal-paper { background-image:url(art/desk.svg), radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%); background-size:120px 120px, auto; }
+  .side .row2 .wind { display:flex; align-items:center; gap:6px; }
+  .side .row2 .wind img { width:24px; height:24px; flex:none; }
+</style>
+</head>
+<body class="kit pal-paper">
+<!-- 덮개를 먼저 둔다: 첫 번째 보이는 버튼이 곧 시작 버튼 -->
+<div class="overlay" id="startOv">
+  <div class="card">
+    <h2 id="sTitle"></h2><p id="sSub"></p>
+    <div class="rules" id="sRules"></div>
+    <button class="btn wide" id="goBtn"></button>
+    <button class="btn wide ghost" id="dailyBtn"></button>
+    <p id="sBest" style="font-size:13px"></p>
+  </div>
+</div>
+<div class="overlay" id="endOv" hidden>
+  <div class="card">
+    <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
+    <p id="eLine"></p><p id="eStat" style="font-size:13px"></p><p id="eCodex" style="font-size:13px"></p>
+    <button class="btn wide" id="againBtn"></button>
+    <button class="btn wide ghost" id="dAgainBtn"></button>
+  </div>
+</div>
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="sc" id="score"></span><span class="tm" id="time"></span></div>
+    <div class="bar tbar"><i id="tfill"></i></div>
+    <div class="card order"><span class="lab" id="orderLab"></span><span class="chip" id="chip"><b id="mark"></b><span id="cname"></span></span><span class="combo" id="combo"></span></div>
+    <svg class="board" id="board" viewBox="-24 -24 148 148" role="img" aria-label="board"></svg>
+  </div>
+  <div class="zone-side side">
+    <div class="card">
+      <div class="row2"><span class="small wind"><img src="art/wind.svg" alt=""><span id="windLab"></span></span><span class="small" id="codexLab"></span><button class="btn ghost mutebtn" id="mute"></button></div>
+    </div>
+    <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
+  </div>
+</main>
+
+<script src="../../shared/juice.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
