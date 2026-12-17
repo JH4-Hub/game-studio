@@ -108,6 +108,7 @@
       if (e.type === 'fail') { J.sfx('lose'); J.shake($('orderBox')); J.flash('#ff6b6b44'); J.buzz && J.buzz(50); note(e.why === 'time' ? T('failTime') : T('failOver', nameOf(e.color))); sel = -1; }
       if (e.type === 'drop') { const cls = []; cls[s.bottles[e.bottle].lastIndexOf(e.color)] = 'new'; anim[e.bottle] = cls; J.sfx('tap'); note(e.color === 4 ? T('foamDrop') : T('drop')); }
       if (e.type === 'overflow') { J.sfx('error'); J.shake(shelf); note(T('overflow')); }
+      if (e.type === 'recharge') { note(T('recharged', e.left)); }
       if (e.type === 'undo') { /* 화면은 doUndo 가 다시 그림 */ }
       if (e.type === 'end') { finish(); }
     }
@@ -158,6 +159,7 @@
     $('stTitle').textContent = T('title'); $('stSub').textContent = T('sub'); $('stHint').textContent = T('startHint');
     $('stMoreT').textContent = T('startMoreT'); $('stMore').textContent = T('startMore');
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dnDaily').textContent = T('daily'); $('dnAgain').textContent = T('again');
+    $('legend').innerHTML = '<span>' + T('legendHead') + '</span>' + [0,1,2,3,4].map((c) => `<span><i style="background:${COLORS[c]}"></i>${nameOf(c)}</span>`).join('<span>›</span>') + '<span>' + T('legendTail') + '</span>';
     $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
     $('stBest').textContent = T('bestLine', best);
     $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0)) + (streakNow() > 0 ? ' · ' + T('streak', streakNow()) : '');

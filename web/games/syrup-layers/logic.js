@@ -115,7 +115,8 @@
     let gain = o.total * P.cellPts + (colors - 1) * P.varietyPts + speed;
     const isNew = o.key.length >= 2 && !s.discovered.includes(o.key);
     if (isNew) { s.discovered.push(o.key); gain += P.firstDiscoverPts; }
-    s.snap = null; s.score += gain; s.sold++; s.bestOrder = Math.max(s.bestOrder, gain);
+    s.snap = null; s.score += gain; s.sold++;
+    if (s.undosLeft < (P.undoMax || 2)) { s.undosLeft++; s.events.push({ type: 'recharge', left: s.undosLeft }); } s.bestOrder = Math.max(s.bestOrder, gain);
     s.events.push({ type: 'sold', gain, key: o.key, isNew, speed, total: o.total });
     newOrder(s);
   }
