@@ -53,6 +53,13 @@
     const avail = [0, 1, 2, 3].filter((c) => sup[c] > 0);
     const want = Math.min(avail.length, s.sold < 2 ? 2 : s.sold < 6 ? 2 + (r() < 0.5 ? 1 : 0) : 2 + Math.floor(r() * 3));
     const need = [0, 0, 0, 0];
+    // 처음 두 주문: 한 색 두 칸짜리 쉬운 주문 (세 번째부터 색 섞기)
+    const easy = avail.filter((c) => sup[c] >= 2);
+    if (s.sold < 2 && easy.length) {
+      const c = easy[Math.floor(r() * easy.length)]; need[c] = 2;
+      s.order = { need, total: 2, big: false, left: P.orderTime, key: String(c) };
+      s.cup = []; s.events.push({ type: 'order', order: s.order }); return;
+    }
     const pool = avail.slice().sort(() => r() - 0.5).slice(0, Math.max(1, want));
     let total = 0;
     for (const c of pool) { need[c] = 1; total++; }

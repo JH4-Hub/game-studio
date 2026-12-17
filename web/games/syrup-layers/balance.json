@@ -15,7 +15,7 @@
   },
   "fixed": {
     "duration": 150, "undos": 2, "cap": 6, "bottles": 4, "colors": 4,
-    "speedPts": 20, "firstDiscoverPts": 30, "maxTotalCap": 6, "growEvery": 3
+    "speedPts": 40, "firstDiscoverPts": 30, "maxTotalCap": 6, "growEvery": 3
   },
   "targets": {
     "soldPerRun": { "min": 4, "max": 14, "why": "150초 동안 손님을 4~14명 보내게" },
