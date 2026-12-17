@@ -61,7 +61,13 @@
       const c = pool[Math.floor(r() * pool.length)];
       if (need[c] < sup[c] && need[c] < 3) { need[c]++; total++; }
     }
-    s.order = { need, total, left: P.orderTime, key: need.map((n, i) => n > 0 ? i : '').join('') };
+    // 큰 주문: 판 중반부터 가끔 한 칸 더 많은 주문 (점수 2배, 인내 시간 그대로)
+    let big = false;
+    if (P.bigAt && s.t >= P.bigAt && r() < P.bigChance && total < P.cap) {
+      const cand = pool.filter((c) => need[c] < sup[c]);
+      if (cand.length) { need[cand[Math.floor(r() * cand.length)]]++; total++; big = true; }
+    }
+    s.order = { need, total, big, left: P.orderTime, key: need.map((n, i) => n > 0 ? i : '').join('') };
     s.cup = [];
     s.events.push({ type: 'order', order: s.order });
   }
@@ -113,11 +119,12 @@
     const P = s.P, o = s.order, colors = o.need.filter((n) => n > 0).length;
     const speed = Math.round(Math.max(0, o.left) / P.orderTime * P.speedPts);
     let gain = o.total * P.cellPts + (colors - 1) * P.varietyPts + speed;
+    if (o.big) gain *= 2;
     const isNew = o.key.length >= 2 && !s.discovered.includes(o.key);
     if (isNew) { s.discovered.push(o.key); gain += P.firstDiscoverPts; }
     s.snap = null; s.score += gain; s.sold++;
     if (s.undosLeft < (P.undoMax || 2)) { s.undosLeft++; s.events.push({ type: 'recharge', left: s.undosLeft }); } s.bestOrder = Math.max(s.bestOrder, gain);
-    s.events.push({ type: 'sold', gain, key: o.key, isNew, speed, total: o.total });
+    s.events.push({ type: 'sold', gain, key: o.key, isNew, speed, total: o.total, big: !!o.big });
     newOrder(s);
   }
   function failOrder(s, why, color) {

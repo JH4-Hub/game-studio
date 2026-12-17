@@ -37,6 +37,8 @@
       const g = btEls[i].querySelector('.glass'), a = anim[i];
       g.innerHTML = cellsHTML(s.bottles[i], 0, a);
       btEls[i].classList.toggle('sel', sel === i);
+      const pv = sel >= 0 && sel !== i ? (L.pourInfo(s, sel, i).ok ? 'can' : 'cant') : '';
+      btEls[i].classList.toggle('can', pv === 'can'); btEls[i].classList.toggle('cant', pv === 'cant');
       btEls[i].querySelector('.lab').textContent = i + 1;
     }
     const ub = $('undoBtn'); ub.textContent = T('undo', s.undosLeft); ub.disabled = !L.canUndo(s);
@@ -45,11 +47,13 @@
     let html = cellsHTML(s.cup, 0, anim[4]);
     for (let k = s.cup.length; k < tot; k++) html += '<div class="slot"></div>';
     cg.innerHTML = html; btEls[4].querySelector('.lab').textContent = '🥤';
+    const pc = sel >= 0 ? (L.pourInfo(s, sel, 4).ok ? 'can' : 'cant') : '';
+    btEls[4].classList.toggle('can', pc === 'can'); btEls[4].classList.toggle('cant', pc === 'cant');
     anim = {};
     // 주문판
     const rem = L.remaining(s), need = s.order.need;
     $('need').innerHTML = need.map((n, c) => n > 0 ? `<span class="chip${rem[c] === 0 ? ' ok' : ''}"><i style="background:${COLORS[c]}"></i>${nameOf(c)} ${n - rem[c]}/${n}</span>` : '').join('');
-    $('orderT').textContent = T('orderTitle') + ' · ' + (s.order.key.length >= 2 ? comboName(s.order.key) : '');
+    $('orderT').textContent = T('orderTitle') + ' · ' + (s.order.key.length >= 2 ? comboName(s.order.key) : '') + (s.order.big ? ' · ' + T('bigTag') : '');
     $('codex').textContent = T('codex', codexN(), COMBOS);
     $('score').textContent = T('score', s.score);
     $('hp').textContent = T('hearts', s.hearts);
@@ -99,6 +103,7 @@
   function drain() {
     for (const e of s.events.splice(0)) {
       if (e.type === 'pour' && e.lifted) { const [x, y] = pt(e.to); note(T('lifted')); J.pop && J.pop(T('sunk'), x, y, '#fff'); }
+      if (e.type === 'order' && e.order.big) { J.sfx('win'); J.flash('#ffd16633'); note(T('bigNote')); }
       if (e.type === 'sold') {
         const [x, y] = pt(4); J.sfx('coin'); J.bump($('score')); J.burst(x, y, '#ffd166', 16);
         J.pop && J.pop(T('sold', e.gain), x, y - 30, '#ffd166');
