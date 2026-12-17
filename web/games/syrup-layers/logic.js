@@ -158,7 +158,7 @@
   function tick(s, dt) {
     if (s.phase !== 'play') return;
     s.t += dt; s.order.left -= dt;
-    while (s.t >= s.nextDrop && s.phase === 'play') { dropOne(s); s.nextDrop += s.P.dropEvery; }
+    while (s.t >= s.nextDrop && s.phase === 'play') { dropOne(s); s.nextDrop += (s.P.lateAt && s.t >= s.P.lateAt) ? s.P.dropLate : s.P.dropEvery; }
     if (s.phase === 'play' && s.order.left <= 0) failOrder(s, 'time');
     if (s.phase === 'play' && s.t >= s.P.duration) endRun(s, 'time');
   }

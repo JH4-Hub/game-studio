@@ -95,9 +95,27 @@
         for (let k = 0; k < destLen; k++) if (before[k] > res.color) cls[k + res.n] = { c: 'rise', d: res.n };
       } else for (let k = destLen; k < destLen + res.n; k++) cls[k] = 'new';
       anim[i] = cls;
-      J.sfx(res.lifted ? 'up' : 'tap');
+      if (res.lifted) sinkSound(res.color, res.lifted, res.n); else J.sfx('tap');
     }
     drain(); if (running) render();
+  }
+
+  // 가라앉는 소리: 무거운 색이 내려가면 낮은 '쏙', 가벼운 층이 밀려 오르면 높은 '쏘옥'
+  let sac = null;
+  function blip(f0, f1, d, vol, delay) {
+    try {
+      sac = sac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = sac.currentTime + (delay || 0), o = sac.createOscillator(), g = sac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(sac.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { /* 소리 없이 진행 */ }
+  }
+  function sinkSound(color, lifted, n) {
+    if (localStorage.getItem('kit:muted') === '1') return;
+    const base = 300 - color * 40; // 무거울수록(숫자 작을수록) 낮게
+    blip(base, base * 0.5, 0.1 + 0.05 * lifted, 0.09);
+    blip(520 + 40 * n, 900 + 60 * n, 0.14, 0.06, 0.08 + 0.04 * lifted);
   }
 
   function doUndo() {
