@@ -1,0 +1,24 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "orderTime": { "value": 50, "min": 25, "max": 90, "step": 5, "tune": true, "desc": "주문 하나당 손님 인내(초)" },
+    "hearts": { "value": 3, "min": 2, "max": 5, "step": 1, "tune": false, "desc": "손님 하트" },
+    "dropEvery": { "value": 28, "min": 12, "max": 60, "step": 2, "tune": true, "desc": "새 액체가 떨어지는 간격(초)" },
+    "foamAt": { "value": 90, "min": 40, "max": 140, "step": 5, "tune": true, "desc": "거품이 나오기 시작하는 시각(초)" },
+    "foamChance": { "value": 0.4, "min": 0.1, "max": 0.8, "step": 0.05, "tune": true, "desc": "거품이 떨어질 확률" },
+    "startCells": { "value": 12, "min": 8, "max": 16, "step": 1, "tune": true, "desc": "처음 액체 칸 수" },
+    "maxTotalStart": { "value": 4, "min": 3, "max": 6, "step": 1, "tune": true, "desc": "처음 주문 최대 칸 수" },
+    "cellPts": { "value": 10, "min": 5, "max": 20, "step": 1, "tune": true, "desc": "칸당 점수" },
+    "varietyPts": { "value": 15, "min": 0, "max": 40, "step": 1, "tune": true, "desc": "색 하나 더할 때마다 보너스" }
+  },
+  "fixed": {
+    "duration": 150, "cap": 6, "bottles": 4, "colors": 4,
+    "speedPts": 20, "firstDiscoverPts": 30, "maxTotalCap": 6, "growEvery": 3
+  },
+  "targets": {
+    "soldPerRun": { "min": 4, "max": 14, "why": "150초 동안 손님을 4~14명 보내게" },
+    "surviveSec": { "min": 60, "max": 150, "why": "봇은 끝까지, 사람은 1~2분 안에 하트를 잃게" },
+    "failRate": { "min": 0.05, "max": 0.45, "why": "주문이 가끔 망하되 대부분 팔리게" }
+  },
+  "sim": { "runs": 300, "seed": 7 }
+}

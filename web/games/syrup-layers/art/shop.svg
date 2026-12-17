@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9e6b" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#6b2d3e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="240" fill="url(#dusk)"/>
+  <g fill="#fff" opacity=".10">
+    <path d="M40 0 V40 Q40 22 56 22 Q72 22 72 40 V0 Z"/>
+    <path d="M150 0 V34 Q150 16 168 16 Q186 16 186 34 V0 Z"/>
+    <path d="M262 0 V40 Q262 22 278 22 Q294 22 294 40 V0 Z"/>
+  </g>
+  <path d="M170 0 V12" stroke="#ffd9ae" stroke-width="1.5" opacity=".35"/>
+  <path d="M158 12 Q170 26 182 12 Z" fill="#ffe29a" opacity=".3"/>
+  <g fill="#fff" opacity=".12">
+    <path d="M30 240 V168 Q30 150 40 150 Q50 150 50 168 V240 Z"/>
+    <path d="M30 150 H50 V138 Q40 132 30 138 Z"/>
+    <path d="M78 240 V180 Q78 160 90 160 Q102 160 102 180 V240 Z"/>
+    <path d="M78 160 H102 V146 Q90 140 78 146 Z"/>
+    <path d="M250 240 V172 Q250 154 262 154 Q274 154 274 172 V240 Z"/>
+    <path d="M250 154 H274 V142 Q262 136 250 142 Z"/>
+    <path d="M300 240 V186 Q300 168 312 168 Q324 168 324 186 V240 Z"/>
+    <path d="M300 168 H324 V156 Q312 150 300 156 Z"/>
+  </g>
+  <g fill="#ffe29a" opacity=".12">
+    <circle cx="180" cy="200" r="16"/>
+    <circle cx="120" cy="214" r="10"/>
+  </g>
+</svg>
