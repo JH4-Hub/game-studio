@@ -3,7 +3,7 @@
   'use strict';
   const L = window.SyrupLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  let s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), sel = -1, noteT = 0, anim = {}, refBest = 0, recorded = false;
+  let lastPre = -2, s, P, running = false, lastTs = 0, daily = false, best = J.load('best', 0), sel = -1, noteT = 0, anim = {}, refBest = 0, recorded = false;
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const COLORS = ['#f2a900', '#e8486a', '#fff3e0', '#a8d34a', '#cfeaff'];
@@ -32,6 +32,7 @@
       return `<div class="cell c${v}${i === arr.length - 1 ? ' top' : ''}${c ? ' ' + c : ''}"${st}></div>`;
     }).join('');
   }
+  function topRun(i) { const b = s.bottles[i]; let k = 0; for (let j = b.length - 1; j >= 0 && b[j] === b[b.length - 1]; j--) k++; return k; }
   function render() {
     for (let i = 0; i < 4; i++) {
       const g = btEls[i].querySelector('.glass'), a = anim[i];
@@ -39,7 +40,8 @@
       btEls[i].classList.toggle('sel', sel === i);
       const pv = sel >= 0 && sel !== i ? (L.pourInfo(s, sel, i).ok ? 'can' : 'cant') : '';
       btEls[i].classList.toggle('can', pv === 'can'); btEls[i].classList.toggle('cant', pv === 'cant');
-      btEls[i].querySelector('.lab').textContent = i + 1;
+      btEls[i].classList.toggle('pre', s.pre === i && running);
+      btEls[i].querySelector('.lab').textContent = sel === i && s.bottles[i].length ? T('pourPeek', nameOf(s.bottles[i][s.bottles[i].length - 1]), topRun(i)) : i + 1;
     }
     const ui = L.undoInfo(s);
     for (let i = 0; i < 5; i++) { btEls[i].classList.toggle('uFrom', !!ui && ui.from === i); btEls[i].classList.toggle('uTo', !!ui && ui.to === i); }
@@ -49,7 +51,7 @@
     cg.style.height = `calc(var(--cell) * ${tot} + 8px)`;
     let html = cellsHTML(s.cup, 0, anim[4]);
     for (let k = s.cup.length; k < tot; k++) html += '<div class="slot"></div>';
-    cg.innerHTML = html; btEls[4].querySelector('.lab').textContent = '🥤';
+    cg.innerHTML = html; btEls[4].querySelector('.lab').textContent = sel >= 0 ? '🥤 ' + T('cupFree', s.order.total - s.cup.length) : '🥤';
     const pc = sel >= 0 ? (L.pourInfo(s, sel, 4).ok ? 'can' : 'cant') : '';
     btEls[4].classList.toggle('can', pc === 'can'); btEls[4].classList.toggle('cant', pc === 'cant');
     anim = {};
@@ -134,6 +136,7 @@
       }
       if (e.type === 'fail') { J.sfx('lose'); J.shake($('orderBox')); J.flash('#ff6b6b44'); J.buzz && J.buzz(50); note(e.why === 'time' ? T('failTime') : T('failOver', nameOf(e.color))); sel = -1; }
       if (e.type === 'drop') { const cls = []; cls[s.bottles[e.bottle].lastIndexOf(e.color)] = 'new'; anim[e.bottle] = cls; J.sfx('tap'); note(e.color === 4 ? T('foamDrop') : T('drop')); }
+      if (e.type === 'foamWarn') { J.sfx('up'); J.flash('#cfeaff33'); note(T('foamWarn')); }
       if (e.type === 'overflow') { J.sfx('error'); J.shake(shelf); note(T('overflow')); }
       if (e.type === 'recharge') { note(T('recharged', e.left)); }
       if (e.type === 'undo') { /* 화면은 doUndo 가 다시 그림 */ }
@@ -168,6 +171,7 @@
     if (noteT > 0) { noteT -= dt; if (noteT <= 0) $('msg').innerHTML = '&nbsp;'; }
     if (running) { hud(); if (s.events.length === 0 && (Math.floor(s.t * 10) % 5 === 0)) { /* 느린 갱신 */ } }
     if (s.score > refBest && refBest > 0 && !recorded) { recorded = true; J.sfx('win'); note(T('newBest')); }
+    if (running && s.pre !== lastPre) { lastPre = s.pre; render(); }
     if (running && anim && Object.keys(anim).length) render();
   }
 

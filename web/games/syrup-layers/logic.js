@@ -28,7 +28,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), rand2: makeRng(seed ^ 0x9e3779b9), t: 0, phase: 'play',
       bottles: [[], [], [], []], cup: [], order: null, hearts: P.hearts, score: 0, sold: 0, fails: 0, wasted: 0,
-      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0, undosLeft: P.undos || 0, snap: null };
+      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0, undosLeft: P.undos || 0, snap: null, pre: null, foamWarned: false };
     // 처음: 병 0~2 에 무작위로 나눠 채우고 한 병은 비워 둔다
     for (let i = 0; i < P.startCells; i++) {
       const b = Math.floor(s.rand() * 3);
@@ -150,14 +150,20 @@
     const color = s.t >= P.foamAt && r() < P.foamChance ? FOAM : Math.floor(r() * P.colors);
     const open = [0, 1, 2, 3].filter((i) => s.bottles[i].length < P.cap);
     if (!open.length) { s.snap = null; s.events.push({ type: 'overflow' }); s.hearts--; if (s.hearts <= 0) endRun(s, 'hearts'); return; }
-    const b = open[Math.floor(r() * open.length)];
-    s.snap = null; s.bottles[b].push(color); settle(s.bottles[b]);
+    const b = s.pre != null && open.includes(s.pre) ? s.pre : open[Math.floor(r() * open.length)];
+    s.pre = null; s.snap = null; s.bottles[b].push(color); settle(s.bottles[b]);
     s.events.push({ type: 'drop', bottle: b, color });
   }
 
   function tick(s, dt) {
     if (s.phase !== 'play') return;
     s.t += dt; s.order.left -= dt;
+    // 예고: 다음 낙하 병을 미리 정해 두고(다 차면 다시 고름), 거품이 시작되기 10초 전에 한 번 알린다
+    if (s.pre == null && s.nextDrop - s.t <= (s.P.preview || 8)) {
+      const open = [0, 1, 2, 3].filter((i) => s.bottles[i].length < s.P.cap);
+      if (open.length) s.pre = open[Math.floor(s.rand() * open.length)];
+    }
+    if (!s.foamWarned && s.P.foamAt && s.t >= s.P.foamAt - 10) { s.foamWarned = true; s.events.push({ type: 'foamWarn' }); }
     while (s.t >= s.nextDrop && s.phase === 'play') { dropOne(s); s.nextDrop += (s.P.lateAt && s.t >= s.P.lateAt) ? s.P.dropLate : s.P.dropEvery; }
     if (s.phase === 'play' && s.order.left <= 0) failOrder(s, 'time');
     if (s.phase === 'play' && s.t >= s.P.duration) endRun(s, 'time');
