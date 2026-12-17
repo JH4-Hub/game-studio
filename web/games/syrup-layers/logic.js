@@ -28,7 +28,7 @@
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), rand2: makeRng(seed ^ 0x9e3779b9), t: 0, phase: 'play',
       bottles: [[], [], [], []], cup: [], order: null, hearts: P.hearts, score: 0, sold: 0, fails: 0, wasted: 0,
-      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0 };
+      nextDrop: P.dropEvery, discovered: [], events: [], why: '', moves: 0, bestOrder: 0, undosLeft: P.undos || 0, snap: null };
     // 처음: 병 0~2 에 무작위로 나눠 채우고 한 병은 비워 둔다
     for (let i = 0; i < P.startCells; i++) {
       const b = Math.floor(s.rand() * 3);
@@ -82,6 +82,7 @@
   function pour(s, from, to) {
     const info = pourInfo(s, from, to); if (!info.ok) return info;
     const src = s.bottles[from], dest = to === CUP ? s.cup : s.bottles[to];
+    s.snap = { bottles: s.bottles.map((b) => b.slice()), cup: s.cup.slice() };
     src.length -= info.n;
     // 얼마나 아래로 파고들었나 (새 칸보다 가벼운 칸 수 = 밀려 올라간 칸)
     const lighter = dest.filter((v) => v > info.color).length;
@@ -92,6 +93,15 @@
     s.events.push(Object.assign({ type: 'pour' }, res));
     if (to === CUP) checkCup(s);
     return res;
+  }
+
+  // 직전 따르기 취소. 그 뒤 판매·실패·새 액체 낙하가 있었으면 못 한다 (snap 이 지워짐)
+  function canUndo(s) { return s.phase === 'play' && s.undosLeft > 0 && !!s.snap; }
+  function undo(s) {
+    if (!canUndo(s)) return { ok: false };
+    s.bottles = s.snap.bottles; s.cup = s.snap.cup; s.snap = null; s.undosLeft--; s.moves--;
+    s.events.push({ type: 'undo' });
+    return { ok: true };
   }
 
   function checkCup(s) {
@@ -105,12 +115,12 @@
     let gain = o.total * P.cellPts + (colors - 1) * P.varietyPts + speed;
     const isNew = o.key.length >= 2 && !s.discovered.includes(o.key);
     if (isNew) { s.discovered.push(o.key); gain += P.firstDiscoverPts; }
-    s.score += gain; s.sold++; s.bestOrder = Math.max(s.bestOrder, gain);
+    s.snap = null; s.score += gain; s.sold++; s.bestOrder = Math.max(s.bestOrder, gain);
     s.events.push({ type: 'sold', gain, key: o.key, isNew, speed, total: o.total });
     newOrder(s);
   }
   function failOrder(s, why, color) {
-    s.hearts--; s.fails++; s.wasted += s.cup.length;
+    s.snap = null; s.hearts--; s.fails++; s.wasted += s.cup.length;
     s.events.push({ type: 'fail', why, color, hearts: s.hearts });
     if (s.hearts <= 0) return endRun(s, 'hearts');
     newOrder(s);
@@ -122,9 +132,9 @@
     const P = s.P, r = s.rand;
     const color = s.t >= P.foamAt && r() < P.foamChance ? FOAM : Math.floor(r() * P.colors);
     const open = [0, 1, 2, 3].filter((i) => s.bottles[i].length < P.cap);
-    if (!open.length) { s.events.push({ type: 'overflow' }); s.hearts--; if (s.hearts <= 0) endRun(s, 'hearts'); return; }
+    if (!open.length) { s.snap = null; s.events.push({ type: 'overflow' }); s.hearts--; if (s.hearts <= 0) endRun(s, 'hearts'); return; }
     const b = open[Math.floor(r() * open.length)];
-    s.bottles[b].push(color); settle(s.bottles[b]);
+    s.snap = null; s.bottles[b].push(color); settle(s.bottles[b]);
     s.events.push({ type: 'drop', bottle: b, color });
   }
 
@@ -139,5 +149,5 @@
   // 칸 수 부족 표시용: 컵에 아직 더 필요한 색
   function remaining(s) { const h = countsOf(s.cup); return s.order.need.map((n, i) => Math.max(0, n - h[i])); }
 
-  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, tick, remaining, supply, countsOf, settle };
+  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, canUndo, undo, tick, remaining, supply, countsOf, settle };
 });

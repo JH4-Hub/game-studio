@@ -12,7 +12,7 @@
     "varietyPts": { "value": 15, "min": 0, "max": 40, "step": 1, "tune": true, "desc": "색 하나 더할 때마다 보너스" }
   },
   "fixed": {
-    "duration": 150, "cap": 6, "bottles": 4, "colors": 4,
+    "duration": 150, "undos": 2, "cap": 6, "bottles": 4, "colors": 4,
     "speedPts": 20, "firstDiscoverPts": 30, "maxTotalCap": 6, "growEvery": 3
   },
   "targets": {

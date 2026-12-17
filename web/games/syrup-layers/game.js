@@ -27,7 +27,10 @@
     }
   }
   function cellsHTML(arr, topIdx, cls) {
-    return arr.map((v, i) => `<div class="cell c${v}${i === arr.length - 1 ? ' top' : ''}${cls && cls[i] ? ' ' + cls[i] : ''}"></div>`).join('');
+    return arr.map((v, i) => {
+      const a = cls && cls[i], c = a && typeof a === 'object' ? a.c : a, st = a && a.d ? ` style="--d:${a.d}"` : '';
+      return `<div class="cell c${v}${i === arr.length - 1 ? ' top' : ''}${c ? ' ' + c : ''}"${st}></div>`;
+    }).join('');
   }
   function render() {
     for (let i = 0; i < 4; i++) {
@@ -36,6 +39,7 @@
       btEls[i].classList.toggle('sel', sel === i);
       btEls[i].querySelector('.lab').textContent = i + 1;
     }
+    const ub = $('undoBtn'); ub.textContent = T('undo', s.undosLeft); ub.disabled = !L.canUndo(s);
     const cg = btEls[4].querySelector('.glass'), tot = s.order.total;
     cg.style.height = `calc(var(--cell) * ${tot} + 8px)`;
     let html = cellsHTML(s.cup, 0, anim[4]);
@@ -72,16 +76,26 @@
     const from = sel; sel = -1;
     const info = L.pourInfo(s, from, i);
     if (!info.ok) { note(info.why === 'foam' ? T('noFoam') : T('full')); J.sfx('error'); J.shake(btEls[from]); render(); return; }
-    const destLen = i === 4 ? s.cup.length : s.bottles[i].length;
+    const before = (i === 4 ? s.cup : s.bottles[i]).slice(), destLen = before.length;
     const res = L.pour(s, from, i);
     if (res.ok) {
-      const cls = []; for (let k = destLen; k < destLen + res.n; k++) cls[k] = 'new';
+      const after = i === 4 ? s.cup : s.bottles[i], cls = [];
+      if (res.lifted > 0) {
+        // 새 칸은 맨 위에서 lifted 칸만큼 가라앉고, 가벼운 칸은 n 칸만큼 밀려 올라간다
+        const e = after.lastIndexOf(res.color);
+        for (let k = e - res.n + 1; k <= e; k++) cls[k] = { c: 'sink', d: res.lifted };
+        for (let k = 0; k < destLen; k++) if (before[k] > res.color) cls[k + res.n] = { c: 'rise', d: res.n };
+      } else for (let k = destLen; k < destLen + res.n; k++) cls[k] = 'new';
       anim[i] = cls;
       J.sfx(res.lifted ? 'up' : 'tap');
     }
     drain(); if (running) render();
   }
 
+  function doUndo() {
+    if (!running || !L.canUndo(s)) { J.sfx('error'); return; }
+    L.undo(s); sel = -1; J.sfx('up'); note(T('undone')); drain(); render();
+  }
   function drain() {
     for (const e of s.events.splice(0)) {
       if (e.type === 'pour' && e.lifted) { const [x, y] = pt(e.to); note(T('lifted')); J.pop && J.pop(T('sunk'), x, y, '#fff'); }
@@ -94,6 +108,7 @@
       if (e.type === 'fail') { J.sfx('lose'); J.shake($('orderBox')); J.flash('#ff6b6b44'); J.buzz && J.buzz(50); note(e.why === 'time' ? T('failTime') : T('failOver', nameOf(e.color))); sel = -1; }
       if (e.type === 'drop') { const cls = []; cls[s.bottles[e.bottle].lastIndexOf(e.color)] = 'new'; anim[e.bottle] = cls; J.sfx('tap'); note(e.color === 4 ? T('foamDrop') : T('drop')); }
       if (e.type === 'overflow') { J.sfx('error'); J.shake(shelf); note(T('overflow')); }
+      if (e.type === 'undo') { /* 화면은 doUndo 가 다시 그림 */ }
       if (e.type === 'end') { finish(); }
     }
   }
@@ -152,6 +167,7 @@
     s = L.newRun(P, 12345); s.events.length = 0; render(); hud();
     $('startBtn').addEventListener('click', () => begin(false));
     $('dailyBtn').addEventListener('click', () => begin(true));
+    $('undoBtn').addEventListener('click', doUndo);
     $('dnAgain').addEventListener('click', () => begin(daily));
     $('dnDaily').addEventListener('click', () => begin(true));
     $('dnCopy').addEventListener('click', async () => {
