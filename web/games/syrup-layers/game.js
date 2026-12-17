@@ -41,6 +41,9 @@
       btEls[i].classList.toggle('can', pv === 'can'); btEls[i].classList.toggle('cant', pv === 'cant');
       btEls[i].querySelector('.lab').textContent = i + 1;
     }
+    const ui = L.undoInfo(s);
+    for (let i = 0; i < 5; i++) { btEls[i].classList.toggle('uFrom', !!ui && ui.from === i); btEls[i].classList.toggle('uTo', !!ui && ui.to === i); }
+    $('undoHint').textContent = ui ? T('undoHint', nameOf(ui.color), ui.n, ui.from + 1, ui.to === 4 ? T('cupName') : ui.to + 1) : '';
     const ub = $('undoBtn'); ub.textContent = T('undo', s.undosLeft); ub.disabled = !L.canUndo(s);
     const cg = btEls[4].querySelector('.glass'), tot = s.order.total;
     cg.style.height = `calc(var(--cell) * ${tot} + 8px)`;
@@ -61,6 +64,7 @@
   function hud() {
     $('timeLab').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t)));
     const f = Math.max(0, s.order.left / P.orderTime); const bar = $('pat');
+    $('speedLab').textContent = T('speedLab', L.speedNow(s));
     bar.style.width = (f * 100) + '%'; bar.style.background = f < 0.25 ? '#ff6b6b' : f < 0.5 ? '#ffd166' : '#4ade80';
     // 손님 얼굴: 인내가 25% 아래로 떨어지면 화난 얼굴로 바뀌고 흔들린다 (바뀔 때만 그림을 바꾼다)
     const g = $('guest'), mood = f < 0.25 ? 'angry' : 'happy';
@@ -165,7 +169,7 @@
     $('stMoreT').textContent = T('startMoreT'); $('stMore').textContent = T('startMore');
     $('startBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily'); $('dnDaily').textContent = T('daily'); $('dnAgain').textContent = T('again');
     $('legend').innerHTML = '<span>' + T('legendHead') + '</span>' + [0,1,2,3,4].map((c) => `<span><i style="background:${COLORS[c]}"></i>${nameOf(c)}</span>`).join('<span>›</span>') + '<span>' + T('legendTail') + '</span>';
-    $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
+    $('speedLab').textContent = T('speedLab', 0); $('rulesTitle').textContent = T('rulesTitle'); $('rules').textContent = T('rules');
     $('stBest').textContent = T('bestLine', best);
     $('stToday').textContent = T('todayBest', J.load('today:' + todayStr(), 0)) + (streakNow() > 0 ? ' · ' + T('streak', streakNow()) : '');
     const f = document.createElement('div'); f.className = 'finger'; f.id = 'finger'; f.hidden = true; f.textContent = '👆'; document.body.appendChild(f);

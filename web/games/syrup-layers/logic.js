@@ -88,7 +88,7 @@
   function pour(s, from, to) {
     const info = pourInfo(s, from, to); if (!info.ok) return info;
     const src = s.bottles[from], dest = to === CUP ? s.cup : s.bottles[to];
-    s.snap = { bottles: s.bottles.map((b) => b.slice()), cup: s.cup.slice() };
+    s.snap = { bottles: s.bottles.map((b) => b.slice()), cup: s.cup.slice(), from, to, color: info.color, n: info.n };
     src.length -= info.n;
     // 얼마나 아래로 파고들었나 (새 칸보다 가벼운 칸 수 = 밀려 올라간 칸)
     const lighter = dest.filter((v) => v > info.color).length;
@@ -102,6 +102,7 @@
   }
 
   // 직전 따르기 취소. 그 뒤 판매·실패·새 액체 낙하가 있었으면 못 한다 (snap 이 지워짐)
+  function undoInfo(s) { return canUndo(s) ? { from: s.snap.from, to: s.snap.to, color: s.snap.color, n: s.snap.n } : null; }
   function canUndo(s) { return s.phase === 'play' && s.undosLeft > 0 && !!s.snap; }
   function undo(s) {
     if (!canUndo(s)) return { ok: false };
@@ -115,6 +116,7 @@
     for (let c = 0; c < 4; c++) if (have[c] > need[c]) return failOrder(s, 'over', c);
     if (s.cup.length === s.order.total) sell(s);
   }
+  function speedNow(s) { return Math.round(Math.max(0, s.order.left) / s.P.orderTime * s.P.speedPts) * (s.order.big ? 2 : 1); }
   function sell(s) {
     const P = s.P, o = s.order, colors = o.need.filter((n) => n > 0).length;
     const speed = Math.round(Math.max(0, o.left) / P.orderTime * P.speedPts);
@@ -157,5 +159,5 @@
   // 칸 수 부족 표시용: 컵에 아직 더 필요한 색
   function remaining(s) { const h = countsOf(s.cup); return s.order.need.map((n, i) => Math.max(0, n - h[i])); }
 
-  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, canUndo, undo, tick, remaining, supply, countsOf, settle };
+  return { HONEY, BERRY, MILK, OIL, FOAM, CUP, makeRng, paramsFrom, newRun, pour, pourInfo, canUndo, undoInfo, speedNow, undo, tick, remaining, supply, countsOf, settle };
 });
