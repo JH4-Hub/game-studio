@@ -16,6 +16,8 @@
   .order .chip b { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; border:2px solid #0003; }
   .order .combo { margin-left:auto; font-weight:900; color:var(--a1); font-size:16px; min-width:70px; text-align:right; }
   .order .wind { font-size:12px; color:var(--dim); font-weight:800; }
+  /* 알림 알약 (game.js showTag): 새 주문 큰 글자 · 콤보 끊김 이유 — 글자는 진한 색, 배경만 주문 색 */
+  #tag .pill { display:inline-block; padding:2px 16px; border-radius:16px; line-height:26px; font-size:19px; font-weight:900; color:#2d2a26; border:2px solid #0002; box-shadow:0 2px 0 #0002; }
   .board { width:100%; max-width:420px; aspect-ratio:1; margin:0 auto; display:block; touch-action:manipulation; }
   .board .frame { fill:#efe6d2; stroke:#00000022; stroke-width:.6; }
   .sheet { cursor:pointer; filter:drop-shadow(0 .5px .6px #0006); transform-box:fill-box; transform-origin:center; transition:transform .45s ease-in, opacity .45s ease-in; }
@@ -77,6 +79,7 @@
     <div class="bar tbar"><i id="tfill"></i></div>
     <div class="small" id="leftLine" style="text-align:center;font-weight:800;font-size:16px;color:var(--ink)"></div>
     <div class="card order"><span class="lab" id="orderLab"></span><span class="chip" id="chip"><b id="mark"></b><span id="cname"></span></span><span id="nextWrap" style="display:flex;align-items:center;gap:4px;opacity:.7;font-size:14px;font-weight:800;color:var(--dim)"><span id="nextLab"></span><b id="nextMark" style="width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;opacity:.85"></b></span><span class="combo" id="combo"></span></div>
+    <div id="tag" style="height:30px;line-height:30px;text-align:center;pointer-events:none"></div>
     <svg class="board" id="board" viewBox="-24 -24 148 148" role="img" aria-label="board"></svg>
   </div>
   <div class="zone-side side">

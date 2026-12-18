@@ -61,6 +61,14 @@
     });
   }
 
+  let tagTimer = 0, lastOrder = -2;
+  function showTag(text, color, ms) {
+    // 디자인부(v0.8 보정): 색 글자는 연한 종이 배경에서 안 보여서, 색은 뒤 알약에 두고 글자는 진하게
+    const t = $('tag'); t.textContent = ''; const p = document.createElement('span');
+    p.className = 'pill'; p.textContent = text; p.style.background = color; t.appendChild(p);
+    clearTimeout(tagTimer); tagTimer = setTimeout(() => { t.textContent = ''; }, ms);
+  }
+
   function hud() {
     const left = L.timeLeft(s);
     $('score').textContent = T('score', s.score);
@@ -70,6 +78,10 @@
     if (s.order >= 0) {
       $('mark').style.background = SHEET[s.order]; $('mark').textContent = T('marks')[s.order]; $('cname').textContent = T('colors')[s.order];
     } else { $('cname').textContent = ''; }
+    if (s.order !== lastOrder) {
+      if (lastOrder !== -2 && s.order >= 0 && running) { showTag(T('newOrder', T('marks')[s.order], T('colors')[s.order]), SHEET[s.order], 800); J.bump($('chip')); }
+      lastOrder = s.order;
+    }
     $('nextMark').style.background = s.next >= 0 && s.next !== s.order ? SHEET[s.next] : 'transparent';
     $('nextMark').textContent = s.next >= 0 && s.next !== s.order ? T('marks')[s.next] : '';
     $('nextWrap').style.visibility = s.next >= 0 && s.next !== s.order ? 'visible' : 'hidden';
@@ -92,6 +104,7 @@
     const before = L.revealInfo(s).shown, rowsBefore = doneRows();
     const r = L.tap(s, id);
     if (r.type === 'covered') {
+      showTag(T('breakCovered'), '#e4572e', 1000);
       J.sfx('error'); J.buzz(40); J.pop(T('covered', r.lost), px, py, '#e4572e'); J.shake(board);
       (r.by || []).forEach((j) => { const c = els[j]; if (!c) return; c.classList.remove('cov'); void c.getBoundingClientRect(); c.classList.add('cov'); setTimeout(() => c.classList.remove('cov'), 1000); });
       if (r.by && r.by.length) J.pop(T('coveredBy'), px, py - 30, '#ffffff');
@@ -104,7 +117,7 @@
       J.burst(px, py, SHEET[a.c], r.type === 'order' ? 16 : 8);
       J.pop('+' + r.gain, px, py, SHEET[a.c]);
       if (r.type === 'order' && r.combo >= 2) { J.pop(T('comboPop', r.combo), px, py - 34, '#e4572e'); J.bump($('combo')); }
-      if (r.type === 'plain' && lastCombo >= 2) J.sfx('error');
+      if (r.type === 'plain' && lastCombo >= 2) { J.sfx('error'); showTag(T('breakPlain'), '#e4572e', 1000); }
       if (L.revealInfo(s).shown > before) J.sfx('whoosh');
       const rowsNow = doneRows(), newRows = rowsNow.filter((y) => !rowsBefore.includes(y));
       if (newRows.length) { J.sfx('up'); newRows.forEach(flashRow); }
@@ -232,7 +245,7 @@
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 2 ** 31) | 0;
     const firstRun = !J.load('played', 0); J.save('played', 1);
     s = L.newRun(firstRun && !daily ? Object.assign({}, P, { sheets: Math.min(P.sheets, 10) }) : P, seed, daily ? seed % L.PICS.length : undefined);
-    lastCombo = 0; build(); hud();
+    lastCombo = 0; lastOrder = -2; clearTimeout(tagTimer); $('tag').textContent = ''; build(); hud();
     $('startOv').hidden = true; $('endOv').hidden = true;
     // 시작 3초: 완성 그림을 보여 주고(시계 멈춤) 종이로 덮는다
     const token = ++runToken;
