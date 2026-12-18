@@ -19,7 +19,7 @@
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
-    $('orderLab').textContent = T('orderLab'); $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
+    $('orderLab').textContent = T('orderLab'); $('nextLab').textContent = T('nextLab'); $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
     const b = J.load('best', 0), db = J.load('dbest:' + todayStr(), 0);
     $('sBest').textContent = [T('bestLine', b), T('dailyBest', db)].filter(Boolean).join(' · ');
     $('codexLab').textContent = T('codex', codex().length, L.PICS.length);
@@ -69,6 +69,9 @@
     if (s.order >= 0) {
       $('mark').style.background = SHEET[s.order]; $('mark').textContent = T('marks')[s.order]; $('cname').textContent = T('colors')[s.order];
     } else { $('cname').textContent = ''; }
+    $('nextMark').style.background = s.next >= 0 && s.next !== s.order ? SHEET[s.next] : 'transparent';
+    $('nextMark').textContent = s.next >= 0 && s.next !== s.order ? T('marks')[s.next] : '';
+    $('nextWrap').style.visibility = s.next >= 0 && s.next !== s.order ? 'visible' : 'hidden';
     $('combo').textContent = s.combo > 0 ? T('combo', s.combo) : '';
     const w = Math.ceil(s.windIn);
     $('windLab').textContent = s.windIn <= 3 ? T('windWarn') : T('windIn', w);
@@ -127,11 +130,16 @@
     }
   }
 
+  function onCalm() {
+    J.sfx('tap'); J.pop(T('calm'), null, null, '#6b5a3d');
+  }
+
   function frame(ts) {
     if (!running) return;
     const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
     const r = L.tick(s, dt);
     if (r.wind && r.wind.length) onWind(r.wind);
+    else if (r.wind) onCalm();
     hud();
     if (s.phase !== 'play') { finish(); return; }
     requestAnimationFrame(frame);

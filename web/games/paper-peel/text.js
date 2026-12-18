@@ -12,6 +12,8 @@ window.TEXT = { ko: {
   time: (n) => `⏱ ${n}`,
   score: (n) => `${n}점`,
   orderLab: '주문',
+  nextLab: '다음',
+  calm: '고요… 바람이 아무것도 못 바꿨어요',
   colors: ['빨강', '파랑', '노랑', '초록', '보라'],
   marks: ['●', '▲', '■', '◆', '★'],
   combo: (n) => `콤보 ${n}`,

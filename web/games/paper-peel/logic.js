@@ -91,6 +91,7 @@
       removed: 0, mistakes: 0, order: 0, windIn: P.windEvery, winds: 0, phase: 'play', over: [] };
     for (const a of s.sheets) s.over[a.id] = s.sheets.filter((b) => b !== a && overlap(a, b)).map((b) => b.id);
     s.order = pickOrder(s, -1);
+    s.next = pickOrder(s, s.order);
     return s;
   }
 
@@ -142,11 +143,12 @@
     if (a.c === s.order) {
       s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo);
       gain += P.comboScore * Math.min(s.combo, P.comboCap); type = 'order';
-      s.order = pickOrder(s, a.c);
+      s.order = alive(s).some((b) => b.c === s.next) ? s.next : pickOrder(s, a.c);
     } else {
       s.combo = 0;
-      if (s.order !== -1 && !alive(s).some((b) => b.c === s.order)) s.order = pickOrder(s, -1);
+      if (s.order !== -1 && !alive(s).some((b) => b.c === s.order)) s.order = alive(s).some((b) => b.c === s.next) ? s.next : pickOrder(s, -1);
     }
+    if (s.next === s.order || !alive(s).some((b) => b.c === s.next)) s.next = pickOrder(s, s.order);
     s.score += gain;
     const res = { type, gain, combo: s.combo, color: a.c };
     if (!alive(s).length) {
