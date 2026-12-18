@@ -24,6 +24,7 @@ window.TEXT = { ko: {
   coveredBy: '이 종이가 덮고 있어요',
   peek: '그림을 기억하세요! 3초',
   done: '완성!',
+  rowPop: (n) => `줄 완성 +${n}`,
   firstHint: '이 종이부터 걷어 보세요',
   newOrder: (m, c) => `새 주문 ${m} ${c}`,
   breakCovered: '덮인 종이',

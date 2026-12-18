@@ -9,7 +9,7 @@
 <style>
   .hud .sc { font-size:22px; color:var(--a1); }
   .hud .tm { font-size:20px; }
-  .tbar { height:10px; } .tbar > i { transition:none; background:var(--ok); }
+  .tbar { height:10px; position:relative; } #tloss { position:absolute; top:0; height:100%; background:#ff4d4d; opacity:0; pointer-events:none; } .tbar > i { transition:none; background:var(--ok); }
   .order { display:flex; align-items:center; gap:10px; padding:8px 12px; }
   .order .lab { font-size:13px; font-weight:800; color:var(--dim); }
   .order .chip { display:flex; align-items:center; gap:8px; font-weight:900; font-size:18px; padding:4px 14px 4px 8px; border-radius:20px; background:#0001; }

@@ -9,6 +9,7 @@
     "baseScore": { "value": 10, "min": 5, "max": 30, "step": 1, "tune": false, "desc": "종이 한 장 기본 점수" },
     "comboScore": { "value": 5, "min": 1, "max": 15, "step": 1, "tune": false, "desc": "주문 색 콤보 한 칸당 추가 점수" },
     "comboCap": { "value": 5, "min": 2, "max": 10, "step": 1, "tune": false, "desc": "콤보 점수 상한" },
+    "rowBonus": { "value": 10, "min": 0, "max": 30, "step": 1, "tune": false, "desc": "그림 한 줄이 다 드러났을 때 보너스 점수" },
     "timeScore": { "value": 5, "min": 1, "max": 20, "step": 1, "tune": false, "desc": "다 걷었을 때 남은 1초당 점수" }
   },
   "fixed": {},

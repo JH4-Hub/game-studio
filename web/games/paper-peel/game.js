@@ -98,16 +98,36 @@
     return [r.left + ((a.x * 100 + VB) / VBW) * r.width, r.top + ((a.y * 100 + VB) / VBW) * r.height];
   }
 
+  // 덮인 종이 감점: 시간 막대의 줄어든 자리에 빨간 조각이 떴다가 사라진다
+  function showLoss(sec) {
+    const bar = $('tfill').parentElement; let seg = $('tloss');
+    if (!seg) { seg = document.createElement('b'); seg.id = 'tloss'; bar.appendChild(seg); }
+    const w = 100 * sec / P.duration, left = 100 * L.timeLeft(s) / P.duration;
+    seg.style.left = left + '%'; seg.style.width = Math.min(w, 100 - left) + '%';
+    if (seg.animate) seg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: 1000, fill: 'forwards' });
+    else { seg.style.opacity = 1; setTimeout(() => { seg.style.opacity = 0; }, 1000); }
+  }
+
+  // 디자인부(v0.10): 종이 위에 뜨는 글자는 밝은 알약에 담는다 (juice pop 글자는 색 종이 위에서 묻힌다).
+  // 화면 가장자리에서 잘리지 않게 x 를 안쪽으로 밀어 준다.
+  function pillPop(text, x, y, color) {
+    const el = document.createElement('div');
+    el.className = 'juice-pop'; el.textContent = text;
+    el.style.cssText = `left:${Math.min(Math.max(x, 110), innerWidth - 110)}px;top:${y}px;color:${color};background:#fff8e7;` +
+      `padding:2px 12px;border-radius:14px;border:2px solid ${color};font-size:18px;text-shadow:none;box-shadow:0 2px 0 #0003;`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 850);
+  }
+
   function onTap(id) {
     if (!running) return;
     const a = s.sheets[id], [px, py] = centerOf(id);
-    const before = L.revealInfo(s).shown, rowsBefore = doneRows();
+    const before = L.revealInfo(s).shown;
     const r = L.tap(s, id);
     if (r.type === 'covered') {
-      showTag(T('breakCovered'), '#e4572e', 1000);
-      J.sfx('error'); J.buzz(40); J.pop(T('covered', r.lost), px, py, '#e4572e'); J.shake(board);
+      showTag(T('breakCovered'), '#e4572e', 1000); hud(); showLoss(r.lost);
+      J.sfx('error'); J.buzz(40); pillPop(T('covered', r.lost), px, py, '#b8321a'); J.shake(board);
       (r.by || []).forEach((j) => { const c = els[j]; if (!c) return; c.classList.remove('cov'); void c.getBoundingClientRect(); c.classList.add('cov'); setTimeout(() => c.classList.remove('cov'), 1000); });
-      if (r.by && r.by.length) J.pop(T('coveredBy'), px, py - 30, '#ffffff');
+      if (r.by && r.by.length) pillPop(T('coveredBy'), px, py - 40, '#2d2a26');
       const g = els[id]; g.classList.remove('nope'); void g.getBoundingClientRect(); g.classList.add('nope');
     } else if (r.type !== 'none') {
       const g = els[id], dx = (a.x - 0.5) * 90 + (a.x < 0.5 ? -25 : 25), dy = (a.y - 0.5) * 90 - 20;
@@ -119,25 +139,18 @@
       if (r.type === 'order' && r.combo >= 2) { J.pop(T('comboPop', r.combo), px, py - 34, '#e4572e'); J.bump($('combo')); }
       if (r.type === 'plain' && lastCombo >= 2) { J.sfx('error'); showTag(T('breakPlain'), '#e4572e', 1000); }
       if (L.revealInfo(s).shown > before) J.sfx('whoosh');
-      const rowsNow = doneRows(), newRows = rowsNow.filter((y) => !rowsBefore.includes(y));
-      if (newRows.length) { J.sfx('up'); newRows.forEach(flashRow); }
+      if (r.newRows && r.newRows.length) {
+        J.sfx('up'); r.newRows.forEach(flashRow);
+        const rb = board.getBoundingClientRect(), y = r.newRows[0];
+        J.pop(T('rowPop', r.rowBonus), rb.left + rb.width / 2, rb.top + ((y + 0.5) / L.N * 100 + VB) / VBW * rb.height, '#f3a712');
+      }
     }
     lastCombo = s.combo;
     refresh(); hud();
     if (s.phase !== 'play') finish();
   }
 
-  // 그림 가로줄 중 non-빈칸이 전부 드러난 줄 번호들
-  function doneRows() {
-    const out = [];
-    s.pic.rows.forEach((row, y) => {
-      let any = false, all = true;
-      [...row].forEach((ch, x) => { if (ch === '.') return; any = true; if (!L.cellRevealed(s, x, y)) all = false; });
-      if (any && all) out.push(y);
-    });
-    return out;
-  }
-  // 줄이 다 드러난 순간: 그 줄 칸이 왼쪽→오른쪽으로 한 번 반짝 (점수 변화 없음)
+  // 줄이 다 드러난 순간: 그 줄 칸이 왼쪽→오른쪽으로 한 번 반짝 (+보너스는 onTap 에서 팝업)
   function flashRow(y) {
     board.querySelectorAll('.pic rect').forEach((r) => {
       const rx = parseFloat(r.getAttribute('x')), ry = parseFloat(r.getAttribute('y'));

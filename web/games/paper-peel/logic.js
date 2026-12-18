@@ -127,6 +127,17 @@
     return { total, shown, pct: total ? shown / total : 1 };
   }
 
+  // 그림 가로줄 중 칠할 칸이 전부 드러난 줄 번호들
+  function doneRows(s) {
+    const out = [];
+    s.pic.rows.forEach((row, y) => {
+      let any = false, all = true;
+      [...row].forEach((ch, x) => { if (ch === '.') return; any = true; if (!cellRevealed(s, x, y)) all = false; });
+      if (any && all) out.push(y);
+    });
+    return out;
+  }
+
   // 탭: 'order'(주문 색 걷음) · 'plain'(걷음, 주문 아님) · 'covered'(덮여 있음, 감점) · 'none'
   function tap(s, id) {
     if (s.phase !== 'play') return { type: 'none' };
@@ -138,6 +149,7 @@
       if (s.t >= P.duration) { s.t = P.duration; s.phase = 'lost'; }
       return { type: 'covered', lost: P.penalty, by: coverersOf(s, id) };
     }
+    const rowsBefore = doneRows(s);
     a.gone = true; s.removed++;
     let gain = P.baseScore, type = 'plain';
     if (a.c === s.order) {
@@ -149,8 +161,10 @@
       if (s.order !== -1 && !alive(s).some((b) => b.c === s.order)) s.order = alive(s).some((b) => b.c === s.next) ? s.next : pickOrder(s, -1);
     }
     if (s.next === s.order || !alive(s).some((b) => b.c === s.next)) s.next = pickOrder(s, s.order);
-    s.score += gain;
-    const res = { type, gain, combo: s.combo, color: a.c };
+    const newRows = doneRows(s).filter((y) => !rowsBefore.includes(y));
+    const rowBonus = newRows.length * (s.P.rowBonus == null ? 10 : s.P.rowBonus);
+    s.score += gain + rowBonus;
+    const res = { type, gain, combo: s.combo, color: a.c, newRows, rowBonus };
     if (!alive(s).length) {
       s.phase = 'won'; res.bonus = Math.ceil(timeLeft(s)) * s.P.timeScore; s.score += res.bonus;
     }
@@ -183,5 +197,5 @@
     return { wind: w };
   }
 
-  return { PICS, N, COLORS, makeRng, paramsFrom, corners, newRun, isCovered, coverersOf, freeIds, alive, timeLeft, revealInfo, cellRevealed, tap, wind, tick, pickOrder };
+  return { PICS, N, COLORS, makeRng, paramsFrom, corners, newRun, isCovered, coverersOf, freeIds, alive, timeLeft, revealInfo, cellRevealed, doneRows, tap, wind, tick, pickOrder };
 });
