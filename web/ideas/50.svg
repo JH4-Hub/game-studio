@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1633"/><stop offset="1" stop-color="#3a2150"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd86b" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<g fill="#fff" opacity="0.5"><circle cx="40" cy="90" r="1.5"/><circle cx="310" cy="70" r="1.5"/><circle cx="200" cy="50" r="1"/><circle cx="90" cy="30" r="1"/></g>
+<!-- HUD -->
+<rect x="12" y="12" width="336" height="36" rx="12" fill="#00000055"/>
+<text x="26" y="36" font-size="16" fill="#fff" font-family="sans-serif" font-weight="bold">판 4</text>
+<text x="150" y="36" font-size="16" fill="#ff6b81" font-family="sans-serif">♥ ♥ ♡</text>
+<text x="250" y="36" font-size="16" fill="#ffe08a" font-family="sans-serif">✂ ×2</text>
+<!-- burnt wick (grey) -->
+<path d="M180 580 L180 480 L180 430" stroke="#6b6b6b" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- live wicks -->
+<g stroke="#e6cf9a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M180 430 L180 380 L120 340 L120 270 L70 220 L70 150"/>
+<path d="M180 430 L180 380 L240 340 L240 270 L290 220 L290 150"/>
+<path d="M120 270 L170 220 L170 150"/>
+<path d="M240 270 L200 220 L200 150" stroke-dasharray="1 0"/>
+</g>
+<!-- burning front -->
+<path d="M180 480 L180 430" stroke="#ff9f43" stroke-width="7" stroke-linecap="round"/>
+<circle cx="180" cy="430" r="26" fill="url(#glow)"/>
+<path d="M180 414 Q190 428 180 440 Q170 428 180 414Z" fill="#ff5a36"/>
+<path d="M180 422 Q185 430 180 436 Q175 430 180 422Z" fill="#ffd86b"/>
+<!-- start -->
+<circle cx="180" cy="590" r="16" fill="#ff9f43"/>
+<text x="180" y="596" font-size="16" text-anchor="middle" fill="#fff" font-family="sans-serif">🔥</text>
+<!-- lantern targets -->
+<g>
+<rect x="56" y="118" width="28" height="34" rx="10" fill="#ffcf4a"/><rect x="56" y="118" width="28" height="34" rx="10" fill="url(#glow)"/>
+<rect x="276" y="118" width="28" height="34" rx="10" fill="#7a5a2a"/>
+<rect x="156" y="118" width="28" height="34" rx="10" fill="#7a5a2a"/>
+</g>
+<!-- firework barrels -->
+<g>
+<rect x="186" y="116" width="28" height="36" rx="6" fill="#d7263d"/>
+<text x="200" y="140" font-size="16" text-anchor="middle" font-family="sans-serif">💥</text>
+</g>
+<!-- scissors cut mark -->
+<path d="M120 300 l10 -10 m0 10 l-10 -10" stroke="#ff4d6d" stroke-width="3"/>
+<circle cx="120" cy="295" r="16" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+<!-- finger -->
+<g transform="translate(128 306)">
+<ellipse cx="0" cy="14" rx="14" ry="20" fill="#f6c9a0" stroke="#c9946a" stroke-width="2"/>
+<rect x="-6" y="-14" width="12" height="28" rx="6" fill="#f6c9a0" stroke="#c9946a" stroke-width="2"/>
+</g>
+<!-- speech bubbles -->
+<g font-family="sans-serif" font-size="13" fill="#3a2a00" font-weight="bold">
+<rect x="14" y="470" width="130" height="44" rx="12" fill="#ffe66d"/><text x="22" y="489">불이 닿기 전에</text><text x="22" y="506">심지를 탭 = 싹둑!</text>
+<rect x="206" y="520" width="140" height="44" rx="12" fill="#ffe66d"/><text x="214" y="539">갈림길마다 불은</text><text x="214" y="556">양쪽으로 갈라져요</text>
+<rect x="206" y="70" width="140" height="28" rx="12" fill="#ffe66d"/><text x="214" y="89">💥에 닿으면 ♥-1</text>
+</g>
+</svg>
