@@ -89,7 +89,7 @@
   function onTap(id) {
     if (!running) return;
     const a = s.sheets[id], [px, py] = centerOf(id);
-    const before = L.revealInfo(s).shown;
+    const before = L.revealInfo(s).shown, rowsBefore = doneRows();
     const r = L.tap(s, id);
     if (r.type === 'covered') {
       J.sfx('error'); J.buzz(40); J.pop(T('covered', r.lost), px, py, '#e4572e'); J.shake(board);
@@ -106,10 +106,32 @@
       if (r.type === 'order' && r.combo >= 2) { J.pop(T('comboPop', r.combo), px, py - 34, '#e4572e'); J.bump($('combo')); }
       if (r.type === 'plain' && lastCombo >= 2) J.sfx('error');
       if (L.revealInfo(s).shown > before) J.sfx('whoosh');
+      const rowsNow = doneRows(), newRows = rowsNow.filter((y) => !rowsBefore.includes(y));
+      if (newRows.length) { J.sfx('up'); newRows.forEach(flashRow); }
     }
     lastCombo = s.combo;
     refresh(); hud();
     if (s.phase !== 'play') finish();
+  }
+
+  // 그림 가로줄 중 non-빈칸이 전부 드러난 줄 번호들
+  function doneRows() {
+    const out = [];
+    s.pic.rows.forEach((row, y) => {
+      let any = false, all = true;
+      [...row].forEach((ch, x) => { if (ch === '.') return; any = true; if (!L.cellRevealed(s, x, y)) all = false; });
+      if (any && all) out.push(y);
+    });
+    return out;
+  }
+  // 줄이 다 드러난 순간: 그 줄 칸이 왼쪽→오른쪽으로 한 번 반짝 (점수 변화 없음)
+  function flashRow(y) {
+    board.querySelectorAll('.pic rect').forEach((r) => {
+      const rx = parseFloat(r.getAttribute('x')), ry = parseFloat(r.getAttribute('y'));
+      if (Math.floor(ry / (100 / L.N) + 0.01) !== y || !r.animate) return;
+      r.style.transformBox = 'fill-box'; r.style.transformOrigin = 'center';
+      r.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.25)', filter: 'brightness(1.8)', offset: 0.4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 380, delay: rx * 4, easing: 'ease-out' });
+    });
   }
 
   function onWind(ids) {
@@ -162,7 +184,7 @@
     $('codexLab').textContent = T('codex', codex().length, L.PICS.length);
     drawCard(won, picName);
     J.sfx(won ? 'win' : 'lose'); if (won) { J.burst(null, null, '#f3a712', 30); waveBounce(); J.pop(T('done'), null, null, '#f3a712'); }
-    setTimeout(() => { $('endOv').hidden = false; }, won ? 1300 : 700);
+    setTimeout(() => { $('endOv').hidden = false; }, won ? 800 : 700);
   }
 
   // 완주: 그림 전체가 대각선 순서로 한 번 튕김

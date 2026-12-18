@@ -32,3 +32,4 @@
 - 덮인 종이 탭: 흔들림 + `Juice.sfx('error')` + 붉은 "-2초" 팝업.
 - 바람: 흰 번쩍(flash) + `Juice.sfx('whoosh')` + 바뀐 종이가 좌우로 흔들림.
 - 다 걷음: 금색 `Juice.burst` 30개 + `Juice.sfx('win')`.
+- 그림 가로줄 완성 (v0.7): 그 줄 칸이 왼쪽→오른쪽으로 한 번 밝게 튕김(scale 1.25 · brightness 1.8, 380ms, 칸마다 4ms 간격) + `Juice.sfx('up')`. 색은 그대로 두고 밝기만 잠깐 올린다.
