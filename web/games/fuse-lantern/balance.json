@@ -1,0 +1,70 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "fireSpeed": {
+      "value": 18,
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "tune": true,
+      "desc": "1판 불 번지는 속도(길이/초)"
+    },
+    "speedGrowth": {
+      "value": 0.05,
+      "min": 0,
+      "max": 0.2,
+      "step": 0.01,
+      "tune": true,
+      "desc": "판마다 늘어나는 불 속도 비율"
+    },
+    "startDelay": {
+      "value": 3.5,
+      "min": 1.5,
+      "max": 6,
+      "step": 0.5,
+      "tune": true,
+      "desc": "1판에서 불이 붙기 전 생각할 시간(초)"
+    },
+    "startCuts": {
+      "value": 1,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "tune": true,
+      "desc": "판 시작 가위 칸 수"
+    },
+    "knotSlow": {
+      "value": 0.5,
+      "min": 0.3,
+      "max": 0.8,
+      "step": 0.1,
+      "tune": false,
+      "desc": "매듭 구간 속도 배수"
+    },
+    "knotP": {
+      "value": 0.25,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "tune": true,
+      "desc": "3판부터 심지에 매듭이 있을 확률"
+    },
+    "lanternP": {
+      "value": 0.55,
+      "min": 0.3,
+      "max": 0.75,
+      "step": 0.05,
+      "tune": true,
+      "desc": "잎이 등불일 확률"
+    }
+  },
+  "fixed": {
+    "hearts": 3,
+    "maxCuts": 4,
+    "maxLevels": 12,
+    "maxForkDepth": 3,
+    "earlyLeafP": 0.3,
+    "tripleP": 0.15
+  },
+  "targets": {}
+}

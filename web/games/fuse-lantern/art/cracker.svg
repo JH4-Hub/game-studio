@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 60" width="40" height="60">
+  <defs>
+    <linearGradient id="b" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff7a64"/>
+      <stop offset=".45" stop-color="#d6402b"/>
+      <stop offset="1" stop-color="#8f1c12"/>
+    </linearGradient>
+  </defs>
+  <!-- 심지 끝의 불꽃 -->
+  <circle cx="27" cy="5" r="6" fill="#ffb347" opacity=".35"/>
+  <path d="M20 12 Q21 7 27 5" fill="none" stroke="#c9a46a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M27 2.2 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1z" fill="#ffd166"/>
+  <!-- 통 -->
+  <rect x="7" y="12" width="26" height="40" rx="6" fill="url(#b)"/>
+  <!-- 윗 마개 -->
+  <rect x="9" y="9" width="22" height="5" rx="2" fill="#4a2018"/>
+  <!-- 노란 띠 -->
+  <rect x="7" y="31" width="26" height="6" fill="#ffe29a"/>
+  <path d="M10 33h20" stroke="#c98a1a" stroke-width="1" stroke-dasharray="1.5 2"/>
+  <!-- 얼굴: 치켜 올라간 눈, 이를 드러낸 입 -->
+  <path d="M11.5 22 l5 2" stroke="#2b0d08" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28.5 22 l-5 2" stroke="#2b0d08" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="15.5" cy="25.5" r="1.7" fill="#2b0d08"/>
+  <circle cx="24.5" cy="25.5" r="1.7" fill="#2b0d08"/>
+  <path d="M13 42 l3 -2.6 3 2.6 3 -2.6 3 2.6 3 -2.6 3 2.6" fill="none" stroke="#2b0d08" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- 빛 반사 -->
+  <rect x="10" y="17" width="3" height="11" rx="1.5" fill="#fff" opacity=".35"/>
+  <!-- 아랫 그림자 -->
+  <path d="M9 50 q11 3 22 0" fill="none" stroke="#000" stroke-width="1.4" opacity=".25" stroke-linecap="round"/>
+</svg>

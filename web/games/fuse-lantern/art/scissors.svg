@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 가위 날 -->
+  <path d="M13 17 L27 4" stroke="#f4efff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M19 17 L5 4" stroke="#f4efff" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 손잡이 고리 -->
+  <circle cx="9" cy="23" r="4.6" fill="none" stroke="#ff6b6b" stroke-width="2.8"/>
+  <circle cx="23" cy="23" r="4.6" fill="none" stroke="#ff6b6b" stroke-width="2.8"/>
+  <!-- 못 -->
+  <circle cx="16" cy="15.5" r="1.8" fill="#ffd166"/>
+</svg>

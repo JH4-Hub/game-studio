@@ -1,0 +1,195 @@
+// 도화선 등불 — 게임 규칙 (DOM 없음. 브라우저와 Node 시뮬레이터가 같은 코드를 씀)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FuseLanternLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  // 심지 그물 만들기: 불씨(0) → 굵은 줄기 → 갈림길(fork) … → 잎(등불/폭죽통)
+  function genTree(rand, P, level) {
+    const forkDepth = Math.min(P.maxForkDepth, 1 + Math.floor(level / 2));
+    const nodes = [{ id: 0, kind: 'root', depth: 0, parent: -1, kids: [] }];
+    const edges = [];
+    function addChild(parent, kind) {
+      const id = nodes.length;
+      nodes.push({ id, kind, depth: nodes[parent].depth + 1, parent, kids: [] });
+      edges.push({ id: edges.length, a: parent, b: id });
+      nodes[parent].kids.push(edges.length - 1);
+      return id;
+    }
+    function grow(id) {
+      const k = nodes[id].depth;
+      const fork = k <= forkDepth && (k === 1 || rand() >= P.earlyLeafP);
+      if (!fork) { nodes[id].kind = 'leaf'; return; }
+      nodes[id].kind = 'fork';
+      const n = level >= 5 && k === 2 && rand() < P.tripleP ? 3 : 2;
+      for (let i = 0; i < n; i++) grow(addChild(id, 'leaf'));
+    }
+    grow(addChild(0, 'leaf'));
+    return { nodes, edges };
+  }
+
+  function layout(t) {
+    const leaves = t.nodes.filter((n) => n.kind === 'leaf');
+    const maxD = Math.max(...t.nodes.map((n) => n.depth));
+    const stepY = 100 / maxD;
+    let li = 0;
+    (function place(id) {
+      const n = t.nodes[id];
+      n.y = 122 - n.depth * stepY;
+      if (n.kind === 'leaf') { n.x = 12 + 76 * (li + 0.5) / leaves.length; li++; return; }
+      n.kids.forEach((e) => place(t.edges[e].b));
+      const xs = n.kids.map((e) => t.nodes[t.edges[e].b].x);
+      n.x = n.kind === 'root' ? xs[0] : xs.reduce((a, b) => a + b, 0) / xs.length;
+    })(0);
+    t.nodes[0].x = t.nodes[1].x; // 불씨는 줄기 바로 아래
+    for (const e of t.edges) {
+      const A = t.nodes[e.a], B = t.nodes[e.b];
+      e.len = Math.hypot(A.x - B.x, A.y - B.y);
+    }
+  }
+
+  function markPure(t) {
+    (function post(id) {
+      const n = t.nodes[id];
+      if (n.kind === 'cracker') n.pure = true;
+      else if (n.kind === 'lantern') n.pure = false;
+      else { let all = true; n.kids.forEach((e) => { post(t.edges[e].b); if (!t.nodes[t.edges[e].b].pure) all = false; }); n.pure = n.kids.length > 0 && all; }
+    })(0);
+  }
+
+  function buildLevel(P, seed, level, attempt) {
+    const rand = makeRng((seed * 1000003 + level * 7919 + attempt * 104729) >>> 0);
+    const t = genTree(rand, P, level);
+    layout(t);
+    const leaves = t.nodes.filter((n) => n.kind === 'leaf');
+    if (level === 1) { const f = rand() < 0.5; leaves[0].kind = f ? 'lantern' : 'cracker'; leaves[1].kind = f ? 'cracker' : 'lantern'; }
+    else leaves.forEach((n) => { n.kind = rand() < P.lanternP ? 'lantern' : 'cracker'; });
+    if (!leaves.some((n) => n.kind === 'lantern')) leaves[Math.floor(rand() * leaves.length)].kind = 'lantern';
+    if (!leaves.some((n) => n.kind === 'cracker')) leaves[Math.floor(rand() * leaves.length)].kind = 'cracker';
+    markPure(t);
+    t.edges.forEach((e) => {
+      e.prog = 0; e.cut = false; e.done = false; e.trunk = e.a === 0;
+      e.slow = level >= 3 && !e.trunk && rand() < P.knotP;
+    });
+    t.nodes.forEach((n) => { n.lit = n.id === 0; });
+    return t;
+  }
+
+  function setup(s, attempt) {
+    const t = buildLevel(s.P, s.seed, s.level, attempt);
+    s.attempt = attempt; s.nodes = t.nodes; s.edges = t.edges;
+    s.t = 0; s.cuts = s.P.startCuts; s.phase = 'play'; s.events = []; s.lanterns = t.nodes.filter((n) => n.kind === 'lantern').length; s.litCount = 0;
+    s.speed = Math.min(P2(s).fireSpeed * 2.2, P2(s).fireSpeed * (1 + P2(s).speedGrowth * (s.level - 1)));
+    s.delay = Math.max(1, s.P.startDelay - 0.25 * (s.level - 1));
+  }
+  const P2 = (s) => s.P;
+
+  // 완벽하게 즉시 끊는 봇으로 풀리는 판인지 확인 (풀리지 않는 판은 버림)
+  function solvable(s) {
+    if (s.nodes.filter((n) => n.kind === 'lantern' || n.kind === 'cracker').length < Math.min(6, 2 + Math.floor(s.level / 2))) return false;
+    const q = Object.assign({}, s);
+    for (let i = 0; i < 4000 && q.phase === 'play'; i++) {
+      while (q.cuts > 0) { const tg = targets(q); if (!tg.length) break; cut(q, tg[0]); }
+      update(q, 0.05);
+    }
+    return (q.phase === 'cleared' || q.phase === 'won') && q.hearts === s.P.hearts;
+  }
+
+  function newLevel(s, retry) {
+    if (retry) { setup(s, s.attempt); return; }
+    let a = 0;
+    for (; a < 120; a++) { const probe = Object.assign({}, s); setup(probe, a); if (solvable(probe)) break; }
+    setup(s, Math.min(a, 119));
+  }
+
+  function newRun(P, seed) {
+    const s = { P, seed, rand: makeRng(seed), level: 1, hearts: P.hearts, cleared: 0, phase: 'play' };
+    newLevel(s);
+    return s;
+  }
+
+  const canCut = (s, e) => !e.cut && !e.trunk && e.prog === 0 && !s.nodes[e.a].lit && s.phase === 'play';
+  const edgeSpeed = (s, e) => s.speed * (e.slow ? s.P.knotSlow : 1);
+
+  function cut(s, id) {
+    const e = s.edges[id];
+    if (!e || !canCut(s, e)) return { ok: false, reason: 'burning' };
+    if (s.cuts <= 0) return { ok: false, reason: 'nocuts' };
+    s.cuts--; e.cut = true; s.events.push({ type: 'cut', edge: id });
+    return { ok: true };
+  }
+
+  // 불이 이 조각의 시작점에 닿기까지 남은 시간(초). 끊긴 길이 막고 있으면 Infinity
+  function eta(s, id) {
+    let e = s.edges[id], total = Math.max(0, s.delay - s.t);
+    if (s.nodes[e.a].lit) return total;
+    let n = e.a;
+    while (!s.nodes[n].lit) {
+      const pe = s.edges[findParentEdge(s, n)];
+      if (pe.cut) return Infinity;
+      total += (pe.len - pe.prog) / edgeSpeed(s, pe);
+      n = pe.a;
+    }
+    return total;
+  }
+  function findParentEdge(s, n) { return s.edges.findIndex((x) => x.b === n); }
+
+  // 끊어야 할 곳: 폭죽통만 달린 가지의 뿌리 조각 (가까운 순)
+  function targets(s) {
+    return s.edges.filter((e) => canCut(s, e) && s.nodes[e.b].pure && !s.nodes[e.a].pure)
+      .sort((x, y) => eta(s, x.id) - eta(s, y.id)).map((e) => e.id);
+  }
+
+  function ignite(s, id) {
+    const n = s.nodes[id]; n.lit = true;
+    if (n.kind === 'lantern') { s.litCount++; s.cuts = Math.min(s.P.maxCuts, s.cuts + 1); s.events.push({ type: 'lantern', node: id }); }
+    else if (n.kind === 'cracker') { n.boom = true; s.hearts = Math.max(0, s.hearts - 1); s.events.push({ type: 'cracker', node: id }); if (s.hearts === 0) s.phase = 'over'; }
+    else if (n.kind === 'fork') s.events.push({ type: 'fork', node: id });
+  }
+
+  function update(s, dt) {
+    if (s.phase !== 'play') return;
+    s.t += dt;
+    if (s.t < s.delay) return;
+    for (const e of s.edges) {
+      if (e.cut || e.done || !s.nodes[e.a].lit) continue;
+      e.prog = Math.min(e.len, e.prog + edgeSpeed(s, e) * dt);
+      if (e.prog >= e.len) { e.done = true; ignite(s, e.b); if (s.phase === 'over') return; }
+    }
+    if (s.edges.some((e) => !e.cut && !e.done && s.nodes[e.a].lit)) return; // 아직 타는 중
+    if (s.litCount >= s.lanterns) {
+      s.cleared++;
+      s.phase = s.level >= s.P.maxLevels ? 'won' : 'cleared';
+    } else {
+      s.hearts--; s.phase = s.hearts <= 0 ? 'over' : 'failed';
+    }
+    s.events.push({ type: s.phase });
+  }
+
+  // cleared → 다음 판, failed → 같은 판 다시
+  function next(s) {
+    if (s.phase === 'cleared') { s.level++; newLevel(s); }
+    else if (s.phase === 'failed') newLevel(s, true);
+  }
+
+  const score = (s) => s.cleared * 100 + s.hearts * 10;
+
+  return { makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
+});
