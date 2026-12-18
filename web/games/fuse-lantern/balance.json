@@ -61,6 +61,7 @@
   "fixed": {
     "hearts": 3,
     "maxCuts": 4,
+    "cutBonus": 10,
     "maxLevels": 12,
     "maxForkDepth": 3,
     "earlyLeafP": 0.3,

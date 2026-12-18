@@ -120,7 +120,7 @@
   }
 
   function newRun(P, seed) {
-    const s = { P, seed, rand: makeRng(seed), level: 1, hearts: P.hearts, cleared: 0, phase: 'play' };
+    const s = { P, seed, rand: makeRng(seed), level: 1, hearts: P.hearts, cleared: 0, bonus: 0, phase: 'play' };
     newLevel(s);
     return s;
   }
@@ -176,6 +176,7 @@
     if (s.edges.some((e) => !e.cut && !e.done && s.nodes[e.a].lit)) return; // 아직 타는 중
     if (s.litCount >= s.lanterns) {
       s.cleared++;
+      const b = s.cuts * s.P.cutBonus; s.bonus += b; s.events.push({ type: 'bonus', bonus: b });
       s.phase = s.level >= s.P.maxLevels ? 'won' : 'cleared';
     } else {
       s.hearts--; s.phase = s.hearts <= 0 ? 'over' : 'failed';
@@ -189,7 +190,7 @@
     else if (s.phase === 'failed') newLevel(s, true);
   }
 
-  const score = (s) => s.cleared * 100 + s.hearts * 10;
+  const score = (s) => s.cleared * 100 + s.hearts * 10 + s.bonus;
 
   return { makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
 });

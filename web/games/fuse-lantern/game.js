@@ -4,7 +4,7 @@
   const L = window.FuseLanternLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
-  const board = $('board');
+  const board = $('board'), etas = $('etas');
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   let P, s, daily = false, running = false, last = 0, token = 0, ev = {}, finger = null, tagTimer = 0, pending = 0;
@@ -39,8 +39,14 @@
   }
 
   // ── 판 그리기 ──
+  // 글자(남은 초·가위 표시)는 HTML 층에 둔다: 휴대폰에서도 읽히는 크기
+  const label = (cls, x, y, text) => {
+    const el = document.createElement('span'); el.className = cls; el.hidden = true;
+    el.style.left = x + '%'; el.style.top = (y / 134 * 100) + '%'; if (text) el.textContent = text;
+    etas.appendChild(el); return el;
+  };
   function build() {
-    board.innerHTML = ''; ev = { edges: [], nodes: [] };
+    board.innerHTML = ''; etas.innerHTML = ''; ev = { edges: [], nodes: [] };
     clearFinger();
     const N = s.nodes, E = s.edges;
     E.forEach((e) => {
@@ -50,7 +56,8 @@
       g.cutline = mk('line', { class: 'cutline', x1: A.x, y1: A.y, x2: B.x, y2: B.y, visibility: 'hidden' });
       g.burnt = mk('line', { class: 'burnt', x1: A.x, y1: A.y, x2: A.x, y2: A.y });
       if (e.slow) g.knot = mk('circle', { class: 'knot', cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, r: 2.2 });
-      g.scissor = mk('text', { class: 'scissor', x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, visibility: 'hidden' }); g.scissor.textContent = '✂';
+      g.scissor = label('sc', (A.x + B.x) / 2, (A.y + B.y) / 2, '✂');
+      g.eta = label('eta', (A.x + B.x) / 2 + 2.2, (A.y + B.y) / 2 - 2.5);
       g.spark = mk('circle', { class: 'spark', cx: A.x, cy: A.y, r: 2.4, visibility: 'hidden' });
       g.tgt = mk('line', { class: 'tgt', x1: A.x, y1: A.y, x2: B.x, y2: B.y });
       if (!e.trunk) {
@@ -107,7 +114,9 @@
       const burning = !e.cut && !e.done && e.prog > 0;
       g.spark.setAttribute('visibility', burning ? 'visible' : 'hidden');
       if (burning) { g.spark.setAttribute('cx', x); g.spark.setAttribute('cy', y); g.spark.setAttribute('r', 2.2 + Math.random() * 1); }
-      if (e.cut) { g.rope.setAttribute('visibility', 'hidden'); g.burnt.setAttribute('visibility', 'hidden'); g.cutline.setAttribute('visibility', 'visible'); g.scissor.setAttribute('visibility', 'visible'); }
+      const et = (!e.cut && !e.done && e.prog === 0 && !e.trunk && s.phase === 'play') ? L.eta(s, e.id) : Infinity;
+      if (isFinite(et)) { g.eta.hidden = false; g.eta.textContent = T('eta', et); } else g.eta.hidden = true;
+      if (e.cut) { g.rope.setAttribute('visibility', 'hidden'); g.burnt.setAttribute('visibility', 'hidden'); g.cutline.setAttribute('visibility', 'visible'); g.scissor.hidden = false; }
     });
     // 불씨는 불이 붙기 전까지 깜빡
     const root = ev.nodes[0]; if (root) root.setAttribute('opacity', s.t < s.delay ? (0.6 + 0.4 * Math.sin(s.t * 12)).toFixed(2) : '1');
@@ -140,7 +149,8 @@
         const n = s.nodes[e.node]; ev.nodes[e.node].classList.add('boom');
         const [x, y] = screenOf(n.x, n.y);
         J.sfx('lose'); J.shake($('board')); J.flash('#ff4d4d55'); J.burst(x, y, '#ff6b3d', 20); J.pop(T('boom'), x, y - 14, '#ff6b6b'); J.buzz && J.buzz(80);
-      } else if (e.type === 'fork') J.sfx('tap');
+      } else if (e.type === 'bonus') { if (e.bonus > 0) J.pop(T('scissorBonus', e.bonus), innerWidth / 2, innerHeight / 3, '#ffd166'); }
+      else if (e.type === 'fork') J.sfx('tap');
       else if (e.type === 'cleared' || e.type === 'failed') {
         const my = ++token;
         if (e.type === 'cleared') { J.sfx('win'); tag(s.hearts === P.hearts ? T('perfect') : T('clear')); }

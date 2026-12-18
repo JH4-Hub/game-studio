@@ -15,7 +15,13 @@
   .board .hit { stroke:transparent; stroke-width:11; stroke-linecap:round; cursor:pointer; }
   .board .spark { fill:#ffd166; filter:drop-shadow(0 0 2px #ff8a3d) drop-shadow(0 0 4px #ff6b3d); }
   .board .knot { fill:#7a5a35; stroke:#e7c88f; stroke-width:.6; pointer-events:none; }
-  .board .scissor { font-size:7px; fill:#ff6b6b; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .bwrap { position:relative; width:min(100%, 66vh); max-width:420px; margin:0 auto; }
+  .bwrap .board { width:100%; max-width:none; margin:0; }
+  .etas { position:absolute; inset:0; pointer-events:none; }
+  .etas span { position:absolute; white-space:nowrap; line-height:1; text-shadow:0 1px 0 #0b1030, 0 0 4px #0b1030; }
+  .etas .eta { transform:translateY(-50%); font-size:14px; font-weight:900; color:#fff3c4; }
+  .etas .sc { transform:translate(-50%, -50%); font-size:20px; color:#ff6b6b; }
+  .etas [hidden] { display:none; }
   .board .cutline { stroke:#c9a46a; stroke-width:1.6; stroke-dasharray:1.2 3.2; opacity:.45; stroke-linecap:round; }
   .board .art { pointer-events:none; }
   .board .lan.lit .art { filter:drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 7px #ff9a3d); }
@@ -39,7 +45,7 @@
   .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; color:var(--ink); }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }
-  html.land .board { max-width:320px; } html.land .howto p { max-height:150px; overflow:auto; }
+  html.land .bwrap { max-width:320px; } html.land .howto p { max-height:150px; overflow:auto; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -64,7 +70,10 @@
 <main class="stage">
   <div class="zone-play">
     <div class="hud"><span class="lv" id="lvl"></span><span class="hr" id="hearts"></span></div>
-    <svg class="board" id="board" viewBox="0 0 100 134" role="img" aria-label="board"></svg>
+    <div class="bwrap">
+      <svg class="board" id="board" viewBox="0 0 100 134" role="img" aria-label="board"></svg>
+      <div class="etas" id="etas"></div>
+    </div>
   </div>
   <div class="zone-side side">
     <div class="card cutbox"><img class="ico" src="art/scissors.svg" alt=""><span id="cuts"></span> <small id="cutsMax"></small></div>
