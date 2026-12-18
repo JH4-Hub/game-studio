@@ -8,7 +8,7 @@
   const INK = { r: '#e4572e', y: '#f3a712', o: '#a0522d', k: '#5a3a1e', g: '#29a35a', b: '#2e86ab', w: '#fff8e7', p: '#ff8fb1' };
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
-  let P, s, running = false, daily = false, last = 0, els = [], lastCombo = 0;
+  let P, s, runToken = 0, running = false, daily = false, last = 0, els = [], lastCombo = 0;
   const board = $('board');
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
@@ -160,8 +160,18 @@
     $('eCodex').textContent = (fresh ? T('newPic') + ' ' : '') + T('codex', codex().length, L.PICS.length);
     $('codexLab').textContent = T('codex', codex().length, L.PICS.length);
     drawCard(won, picName);
-    J.sfx(won ? 'win' : 'lose'); if (won) J.burst(null, null, '#f3a712', 30);
-    setTimeout(() => { $('endOv').hidden = false; }, won ? 500 : 700);
+    J.sfx(won ? 'win' : 'lose'); if (won) { J.burst(null, null, '#f3a712', 30); waveBounce(); J.pop(T('done'), null, null, '#f3a712'); }
+    setTimeout(() => { $('endOv').hidden = false; }, won ? 1300 : 700);
+  }
+
+  // 완주: 그림 전체가 대각선 순서로 한 번 튕김
+  function waveBounce() {
+    board.querySelectorAll('.pic rect').forEach((r) => {
+      const x = parseFloat(r.getAttribute('x')), y = parseFloat(r.getAttribute('y'));
+      const cx = x + 5, cy = y + 5;
+      r.style.transformBox = 'fill-box'; r.style.transformOrigin = 'center';
+      if (r.animate) r.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 420, delay: (x + y) * 5, easing: 'ease-out' });
+    });
   }
 
   // 결과 카드: 완성된(또는 드러낸 만큼의) 그림 + 이름·점수·남은 초. 못 드러낸 칸은 회색
@@ -198,8 +208,23 @@
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 2 ** 31) | 0;
     s = L.newRun(P, seed, daily ? seed % L.PICS.length : undefined);
-    lastCombo = 0; build(); hud(); firstHint();
+    lastCombo = 0; build(); hud();
     $('startOv').hidden = true; $('endOv').hidden = true;
+    // 시작 3초: 완성 그림을 보여 주고(시계 멈춤) 종이로 덮는다
+    const token = ++runToken;
+    els.forEach((g) => { g.style.transition = 'none'; g.style.opacity = '0'; });
+    // 안내 띠는 보드 바로 아래(주문 줄을 가리지 않게), 보드 위치 기준으로 놓는다
+    const lab = document.createElement('div'); lab.className = 'peekLab'; lab.textContent = T('peek');
+    const br = (board.querySelector('.frame') || board).getBoundingClientRect(); // 보이는 판(frame) 기준
+    lab.style.left = (br.left + br.width / 2) + 'px';
+    lab.style.top = (br.bottom + 6) + 'px';
+    document.body.appendChild(lab);
+    await new Promise((res) => setTimeout(res, 3000));
+    lab.remove();
+    if (token !== runToken) return;
+    els.forEach((g, i) => { g.style.transition = 'opacity .35s ' + (i % 5) * 0.05 + 's'; g.style.opacity = '1'; });
+    J.sfx('whoosh');
+    firstHint();
     running = true; last = performance.now(); requestAnimationFrame(frame);
   }
 

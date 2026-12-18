@@ -22,6 +22,8 @@ window.TEXT = { ko: {
   windWarn: '바람 곧!',
   covered: (n) => `덮여 있어요 -${n}초`,
   coveredBy: '이 종이가 덮고 있어요',
+  peek: '그림을 기억하세요! 3초',
+  done: '완성!',
   firstHint: '이 종이부터 걷어 보세요',
   comboPop: (n) => `콤보 ${n}!`,
   newPic: '새 그림 발견!',

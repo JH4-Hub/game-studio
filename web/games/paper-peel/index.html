@@ -48,6 +48,8 @@
   body.kit.pal-paper { background-image:url(art/desk.svg), radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%); background-size:120px 120px, auto; }
   .side .row2 .wind { display:flex; align-items:center; gap:6px; }
   .side .row2 .wind img { width:24px; height:24px; flex:none; }
+  /* 시작 3초 '그림을 기억하세요!' 띠: 보드 아래 가운데 (game.js start, 화면 좌표) */
+  .peekLab { position:fixed; transform:translateX(-50%); padding:6px 14px; border-radius:14px; background:#fff8e7; color:#3b2f1e; font-size:16px; font-weight:800; white-space:nowrap; z-index:6; pointer-events:none; box-shadow:0 2px 0 #0002; }
 </style>
 </head>
 <body class="kit pal-paper">
