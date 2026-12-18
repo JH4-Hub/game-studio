@@ -31,6 +31,9 @@
   .sheet.cov polygon.veil { opacity:0; }
   .finger { position:absolute; width:34px; height:34px; margin:-6px 0 0 -10px; pointer-events:none; z-index:5; animation:fing 1.1s ease 2; opacity:0; }
   @keyframes fing { 0%,100%{opacity:0;transform:translateY(10px)} 30%,70%{opacity:1;transform:translateY(0) scale(.9)} }
+  .warrow { font-size:9px; font-weight:900; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:2px; pointer-events:none; animation:warr 1.5s ease-out forwards; }
+  .warrow.up { fill:#1f9d55; } .warrow.dn { fill:#d6402b; }
+  @keyframes warr { 0%{opacity:0;transform:translateY(3px)} 15%{opacity:1;transform:none} 80%{opacity:1} 100%{opacity:0} }
   .sheet.nope { animation:nope .3s; } @keyframes nope { 25%{transform:translateX(-1.4px)} 50%{transform:translateX(1.4px)} 75%{transform:translateX(-.8px)} }
   .pic rect { transition:none; }
   .side .row2 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -61,7 +64,7 @@
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eLine"></p><p id="eStat" style="font-size:13px"></p><p id="eCodex" style="font-size:13px"></p>
+    <div id="eCard" style="margin:6px auto;line-height:0"></div><p id="eLine"></p><p id="eStat" style="font-size:13px"></p><p id="eCodex" style="font-size:13px"></p>
     <button class="btn wide" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
   </div>

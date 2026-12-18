@@ -112,6 +112,19 @@
     J.sfx('whoosh'); J.flash('#ffffff'); J.pop(T('windNow'), null, null, '#2e86ab');
     ids.forEach((id) => { const g = els[id]; if (!g || s.sheets[id].gone) return; g.classList.remove('wob'); void g.getBoundingClientRect(); g.classList.add('wob'); });
     refresh();
+    // 바람 뒤 원인 표시: 바뀐 쌍마다 올라간 쪽 ▲, 내려간 쪽 ▼ 를 1.5초
+    for (let k = 0; k + 1 < ids.length; k += 2) {
+      [ids[k], ids[k + 1]].forEach((id, n) => {
+        const a = s.sheets[id], o = s.sheets[ids[k + 1 - n]];
+        if (a.gone || o.gone) return;
+        const up = a.z > o.z;
+        const tx = document.createElementNS(SVGNS, 'text');
+        tx.setAttribute('class', 'warrow ' + (up ? 'up' : 'dn'));
+        tx.setAttribute('x', a.x * 100); tx.setAttribute('y', a.y * 100 - 7);
+        tx.textContent = up ? T('arrowUp') : T('arrowDn');
+        board.appendChild(tx); setTimeout(() => tx.remove(), 1500);
+      });
+    }
   }
 
   function frame(ts) {
@@ -138,8 +151,21 @@
     $('eStat').textContent = T('resultStat', s.mistakes, s.bestCombo);
     $('eCodex').textContent = (fresh ? T('newPic') + ' ' : '') + T('codex', codex().length, L.PICS.length);
     $('codexLab').textContent = T('codex', codex().length, L.PICS.length);
+    drawCard(won, picName);
     J.sfx(won ? 'win' : 'lose'); if (won) J.burst(null, null, '#f3a712', 30);
     setTimeout(() => { $('endOv').hidden = false; }, won ? 500 : 700);
+  }
+
+  // 결과 카드: 완성된(또는 드러낸 만큼의) 그림 + 이름·점수·남은 초. 못 드러낸 칸은 회색
+  function drawCard(won, picName) {
+    const cs = 10, rects = [];
+    s.pic.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      const fill = L.cellRevealed(s, x, y) ? (INK[ch] || '#999') : '#c9c3d0';
+      rects.push(`<rect x="${x * cs + 0.3}" y="${y * cs + 0.3}" width="${cs - 0.6}" height="${cs - 0.6}" rx="1.4" fill="${fill}"/>`);
+    }));
+    const left = Math.ceil(L.timeLeft(s));
+    $('eCard').innerHTML = `<svg viewBox="0 0 80 112" width="150" role="img" aria-label="${picName}"><rect width="80" height="112" rx="6" fill="#fff8e7" stroke="#d8cdb4"/><g transform="translate(0,6)">${rects.join('')}</g><text x="40" y="96" text-anchor="middle" font-size="9" font-weight="800" fill="#3b2f1e">${picName}</text><text x="40" y="107" text-anchor="middle" font-size="7" fill="#6b5a3d">${T('cardLine', s.score, won ? left : -1)}</text></svg>`;
   }
 
   // 첫 판 첫 3초: 걸을 수 있는 종이 위에 손가락을 두 번 깜빡
