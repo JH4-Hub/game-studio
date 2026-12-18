@@ -65,6 +65,7 @@
     const left = L.timeLeft(s);
     $('score').textContent = T('score', s.score);
     $('time').textContent = T('time', Math.ceil(left));
+    $('leftLine').textContent = T('leftLine', L.alive(s).length, Math.ceil(left) * P.timeScore);
     const f = $('tfill'); f.style.width = (100 * left / P.duration) + '%'; f.style.background = left < 10 ? '#ff4d4d' : 'var(--ok)';
     if (s.order >= 0) {
       $('mark').style.background = SHEET[s.order]; $('mark').textContent = T('marks')[s.order]; $('cname').textContent = T('colors')[s.order];
@@ -207,7 +208,8 @@
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     daily = !!isDaily;
     const seed = daily ? seedOf(todayStr()) : (Math.random() * 2 ** 31) | 0;
-    s = L.newRun(P, seed, daily ? seed % L.PICS.length : undefined);
+    const firstRun = !J.load('played', 0); J.save('played', 1);
+    s = L.newRun(firstRun && !daily ? Object.assign({}, P, { sheets: Math.min(P.sheets, 10) }) : P, seed, daily ? seed % L.PICS.length : undefined);
     lastCombo = 0; build(); hud();
     $('startOv').hidden = true; $('endOv').hidden = true;
     // 시작 3초: 완성 그림을 보여 주고(시계 멈춤) 종이로 덮는다

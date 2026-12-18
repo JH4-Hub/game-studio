@@ -31,6 +31,7 @@ window.TEXT = { ko: {
   winTitle: '🎉 다 걷었어요!',
   loseTitle: '⏰ 시간 끝!',
   winLine: (pic, left, bonus) => `${pic} 그림 완성! 남은 ${left}초 → +${bonus}점`,
+  leftLine: (n, b) => `남은 종이 ${n}장 · 다 걷으면 +${b}점`,
   loseLine: (pic, n, left) => `${pic} 그림 ${Math.round(n * 100)}% 드러냈어요 · 종이 ${left}장 남음`,
   resultScore: (n, best) => `${n}점` + (best ? ' · 새 기록!' : ''),
   resultStat: (mis, combo) => `실수 ${mis}번 · 최고 콤보 ${combo}`,
