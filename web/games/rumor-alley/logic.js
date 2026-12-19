@@ -132,8 +132,10 @@
     s.lastBonus = quick;
     s.score += s.P.levelScore + quick;
     s.levelsDone++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak);
-    s.time = Math.min(s.P.timeCap, s.time + s.P.addTime);
-    if (s.levelsDone >= s.P.maxLevels) {
+    // 이어 하기(11번째~): 골목마다 시간 보너스가 1초씩 줄어 최소 4초
+    const add = s.levelsDone > s.P.maxLevels ? Math.max(4, s.P.addTime - (s.levelsDone - s.P.maxLevels)) : s.P.addTime;
+    s.time = Math.min(s.P.timeCap, s.time + add);
+    if (s.levelsDone === s.P.maxLevels) {
       s.won = true; s.over = true; s.reason = 'win';
       s.score += s.hearts * s.P.heartScore;
     }
@@ -142,8 +144,14 @@
     s.level++; s.puz = genPuzzle(s.seed, s.level);
     s.caught = []; s.innocent = []; s.spent = 0; s.phase = 'play';
   }
+  // 10골목 완주 뒤 이어 하기: 집 6채·거짓말쟁이 2명 유지, 다음 골목부터
+  function continueRun(s) {
+    if (!s.won) return false;
+    s.over = false; s.won = false; s.reason = null; s.continued = true;
+    nextLevel(s); return true;
+  }
   // 정답 뒤 '왜 그런지': 각 집 말이 참이었나
   function proof(s) { return s.puz.stmts.map((st, i) => evalStmt(s.puz, st, i, s.puz.liars)); }
 
-  return { makeRng, paramsFrom, levelSpec, evalStmt, solutions, genPuzzle, newGame, tick, tap, nextLevel, proof, COLORS };
+  return { makeRng, paramsFrom, levelSpec, evalStmt, solutions, genPuzzle, newGame, tick, tap, nextLevel, continueRun, proof, COLORS };
 });

@@ -32,6 +32,7 @@
   .say { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; border-radius:16px; padding:8px 12px; background:#fff; color:#1b1530; font-size:15px; font-weight:700; line-height:1.35; cursor:pointer; box-shadow:0 4px 0 #9a91bd; word-break:keep-all; min-height:50px; }
   .say:active { transform:translateY(2px); box-shadow:0 2px 0 #9a91bd; }
   .say .who { flex:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; text-shadow:0 1px 0 #0006; font-size:15px; }
+  #tag.why { margin:4px 8px 0; padding:6px 10px; border:2px solid #ff6b6b; border-radius:14px; background:#2a0f2ee6; color:#ffe3e3; font-size:15px; font-weight:800; }
   .say .cd { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:2px; border:1px solid #0004; }
   .say.caught { background:#ffd9d9; box-shadow:0 4px 0 #e08a8a; } .say.innocent { background:#d9d4ec; color:#6d6690; box-shadow:0 4px 0 #b3abd3; cursor:default; }
   .say.pt { outline:3px solid #4ade80; } .say.pf { outline:3px solid #ff6b6b; }
@@ -61,7 +62,8 @@
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eLine"></p><p id="eBest" style="font-size:14px"></p>
+    <p id="eLine"></p><p id="eBest" style="font-size:14px"></p><p id="eLv" style="font-size:14px"></p>
+    <button class="btn wide a2" id="contBtn" hidden></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
   </div>

@@ -30,7 +30,7 @@
     if (parent) parent.appendChild(el); return el;
   };
   function tag(text, ms) {
-    $('tag').textContent = text; clearTimeout(tagTimer);
+    $('tag').textContent = text; $('tag').classList.remove('why'); clearTimeout(tagTimer);
     if (ms) tagTimer = setTimeout(() => { if ($('tag').textContent === text) $('tag').textContent = ''; }, ms);
   }
   function syncMute() { const m = localStorage.getItem('kit:muted') === '1'; $('mute').textContent = T('mute', m); }
@@ -43,7 +43,7 @@
     $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('nextBtn').textContent = T('nextBtn');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
-    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('bestLv', J.load('bestLv', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
     const sk = streakNow();
     $('sStreak').textContent = sk > 0 ? T('streak', sk) : T('streak0');
     syncMute();
@@ -158,7 +158,12 @@
       h.classList.add('innocent'); sy.classList.add('innocent');
       setMark(h, sy, 'innocent-badge.svg');
       J.sfx('error'); J.shake(sy); J.buzz(60); J.flash('#ff6b6b'); J.pop(T('wrong'), x, y, '#ff6b6b');
-      tag(T('innocent'), 1200);
+      // 틀린 집의 말은 항상 진실: 초록 테두리로 표시 + 빨간 상자 안내 (3초)
+      sy.classList.add('pt');
+      clearTimeout(tagTimer);
+      $('tag').innerHTML = T('wrongWhy', i + 1, sayHtml(s.puz.stmts[i], s.puz));
+      $('tag').classList.add('why');
+      tagTimer = setTimeout(() => { $('tag').textContent = ''; $('tag').classList.remove('why'); }, 3200);
       hud();
       if (s.over) finish();
     }
@@ -204,6 +209,10 @@
     $('eTitle').textContent = T(s.won ? 'endWin' : s.reason === 'time' ? 'endTime' : 'endHearts');
     $('eScore').textContent = s.score;
     $('eLine').textContent = T('endLine', s.levelsDone, s.bestStreak);
+    const pl = J.load('bestLv', 0), lvBest = s.levelsDone > pl;
+    if (lvBest) J.save('bestLv', s.levelsDone);
+    $('contBtn').hidden = !s.won; $('contBtn').textContent = T('continueBtn');
+    $('eLv').textContent = T('bestLv', Math.max(pl, s.levelsDone)) + (lvBest && s.levelsDone > 0 ? ' 🎉' : '');
     $('eBest').textContent = isBest && s.score > 0 ? T('newBest') : T('bestLine', Math.max(prev, s.score));
     $('dAgainBtn').hidden = !daily;
     setTimeout(() => { J.sfx(s.won ? 'win' : 'lose'); $('endOv').hidden = false; }, s.won ? 300 : 700);
@@ -243,6 +252,11 @@
     setTimeout(showFinger, 400);
     J.sfx('tap');
   }
+  $('contBtn').onclick = () => {
+    if (!L.continueRun(s)) return;
+    $('endOv').hidden = true; $('tag').textContent = '';
+    drawAlley(); drawSays(); hud(); running = true; locked = false; last = performance.now(); requestAnimationFrame(loop); J.sfx('tap');
+  };
   $('goBtn').onclick = () => begin(false);
   $('dailyBtn').onclick = () => begin(true);
   $('againBtn').onclick = () => begin(false);
