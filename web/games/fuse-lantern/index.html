@@ -42,6 +42,9 @@
   #tag { height:30px; line-height:30px; text-align:center; font-weight:900; font-size:18px; color:var(--a3); pointer-events:none; }
   .cutbox { text-align:center; font-weight:900; font-size:30px; color:var(--a3); } .cutbox small { font-size:13px; color:var(--dim); font-weight:700; }
   .side .row2 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .board .gone { opacity:.3; }
+  .board .cdot { fill:#ffd166; stroke:#0b1030; stroke-width:.5; pointer-events:none; }
+  #undoBtn:disabled { opacity:.4; }
   .mutebtn { min-height:40px; padding:6px 12px; }
   .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; color:var(--ink); }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
@@ -79,7 +82,7 @@
   <div class="zone-side side">
     <div class="card cutbox"><img class="ico" src="art/scissors.svg" alt=""><span id="cuts"></span> <small id="cutsMax"></small></div>
     <div id="tag"></div>
-    <div class="card"><div class="row2"><span></span><button class="btn ghost mutebtn" id="mute"></button></div></div>
+    <div class="card"><div class="row2"><button class="btn a2 mutebtn" id="undoBtn"></button><button class="btn ghost mutebtn" id="mute"></button></div></div>
     <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
   </div>
 </main>

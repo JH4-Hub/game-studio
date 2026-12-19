@@ -110,7 +110,7 @@
   function setup(s, attempt) {
     const t = buildLevel(s.P, s.seed, s.level, attempt);
     s.attempt = attempt; s.nodes = t.nodes; s.edges = t.edges;
-    s.t = 0; s.cuts = s.P.startCuts; s.phase = 'play'; s.events = []; s.lanterns = t.nodes.filter((n) => n.kind === 'lantern').length; s.litCount = 0;
+    s.t = 0; s.cuts = s.P.startCuts; s.phase = 'play'; s.events = []; s.lanterns = t.nodes.filter((n) => n.kind === 'lantern').length; s.litCount = 0; s.undoLeft = 1; s.lastCut = null;
     s.speed = Math.min(P2(s).fireSpeed * 2.2, P2(s).fireSpeed * (1 + P2(s).speedGrowth * (s.level - 1)));
     s.delay = Math.max(1, s.P.startDelay - 0.25 * (s.level - 1));
   }
@@ -147,8 +147,23 @@
     const e = s.edges[id];
     if (!e || !canCut(s, e)) return { ok: false, reason: 'burning' };
     if (s.cuts <= 0) return { ok: false, reason: 'nocuts' };
-    s.cuts--; e.cut = true; s.events.push({ type: 'cut', edge: id });
+    s.cuts--; e.cut = true; s.lastCut = id; s.events.push({ type: 'cut', edge: id });
     return { ok: true };
+  }
+
+  // 방금 끊은 조각 되돌리기 (판당 1번). 불이 아직 그 조각 시작점에 안 왔을 때만
+  function canUndo(s) {
+    if (s.phase !== 'play' || s.undoLeft <= 0 || s.lastCut == null) return false;
+    const e = s.edges[s.lastCut];
+    return !!e && e.cut && e.prog === 0 && !s.nodes[e.a].lit;
+  }
+  function undo(s) {
+    if (!canUndo(s)) return { ok: false };
+    const id = s.lastCut, e = s.edges[id];
+    e.cut = false; s.lastCut = null; s.undoLeft--;
+    s.cuts = Math.min(s.P.maxCuts, s.cuts + 1);
+    s.events.push({ type: 'undo', edge: id });
+    return { ok: true, edge: id };
   }
 
   // 불이 이 조각의 시작점에 닿기까지 남은 시간(초). 끊긴 길이 막고 있으면 Infinity
@@ -208,5 +223,5 @@
 
   const score = (s) => s.cleared * 100 + s.hearts * 10 + s.bonus;
 
-  return { makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
+  return { canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
 });

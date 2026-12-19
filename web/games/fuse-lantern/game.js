@@ -58,6 +58,7 @@
       g.cutline = mk('line', { class: 'cutline', x1: A.x, y1: A.y, x2: B.x, y2: B.y, visibility: 'hidden' });
       g.burnt = mk('line', { class: 'burnt', x1: A.x, y1: A.y, x2: A.x, y2: A.y });
       if (e.slow) g.knot = mk('circle', { class: 'knot', cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, r: 2.2 });
+      g.cdot = mk('circle', { class: 'cdot', cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, r: 2, visibility: 'hidden' });
       g.scissor = label('sc', (A.x + B.x) / 2, (A.y + B.y) / 2, '✂');
       const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
       let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len;
@@ -94,8 +95,8 @@
         const A = s.nodes[s.edges[id].a], B = s.nodes[s.edges[id].b];
         finger = document.createElement('div'); finger.className = 'finger'; finger.textContent = '👆';
         const [x, y] = screenOf((A.x + B.x) / 2, (A.y + B.y) / 2);
-        // 손가락은 심지 아래에서 위로 찌른다 (위쪽 숫자 칸을 가리지 않게)
-        finger.style.left = (x - 10) + 'px'; finger.style.top = (y + 24) + 'px';
+        // 손가락은 심지 바로 아래에서 위로 찌른다 (양옆 남은 초 숫자 칸을 가리지 않게)
+        finger.style.left = (x - 8) + 'px'; finger.style.top = (y + 22) + 'px';
         document.body.appendChild(finger);
         ev.edges[id].tgt.style.opacity = '';
         tag(T('firstHint'));
@@ -122,8 +123,12 @@
       if (burning) { g.spark.setAttribute('cx', x); g.spark.setAttribute('cy', y); g.spark.setAttribute('r', 2.2 + Math.random() * 1); }
       const et = (!e.cut && !e.done && e.prog === 0 && !e.trunk && s.phase === 'play') ? L.eta(s, e.id) : Infinity;
       if (isFinite(et)) { g.eta.hidden = false; g.eta.textContent = T('eta', et); } else g.eta.hidden = true;
+      const can = s.phase === 'play' && L.canCut(s, e);
+      g.cdot.setAttribute('visibility', can && s.t >= 0 ? 'visible' : 'hidden');
+      g.rope.classList.toggle('gone', !e.cut && !e.trunk && !can && s.phase === 'play' && (e.prog > 0 || e.done || s.nodes[e.a].lit));
       if (e.cut) { g.rope.setAttribute('visibility', 'hidden'); g.burnt.setAttribute('visibility', 'hidden'); g.cutline.setAttribute('visibility', 'visible'); g.scissor.hidden = false; }
     });
+    const ub = $('undoBtn'); ub.textContent = T('undo', s.undoLeft); ub.disabled = !L.canUndo(s);
     // 불씨는 불이 붙기 전까지 깜빡
     const root = ev.nodes[0]; if (root) root.setAttribute('opacity', s.t < s.delay ? (0.6 + 0.4 * Math.sin(s.t * 12)).toFixed(2) : '1');
   }
@@ -143,6 +148,16 @@
     }
     hud();
   }
+
+  $('undoBtn').onclick = () => {
+    if (!running) return;
+    const r = L.undo(s);
+    if (r.ok) {
+      const g = ev.edges[r.edge];
+      g.rope.setAttribute('visibility', 'visible'); g.burnt.setAttribute('visibility', 'visible'); g.cutline.setAttribute('visibility', 'hidden'); g.scissor.hidden = true;
+      J.sfx('tap'); tag(T('undoDone'), 1200); hud();
+    }
+  };
 
   function handleEvents() {
     const evs = s.events; s.events = [];
