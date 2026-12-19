@@ -7,7 +7,7 @@
   const board = $('board'), etas = $('etas');
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
-  let P, s, daily = false, running = false, last = 0, token = 0, ev = {}, finger = null, tagTimer = 0, pending = 0;
+  let P, s, daily = false, running = false, last = 0, token = 0, ev = {}, finger = null, tagTimer = 0, pending = 0, orig = null, replay = false, afterAct = null;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   const mk = (tag, attrs, parent) => {
@@ -25,7 +25,7 @@
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
-    $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('againBtn').textContent = T('again'); $('moreBtn').textContent = T('moreBtn'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('bestLv', J.load('bestLv', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0)), T('streak', streakInfo().n)].filter(Boolean).join(' · ');
     syncMute();
@@ -111,10 +111,15 @@
       if (id != null) {
         ev.hintEdge = id;
         const A = s.nodes[s.edges[id].a], B = s.nodes[s.edges[id].b];
-        finger = document.createElement('div'); finger.className = 'finger'; finger.textContent = '👆';
+        finger = document.createElement('div'); finger.className = 'finger'; finger.innerHTML = '<span>👆</span>';
         const [x, y] = screenOf((A.x + B.x) / 2, (A.y + B.y) / 2);
-        // 손가락은 심지 바로 아래에서 위로 찌른다 (양옆 남은 초 숫자 칸을 가리지 않게)
-        finger.style.left = (x - 8) + 'px'; finger.style.top = (y + 22) + 'px';
+        // 손가락은 두 가지 사이 빈칸(가지 모인 쪽 안쪽)에 두고 심지를 가리킨다 — 바깥 남은 초 숫자를 가리지 않게
+        const [cx, cy] = screenOf(cx0, cy0);
+        const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+        const fx = x + ux * 26, fy = y + uy * 26;
+        finger.style.left = (fx - 15) + 'px'; finger.style.top = (fy - 15) + 'px';
+        // 위쪽(손가락 끝)이 심지 쪽을 향하도록 회전
+        finger.style.transform = `rotate(${Math.atan2(-ux, uy) * 180 / Math.PI}deg)`;
         document.body.appendChild(finger);
         ev.edges[id].tgt.style.opacity = '';
         tag(T('firstHint'));
@@ -125,7 +130,8 @@
   function clearFinger() { if (finger) { finger.remove(); finger = null; } }
 
   function hud() {
-    $('lvl').textContent = T('level', s.level, P.maxLevels);
+    if (replay) return;
+    $('lvl').textContent = s.level > P.maxLevels ? T('levelEnd', s.level) : T('level', s.level, P.maxLevels);
     $('lamps').textContent = T('lamps', s.litCount, s.lanterns);
     $('hearts').textContent = T('hearts', s.hearts, P.hearts);
     $('cuts').textContent = T('cuts', s.cuts, P.maxCuts); $('cutsMax').textContent = T('cutsMax', P.maxCuts);
@@ -191,7 +197,11 @@
         J.sfx('lose'); J.shake($('board')); J.flash('#ff4d4d55'); J.burst(x, y, '#ff6b3d', 20); J.pop(T('boom'), x, y - 14, '#ff6b6b'); J.buzz && J.buzz(80);
       } else if (e.type === 'bonus') { if (e.bonus > 0) J.pop(T('scissorBonus', e.bonus), innerWidth / 2, innerHeight / 3, '#ffd166'); }
       else if (e.type === 'fork') J.sfx('tap');
-      else if (e.type === 'cleared' || e.type === 'failed') {
+      else if (replay) { if (e.type === 'failed' || e.type === 'over' || e.type === 'cleared') endReplay(); }
+      else if (e.type === 'failed' || e.type === 'over') {
+        J.sfx('error'); startReplay(e.type);
+      }
+      else if (e.type === 'cleared') {
         const my = ++token;
         if (e.type === 'cleared') {
           // 큰 성공 연출: 켜진 등불 순서대로 빛이 번짐 (좌→우)
@@ -199,9 +209,8 @@
           lamps.forEach(([x, y], i) => setTimeout(() => { J.burst(x, y, '#ffd166', 14); J.sfx('coin'); }, 120 * i));
           J.flash('#ffd16633');
           J.sfx('win'); tag((s.hearts === P.hearts ? T('perfect') : T('clear')) + (s.phase === 'cleared' ? ' · ' + T('nextPeek', L.peek(s)) : '')); }
-        else { J.sfx('error'); tag(T('fail') + ' · ' + T('retry')); }
-        setTimeout(() => { if (my === token && running) { L.next(s); build(); } }, e.type === 'cleared' ? 1100 : 1500);
-      } else if (e.type === 'over' || e.type === 'won') {
+        setTimeout(() => { if (my === token && running) { L.next(s); build(); } }, 1100);
+      } else if (e.type === 'won') {
         running = false; setTimeout(showEnd, 900);
       }
     }
@@ -212,7 +221,8 @@
     if (!running) return;
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     const before = s.t < s.delay;
-    if (s.phase === 'play') {
+    if (replay) { if (s.phase === 'play') { L.replayStep(s, dt); L.replayStep(s, dt); } }
+    else if (s.phase === 'play') {
       L.update(s, dt);
       if (s.t < s.delay) tag(T('wait', Math.ceil(s.delay - s.t)));
       else if (before) { tag(ev.hintEdge != null ? T('firstHint2') : T('go'), 1000); J.sfx('whoosh'); }
@@ -221,11 +231,41 @@
     requestAnimationFrame(loop);
   }
 
+  // ── 실패 다시 보기: 2배속 재생 → 붉게 표시 → 같은 심지로 다시 ──
+  function setAfter(text, fn) {
+    afterAct = fn; $('afterBtn').textContent = text; $('afterBtn').hidden = false; $('undoCard').hidden = true;
+  }
+  function startReplay(kind) {
+    orig = s; replay = true; ++token;
+    s = L.replayStart(orig); build(); orig.kind = kind;
+    tag(T('replaying'));
+    setAfter(T('skip'), () => { let n = 0; while (s.phase === 'play' && n++ < 20000) L.replayStep(s, 0.025); paint(); endReplay(); });
+  }
+  function endReplay() {
+    if (!replay) return;
+    replay = false;
+    const bad = L.badEdges(s);
+    bad.forEach((id) => { ev.edges[id].burnt.classList.add('bad'); ev.edges[id].burnt.setAttribute('visibility', 'visible'); });
+    const lost = orig.kind === 'over';
+    const lamps = s.nodes.filter((n) => n.kind === 'lantern' && !n.lit).length;
+    tag(bad.length ? T('replayBad') : T('replayLamp', lamps));
+    s = orig; hudSafe();
+    const my = ++token;
+    setAfter(T(lost ? 'seeResult' : 'retryBtn'), () => {
+      if (my !== token) return;
+      $('afterBtn').hidden = true; $('undoCard').hidden = false; afterAct = null;
+      if (lost) { running = false; showEnd(); } else { L.next(s); build(); tag(''); }
+    });
+  }
+  function hudSafe() { $('hearts').textContent = T('hearts', s.hearts, P.hearts); $('lamps').textContent = T('lamps', s.litCount, s.lanterns); $('lvl').textContent = s.level > P.maxLevels ? T('levelEnd', s.level) : T('level', s.level, P.maxLevels); $('cuts').textContent = T('cuts', s.cuts, P.maxCuts); }
+  $('afterBtn').onclick = () => { if (afterAct) afterAct(); };
+
   function showEnd() {
     const sc = L.score(s), key = daily ? 'dbest:' + todayStr() : 'best', prev = J.load(key, 0);
     const win = s.phase === 'won';
     $('eTitle').textContent = T(win ? 'endWin' : 'endLose'); $('eScore').textContent = T('endScore', sc);
-    $('eLine').textContent = T('endLine', s.cleared, P.maxLevels);
+    $('eLine').textContent = s.endless ? T('endLineMore', s.cleared) : T('endLine', s.cleared, P.maxLevels);
+    $('moreBtn').hidden = !win;
     if (sc > prev) { J.save(key, sc); $('eBest').textContent = prev > 0 ? T('newBest') : ''; }
     else $('eBest').textContent = T('nearBest', prev - sc);
     const lk = daily ? 'dbestLv:' + todayStr() : 'bestLv', pl = J.load(lk, 0);
@@ -242,9 +282,15 @@
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     $('startOv').hidden = true; $('endOv').hidden = true;
     s = L.newRun(P, isDaily ? seedOf(todayStr()) : (Math.random() * 2 ** 31) | 0);
-    token++; running = true; last = performance.now(); tag('');
+    token++; replay = false; afterAct = null; $('afterBtn').hidden = true; $('undoCard').hidden = false;
+    running = true; last = performance.now(); tag('');
     build(); requestAnimationFrame(loop);
   }
+  $('moreBtn').onclick = () => {
+    if (!L.continueRun(s)) return;
+    $('endOv').hidden = true; token++; running = true; last = performance.now(); tag(T('moreGo', s.level));
+    build(); requestAnimationFrame(loop);
+  };
   $('goBtn').onclick = () => begin(false);
   $('dailyBtn').onclick = () => begin(true);
   $('againBtn').onclick = () => begin(false);

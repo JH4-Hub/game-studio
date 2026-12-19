@@ -114,8 +114,8 @@
   function setup(s, attempt) {
     const t = buildLevel(s.P, s.seed, s.level, attempt);
     s.attempt = attempt; s.nodes = t.nodes; s.edges = t.edges;
-    s.t = 0; s.cuts = s.P.startCuts; s.phase = 'play'; s.events = []; s.lanterns = t.nodes.filter((n) => n.kind === 'lantern').length; s.litCount = 0; s.undoLeft = 1; s.lastCut = null;
-    s.speed = Math.min(P2(s).fireSpeed * 2.2, P2(s).fireSpeed * (1 + P2(s).speedGrowth * (s.level - 1)));
+    s.t = 0; s.cuts = s.P.startCuts; s.phase = 'play'; s.events = []; s.lanterns = t.nodes.filter((n) => n.kind === 'lantern').length; s.litCount = 0; s.undoLeft = 1; s.lastCut = null; s.cutLog = [];
+    s.speed = Math.min(P2(s).fireSpeed * 3.2, P2(s).fireSpeed * (1 + P2(s).speedGrowth * (s.level - 1)));
     s.delay = Math.max(1, s.P.startDelay - 0.25 * (s.level - 1));
   }
   const P2 = (s) => s.P;
@@ -158,7 +158,7 @@
     const e = s.edges[id];
     if (!e || !canCut(s, e)) return { ok: false, reason: 'burning' };
     if (s.cuts <= 0) return { ok: false, reason: 'nocuts' };
-    s.cuts--; e.cut = true; s.lastCut = id; s.events.push({ type: 'cut', edge: id });
+    s.cuts--; e.cut = true; s.lastCut = id; s.cutLog.push({ t: s.t, edge: id }); s.events.push({ type: 'cut', edge: id });
     return { ok: true };
   }
 
@@ -172,6 +172,7 @@
     if (!canUndo(s)) return { ok: false };
     const id = s.lastCut, e = s.edges[id];
     e.cut = false; s.lastCut = null; s.undoLeft--;
+    for (let i = s.cutLog.length - 1; i >= 0; i--) if (s.cutLog[i].edge === id) { s.cutLog.splice(i, 1); break; }
     s.cuts = Math.min(s.P.maxCuts, s.cuts + 1);
     s.events.push({ type: 'undo', edge: id });
     return { ok: true, edge: id };
@@ -219,7 +220,7 @@
     if (s.litCount >= s.lanterns) {
       s.cleared++;
       const b = s.cuts * s.P.cutBonus; s.bonus += b; s.events.push({ type: 'bonus', bonus: b });
-      s.phase = s.level >= s.P.maxLevels ? 'won' : 'cleared';
+      s.phase = s.level >= s.P.maxLevels && !s.endless ? 'won' : 'cleared';
     } else {
       s.hearts--; s.phase = s.hearts <= 0 ? 'over' : 'failed';
     }
@@ -232,7 +233,42 @@
     else if (s.phase === 'failed') newLevel(s, true);
   }
 
+  // 12판을 깬 뒤 이어 하기: 같은 규칙, 불 속도만 판마다 조금씩 빨라짐 (판수 계속 기록)
+  function continueRun(s) {
+    if (s.phase !== 'won') return false;
+    s.endless = true; s.level++; newLevel(s); return true;
+  }
+
+  // 실패 다시 보기: 같은 판을 처음부터, 내가 끊은 시각 그대로 재생 (불 속도는 화면에서 2배로 돌림)
+  function replayStart(s) {
+    const q = { P: s.P, seed: s.seed, level: s.level, hearts: 99, cleared: 0, bonus: 0, endless: s.endless, replay: true };
+    setup(q, s.attempt);
+    q.log = s.cutLog.map((c) => ({ t: c.t, edge: c.edge }));
+    while (q.log.length && q.log[0].t < q.delay) q.edges[q.log.shift().edge].cut = true;
+    q.t = q.delay;
+    return q;
+  }
+  function replayStep(q, dt) {
+    while (q.log.length && q.log[0].t <= q.t) q.edges[q.log.shift().edge].cut = true;
+    update(q, dt);
+  }
+  // 폭죽통에 불을 데려간 조각들 (불이 실제로 지난 것만)
+  function badEdges(q) {
+    const out = new Set();
+    for (const n of q.nodes) {
+      if (n.kind !== 'cracker' || !n.boom) continue;
+      for (let c = n.id; c > 0;) {
+        const pe = q.edges.find((e) => e.b === c && !e.loop);
+        if (!pe) break;
+        if (pe.done) out.add(pe.id);
+        c = pe.a;
+      }
+      q.edges.forEach((e) => { if (e.loop && e.b === n.id && e.prog > 0) out.add(e.id); });
+    }
+    return [...out];
+  }
+
   const score = (s) => s.cleared * 100 + s.hearts * 10 + s.bonus;
 
-  return { peek, canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
+  return { continueRun, replayStart, replayStep, badEdges, peek, canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
 });
