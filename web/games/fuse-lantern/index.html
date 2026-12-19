@@ -10,6 +10,7 @@
   .hud .lv { font-size:18px; color:var(--a3); } .hud .hr { font-size:22px; color:var(--a1); letter-spacing:2px; }
   .board { width:min(100%, 66vh); max-width:420px; aspect-ratio:100/134; margin:0 auto; display:block; touch-action:manipulation; background:radial-gradient(ellipse at 50% 100%, #3a2b66, #1b1530 75%); border-radius:18px; box-shadow:0 5px 0 #0004; }
   .board .rope { stroke:#c9a46a; stroke-width:2.2; stroke-linecap:round; }
+  .board .rope.loop { stroke:#f3e6ff; stroke-dasharray:3 2.2; stroke-width:2.2; filter:drop-shadow(0 0 2px #d9b8ff) drop-shadow(0 0 4px #b58cff); }
   .board .rope.slow { stroke:#a9835a; }
   .board .burnt { stroke:#2b1d12; stroke-width:2.4; stroke-linecap:round; }
   .board .hit { stroke:transparent; stroke-width:11; stroke-linecap:round; cursor:pointer; }
@@ -19,7 +20,7 @@
   .bwrap .board { width:100%; max-width:none; margin:0; }
   .etas { position:absolute; inset:0; pointer-events:none; }
   .etas span { position:absolute; white-space:nowrap; line-height:1; text-shadow:0 1px 0 #0b1030, 0 0 4px #0b1030; }
-  .etas .eta { transform:translateY(-50%); font-size:14px; font-weight:900; color:#fff3c4; }
+  .etas .eta { transform:translate(-50%, -50%); font-size:14px; font-weight:900; color:#fff3c4; }
   .etas .sc { transform:translate(-50%, -50%); font-size:20px; color:#ff6b6b; }
   .etas [hidden] { display:none; }
   .board .cutline { stroke:#c9a46a; stroke-width:1.6; stroke-dasharray:1.2 3.2; opacity:.45; stroke-linecap:round; }

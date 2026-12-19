@@ -60,6 +60,7 @@
   },
   "fixed": {
     "hearts": 3,
+    "loopFrom": 5,
     "maxCuts": 4,
     "cutBonus": 10,
     "maxLevels": 12,

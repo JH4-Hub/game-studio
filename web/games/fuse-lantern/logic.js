@@ -74,6 +74,20 @@
     })(0);
   }
 
+  // 5판부터: 되돌아오는 고리. 다른 가지의 갈림길에서 폭죽통으로 가는 별도 심지가 하나 더 있다
+  function addLoop(t, rand) {
+    const anc = (w) => { const set = new Set(); for (let n = w; n >= 0; n = t.nodes[n].parent) set.add(n); return set; };
+    const crackers = t.nodes.filter((n) => n.kind === 'cracker');
+    const cand = [];
+    for (const w of crackers) {
+      const A = anc(w.id);
+      for (const u of t.nodes) if (u.kind === 'fork' && u.id !== 0 && !A.has(u.id) && u.depth >= 1) cand.push([u, w]);
+    }
+    if (!cand.length) return;
+    const [u, w] = cand[Math.floor(rand() * cand.length)];
+    t.edges.push({ id: t.edges.length, a: u.id, b: w.id, loop: true, len: Math.hypot(u.x - w.x, u.y - w.y), prog: 0, cut: false, done: false, trunk: false, slow: false });
+  }
+
   function buildLevel(P, seed, level, attempt) {
     const rand = makeRng((seed * 1000003 + level * 7919 + attempt * 104729) >>> 0);
     const t = genTree(rand, P, level);
@@ -89,6 +103,7 @@
       e.slow = level >= 3 && !e.trunk && rand() < P.knotP;
     });
     t.nodes.forEach((n) => { n.lit = n.id === 0; });
+    if (level >= P.loopFrom) addLoop(t, rand);
     return t;
   }
 
@@ -153,12 +168,12 @@
 
   // 끊어야 할 곳: 폭죽통만 달린 가지의 뿌리 조각 (가까운 순)
   function targets(s) {
-    return s.edges.filter((e) => canCut(s, e) && s.nodes[e.b].pure && !s.nodes[e.a].pure)
+    return s.edges.filter((e) => canCut(s, e) && (e.loop ? s.nodes[e.b].kind === 'cracker' && !s.nodes[e.b].lit : s.nodes[e.b].pure) && !s.nodes[e.a].pure)
       .sort((x, y) => eta(s, x.id) - eta(s, y.id)).map((e) => e.id);
   }
 
   function ignite(s, id) {
-    const n = s.nodes[id]; n.lit = true;
+    const n = s.nodes[id]; if (n.lit) return; n.lit = true;
     if (n.kind === 'lantern') { s.litCount++; s.cuts = Math.min(s.P.maxCuts, s.cuts + 1); s.events.push({ type: 'lantern', node: id }); }
     else if (n.kind === 'cracker') { n.boom = true; s.hearts = Math.max(0, s.hearts - 1); s.events.push({ type: 'cracker', node: id }); if (s.hearts === 0) s.phase = 'over'; }
     else if (n.kind === 'fork') s.events.push({ type: 'fork', node: id });
@@ -170,6 +185,7 @@
     if (s.t < s.delay) return;
     for (const e of s.edges) {
       if (e.cut || e.done || !s.nodes[e.a].lit) continue;
+      if (e.loop && s.nodes[e.b].lit) { e.done = true; continue; }
       e.prog = Math.min(e.len, e.prog + edgeSpeed(s, e) * dt);
       if (e.prog >= e.len) { e.done = true; ignite(s, e.b); if (s.phase === 'over') return; }
     }

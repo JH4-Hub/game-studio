@@ -49,15 +49,20 @@
     board.innerHTML = ''; etas.innerHTML = ''; ev = { edges: [], nodes: [] };
     clearFinger();
     const N = s.nodes, E = s.edges;
+    // 남은 초 숫자는 심지의 바깥쪽에 둔다 (가지끼리 숫자가 겹치지 않게)
+    const cx0 = N.reduce((a, n) => a + n.x, 0) / N.length, cy0 = N.reduce((a, n) => a + n.y, 0) / N.length;
     E.forEach((e) => {
       const A = N[e.a], B = N[e.b];
       const g = {};
-      g.rope = mk('line', { class: 'rope' + (e.slow ? ' slow' : ''), x1: A.x, y1: A.y, x2: B.x, y2: B.y });
+      g.rope = mk('line', { class: 'rope' + (e.slow ? ' slow' : '') + (e.loop ? ' loop' : ''), x1: A.x, y1: A.y, x2: B.x, y2: B.y });
       g.cutline = mk('line', { class: 'cutline', x1: A.x, y1: A.y, x2: B.x, y2: B.y, visibility: 'hidden' });
       g.burnt = mk('line', { class: 'burnt', x1: A.x, y1: A.y, x2: A.x, y2: A.y });
       if (e.slow) g.knot = mk('circle', { class: 'knot', cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, r: 2.2 });
       g.scissor = label('sc', (A.x + B.x) / 2, (A.y + B.y) / 2, '✂');
-      g.eta = label('eta', (A.x + B.x) / 2 + 2.2, (A.y + B.y) / 2 - 2.5);
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+      let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len;
+      if (nx * (mx - cx0) + ny * (my - cy0) < 0) { nx = -nx; ny = -ny; }
+      g.eta = label('eta', mx + nx * 9, my + ny * 9);
       g.spark = mk('circle', { class: 'spark', cx: A.x, cy: A.y, r: 2.4, visibility: 'hidden' });
       g.tgt = mk('line', { class: 'tgt', x1: A.x, y1: A.y, x2: B.x, y2: B.y });
       if (!e.trunk) {
@@ -89,7 +94,8 @@
         const A = s.nodes[s.edges[id].a], B = s.nodes[s.edges[id].b];
         finger = document.createElement('div'); finger.className = 'finger'; finger.textContent = '👆';
         const [x, y] = screenOf((A.x + B.x) / 2, (A.y + B.y) / 2);
-        finger.style.left = x + 'px'; finger.style.top = y + 'px';
+        // 손가락은 심지 아래에서 위로 찌른다 (위쪽 숫자 칸을 가리지 않게)
+        finger.style.left = (x - 10) + 'px'; finger.style.top = (y + 24) + 'px';
         document.body.appendChild(finger);
         ev.edges[id].tgt.style.opacity = '';
         tag(T('firstHint'));
