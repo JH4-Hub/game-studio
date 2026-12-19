@@ -152,7 +152,18 @@
   }
 
   const canCut = (s, e) => !e.cut && !e.trunk && e.prog === 0 && !s.nodes[e.a].lit && s.phase === 'play';
-  const edgeSpeed = (s, e) => s.speed * (e.slow ? s.P.knotSlow : 1);
+  // 13판~ 바람: windPeriod 초마다 방향(왼/오)이 바뀌고, 바람 쪽 가지는 빨리·반대쪽은 느리게 탄다
+  const windOn = (s) => s.level >= s.P.windFrom;
+  const windDir = (s) => (windOn(s) ? (Math.floor(Math.max(0, s.t - s.delay) / s.P.windPeriod) % 2 === (s.level % 2) ? -1 : 1) : 0);
+  function edgeSide(s, e) {
+    if (e.loop || e.trunk) return 0;
+    const kids = s.nodes[e.a].kids;
+    if (kids.length < 2) return 0;
+    const i = kids.indexOf(e.id);
+    return i === 0 ? -1 : i === kids.length - 1 ? 1 : 0;
+  }
+  const windMul = (s, e) => { if (!windOn(s)) return 1; const w = edgeSide(s, e) * windDir(s); return w > 0 ? s.P.windFast : w < 0 ? s.P.windSlow : 1; };
+  const edgeSpeed = (s, e) => s.speed * (e.slow ? s.P.knotSlow : 1) * windMul(s, e);
 
   function cut(s, id) {
     const e = s.edges[id];
@@ -270,5 +281,5 @@
 
   const score = (s) => s.cleared * 100 + s.hearts * 10 + s.bonus;
 
-  return { continueRun, replayStart, replayStep, badEdges, peek, canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
+  return { windOn, windDir, windLeft: (s) => s.P.windPeriod - (Math.max(0, s.t - s.delay) % s.P.windPeriod), continueRun, replayStart, replayStep, badEdges, peek, canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
 });

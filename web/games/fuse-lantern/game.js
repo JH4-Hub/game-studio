@@ -66,6 +66,7 @@
   function build() {
     board.innerHTML = ''; etas.innerHTML = ''; ev = { edges: [], nodes: [] };
     clearFinger();
+    ev.wind = L.windOn(s) ? label('wind', 50, 6) : null;
     const N = s.nodes, E = s.edges;
     // 남은 초 숫자는 심지의 바깥쪽에 둔다 (가지끼리 숫자가 겹치지 않게)
     const cx0 = N.reduce((a, n) => a + n.x, 0) / N.length, cy0 = N.reduce((a, n) => a + n.y, 0) / N.length;
@@ -153,6 +154,7 @@
       g.rope.classList.toggle('gone', !e.cut && !e.trunk && !can && s.phase === 'play' && (e.prog > 0 || e.done || s.nodes[e.a].lit));
       if (e.cut) { g.rope.setAttribute('visibility', 'hidden'); g.burnt.setAttribute('visibility', 'hidden'); g.cutline.setAttribute('visibility', 'visible'); g.scissor.hidden = false; }
     });
+    if (ev.wind) { const d = L.windDir(s); ev.wind.hidden = s.phase !== 'play'; ev.wind.textContent = s.t < s.delay ? T('windSoon') : T(d < 0 ? 'windL' : 'windR', Math.ceil(L.windLeft(s))); ev.wind.classList.toggle('soon', s.t >= s.delay && L.windLeft(s) < 1); }
     const ub = $('undoBtn'); ub.textContent = T('undo', s.undoLeft); ub.disabled = !L.canUndo(s);
     // 불씨는 불이 붙기 전까지 깜빡
     const root = ev.nodes[0]; if (root) root.setAttribute('opacity', s.t < s.delay ? (0.6 + 0.4 * Math.sin(s.t * 12)).toFixed(2) : '1');
@@ -288,7 +290,7 @@
   }
   $('moreBtn').onclick = () => {
     if (!L.continueRun(s)) return;
-    $('endOv').hidden = true; token++; running = true; last = performance.now(); tag(T('moreGo', s.level));
+    $('endOv').hidden = true; token++; running = true; last = performance.now(); tag(T('moreGo', s.level), 2500);
     build(); requestAnimationFrame(loop);
   };
   $('goBtn').onclick = () => begin(false);

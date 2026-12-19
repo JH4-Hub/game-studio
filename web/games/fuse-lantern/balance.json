@@ -66,7 +66,11 @@
     "maxLevels": 12,
     "maxForkDepth": 3,
     "earlyLeafP": 0.3,
-    "tripleP": 0.15
+    "tripleP": 0.15,
+    "windFrom": 13,
+    "windPeriod": 4,
+    "windFast": 1.5,
+    "windSlow": 0.55
   },
   "targets": {}
 }
