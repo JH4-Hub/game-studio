@@ -1,0 +1,214 @@
+// 소문 골목 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.RumorAlleyLogic, J = window.Juice;
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const HEX = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#fb923c'];
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+  const cname = (c) => window.TEXT.ko.colors[c];
+  let P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
+
+  const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
+  const mk = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el); return el;
+  };
+  function tag(text, ms) {
+    $('tag').textContent = text; clearTimeout(tagTimer);
+    if (ms) tagTimer = setTimeout(() => { if ($('tag').textContent === text) $('tag').textContent = ''; }, ms);
+  }
+  function syncMute() { const m = localStorage.getItem('kit:muted') === '1'; $('mute').textContent = T('mute', m); }
+  $('mute').onclick = () => { J.mute(); syncMute(); };
+
+  function fillTexts() {
+    $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
+    $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
+    $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('nextBtn').textContent = T('nextBtn');
+    $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    syncMute();
+  }
+
+  // 말풍선 글 (지붕 색 점 + 이름)
+  const dot = (c) => `<span class="cd" style="background:${HEX[c]}"></span>${cname(c)}`;
+  function sayHtml(st, puz) {
+    const S = window.TEXT.ko.say, col = puz.colors;
+    switch (st.t) {
+      case 'pos': return S.pos(st.n + 1);
+      case 'true': case 'liar': return S[st.t](dot(col[st.j]));
+      case 'xor': return S.xor(dot(col[st.j]), dot(col[st.m]));
+      default: return S[st.t](dot(st.c));
+    }
+  }
+
+  // ── 골목 그리기 ──
+  const alley = $('alley');
+  let cell = 60, houseX = (i) => i * cell + cell / 2;
+  function drawAlley() {
+    const n = s.puz.colors.length;
+    cell = n === 6 ? 60 : 72;
+    alley.setAttribute('viewBox', `0 0 ${n * cell} 150`);
+    alley.innerHTML = '';
+    mk('rect', { class: 'ground', x: 0, y: 128, width: n * cell, height: 22 }, alley);
+    const arcs = mk('g', { id: 'arcs' }, alley);
+    s.puz.colors.forEach((c, i) => {
+      const x = houseX(i);
+      const g = mk('g', { class: 'house', 'data-i': i }, alley);
+      const body = mk('g', { class: 'body' }, g);
+      mk('rect', { x: x - 22, y: 80, width: 44, height: 48, rx: 3, fill: '#efe3cf' }, body);
+      mk('polygon', { points: `${x - 28},82 ${x},52 ${x + 28},82`, fill: HEX[c], stroke: '#0003', 'stroke-width': 1.2 }, body);
+      mk('rect', { x: x - 6, y: 104, width: 12, height: 24, rx: 2, fill: '#7a5a35' }, body);
+      mk('circle', { cx: x, cy: 94, r: 6, fill: '#fff', stroke: '#8a7aa8', 'stroke-width': 1 }, body); // 창문 속 얼굴
+      mk('circle', { cx: x - 2, cy: 93, r: 1, fill: '#333' }, body); mk('circle', { cx: x + 2, cy: 93, r: 1, fill: '#333' }, body);
+      mk('text', { class: 'num', x, y: 143 }, g).textContent = i + 1;
+      mk('image', { class: 'mark', x: x - 12, y: 26, width: 24, height: 24 }, g); // 판정 배지 (tap 뒤 href 를 넣음)
+      mk('rect', { x: x - 30, y: 40, width: 60, height: 106, fill: 'transparent' }, g);
+      g.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(i); });
+    });
+  }
+  const houseEl = (i) => alley.querySelector(`.house[data-i="${i}"]`);
+  const sayEl = (i) => $('says').children[i];
+
+  function drawSays() {
+    const box = $('says'); box.innerHTML = '';
+    s.puz.stmts.forEach((st, i) => {
+      const b = document.createElement('button'); b.className = 'say'; b.type = 'button';
+      b.innerHTML = `<span class="who" style="background:${HEX[s.puz.colors[i]]}">${i + 1}</span><span>${sayHtml(st, s.puz)}</span><span class="vd"></span>`;
+      b.onpointerdown = (e) => { e.preventDefault(); onTap(i); };
+      box.appendChild(b);
+    });
+  }
+
+  function hud() {
+    $('lvl').textContent = T('level', s.level);
+    $('score').textContent = s.score;
+    $('hearts').textContent = '❤'.repeat(s.hearts) + '♡'.repeat(Math.max(0, P.hearts - s.hearts));
+    const k = s.puz.k - s.caught.length;
+    $('info').textContent = s.puz.k === 1 ? T('liarsOne') : (s.caught.length ? T('left', k) : T('liarsMany', s.puz.k));
+    tbar();
+  }
+  function tbar() {
+    const f = Math.max(0, s.time / P.timeCap);
+    $('tfill').style.width = (f * 100) + '%';
+    $('tbar').classList.toggle('low', s.time < 10);
+  }
+
+  function pos(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+  // 판정 배지: 집 지붕 위 그림 + 말풍선 오른쪽 그림 (art/*.svg)
+  function setMark(h, sy, name) {
+    const m = h.querySelector('.mark');
+    m.setAttribute('href', 'art/' + name); m.classList.add('on');
+    sy.querySelector('.vd').innerHTML = `<img src="art/${name}" alt="">`;
+  }
+
+  function onTap(i) {
+    if (!running || locked) return;
+    clearFinger();
+    const r = L.tap(s, i);
+    if (r === 'ignored') return;
+    const h = houseEl(i), sy = sayEl(i), [x, y] = pos(h);
+    if (r === 'caught') {
+      h.classList.add('caught'); sy.classList.add('caught');
+      setMark(h, sy, 'liar-badge.svg');
+      J.sfx('coin'); J.pop(T('caught'), x, y, '#ffd166'); J.burst(x, y, '#ffd166', 14); J.bump(sy);
+      hud();
+      if (s.phase === 'proof') showProof();
+    } else {
+      h.classList.add('innocent'); sy.classList.add('innocent');
+      setMark(h, sy, 'innocent-badge.svg');
+      J.sfx('error'); J.shake(sy); J.buzz(60); J.flash('#ff6b6b'); J.pop(T('wrong'), x, y, '#ff6b6b');
+      tag(T('innocent'), 1200);
+      hud();
+      if (s.over) finish();
+    }
+  }
+
+  // 정답 뒤 '왜 그런지': 말하는 집에서 가리킨 집으로 초록(참)/빨강(거짓) 선
+  function showProof() {
+    locked = true; // 시간은 멈춤 (phase==='proof')
+    const ok = L.proof(s), arcs = alley.querySelector('#arcs');
+    ok.forEach((v, i) => {
+      const sy = sayEl(i); sy.classList.add(v ? 'pt' : 'pf');
+      const mark = sy.querySelector('.vd'); if (!mark.firstChild) mark.textContent = v ? '✔' : '✘';
+    });
+    let d = 0;
+    s.puz.stmts.forEach((st, i) => {
+      const targets = st.t === 'xor' ? [st.j, st.m] : (st.t === 'true' || st.t === 'liar') ? [st.j] : [];
+      targets.forEach((j) => {
+        const x1 = houseX(i), x2 = houseX(j), mid = (x1 + x2) / 2, h = 30 + Math.abs(i - j) * 6;
+        const a = mk('path', { class: 'arc', d: `M${x1},50 Q${mid},${50 - h} ${x2},50`, stroke: ok[i] ? '#4ade80' : '#ff6b6b' }, arcs);
+        setTimeout(() => a.classList.add('on'), 120 + d * 160);
+        d++;
+      });
+    });
+    tag(T('cleared', s.lastBonus));
+    J.sfx('win'); J.flash('#4ade80');
+    const finalOver = s.over;
+    setTimeout(() => {
+      if (finalOver) { finish(); return; }
+      $('nextBtn').hidden = false; locked = false; $('nextBtn').focus && 0;
+    }, 900 + d * 160);
+  }
+  $('nextBtn').onclick = () => {
+    $('nextBtn').hidden = true; $('tag').textContent = '';
+    L.nextLevel(s); drawAlley(); drawSays(); hud(); J.sfx('tap');
+  };
+
+  function finish() {
+    running = false; locked = true;
+    const key = daily ? 'dbest:' + todayStr() : 'best';
+    const prev = J.load(key, 0), isBest = s.score > prev;
+    if (isBest) J.save(key, s.score);
+    $('eTitle').textContent = T(s.won ? 'endWin' : s.reason === 'time' ? 'endTime' : 'endHearts');
+    $('eScore').textContent = s.score;
+    $('eLine').textContent = T('endLine', s.levelsDone, s.bestStreak);
+    $('eBest').textContent = isBest && s.score > 0 ? T('newBest') : T('bestLine', Math.max(prev, s.score));
+    $('dAgainBtn').hidden = !daily;
+    setTimeout(() => { J.sfx(s.won ? 'win' : 'lose'); $('endOv').hidden = false; }, s.won ? 300 : 700);
+  }
+
+  // 첫 판 첫 3초: 손가락 안내 (첫 골목의 첫 말을 가리킴)
+  function showFinger() {
+    if (J.load('seenFinger', false)) return;
+    J.save('seenFinger', true);
+    const el = document.createElement('div'); el.className = 'finger'; el.innerHTML = '<span>👆</span>';
+    el.style.cssText = 'position:fixed;font-size:30px;pointer-events:none;z-index:5;animation:fing 1.1s ease infinite';
+    document.body.appendChild(el); finger = el;
+    const [x, y] = pos(sayEl(0)); el.style.left = (x + 40) + 'px'; el.style.top = (y + 4) + 'px';
+    setTimeout(clearFinger, 5000);
+  }
+  function clearFinger() { if (finger) { finger.remove(); finger = null; } }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (s.phase === 'play' && !s.over) {
+      L.tick(s, dt); tbar();
+      if (s.over) { J.sfx('lose'); finish(); }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  async function begin(isDaily) {
+    if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
+    daily = isDaily;
+    const seed = isDaily ? seedOf(todayStr()) : (Math.random() * 1e9) >>> 0;
+    s = L.newGame(P, seed);
+    $('startOv').hidden = true; $('endOv').hidden = true; $('nextBtn').hidden = true;
+    drawAlley(); drawSays(); hud(); tag(T('tapHint'), 4000);
+    running = true; locked = false; last = performance.now(); requestAnimationFrame(loop);
+    setTimeout(showFinger, 400);
+    J.sfx('tap');
+  }
+  $('goBtn').onclick = () => begin(false);
+  $('dailyBtn').onclick = () => begin(true);
+  $('againBtn').onclick = () => begin(false);
+  $('dAgainBtn').onclick = () => begin(true);
+  fillTexts();
+})();

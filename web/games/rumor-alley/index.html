@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>소문 골목</title>
+<meta name="description" content="집 주민들의 말풍선을 맞춰 보고 단 한 명뿐인 거짓말쟁이를 찾는 2~3분 추리 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .hud .lv { font-size:17px; color:var(--a3); } .hud .hr { font-size:22px; color:var(--a1); letter-spacing:2px; } .hud .sc { font-size:18px; }
+  .tbar { height:12px; background:#0006; border-radius:8px; overflow:hidden; margin:4px 0 8px; }
+  .tbar > i { display:block; height:100%; width:100%; background:var(--a2, #5aa9ff); transition:width .1s linear, background .3s; }
+  .tbar.low > i { background:#ff6b6b; }
+  #alley { width:100%; max-width:420px; display:block; margin:0 auto; touch-action:manipulation; background:#1d1640 url(art/bg-alley.svg) center/cover no-repeat; border-radius:18px; box-shadow:0 5px 0 #0004; }
+  #alley .house { cursor:pointer; } #alley .house.done { cursor:default; }
+  #alley .num { font-size:12px; font-weight:900; fill:#f4efff; text-anchor:middle; }
+  #alley .ground { fill:#3a2f5e; }
+  #alley .arc { fill:none; stroke-width:2.2; stroke-linecap:round; opacity:0; }
+  #alley .arc.on { opacity:.95; stroke-dasharray:200; stroke-dashoffset:200; animation:draw .5s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  #alley .house.caught .body { animation:hop .6s ease; } @keyframes hop { 30%{transform:translateY(-10px)} 60%{transform:translateY(0)} 80%{transform:translateY(-4px)} }
+  #alley .house .body { transform-box:fill-box; }
+  #alley .house.innocent .body { opacity:.55; }
+  #alley .mark { pointer-events:none; opacity:0; transform-box:fill-box; transform-origin:center; }
+  #alley .mark.on { opacity:1; animation:badge .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes badge { from { transform:scale(.2); } to { transform:scale(1); } }
+  .say .vd img { display:block; width:26px; height:26px; }
+  #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
+  .says { display:flex; flex-direction:column; gap:7px; margin:6px 0; }
+  .say { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; border-radius:16px; padding:8px 12px; background:#fff; color:#1b1530; font-size:15px; font-weight:700; line-height:1.35; cursor:pointer; box-shadow:0 4px 0 #9a91bd; word-break:keep-all; min-height:50px; }
+  .say:active { transform:translateY(2px); box-shadow:0 2px 0 #9a91bd; }
+  .say .who { flex:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; text-shadow:0 1px 0 #0006; font-size:15px; }
+  .say .cd { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:2px; border:1px solid #0004; }
+  .say.caught { background:#ffd9d9; box-shadow:0 4px 0 #e08a8a; } .say.innocent { background:#d9d4ec; color:#6d6690; box-shadow:0 4px 0 #b3abd3; cursor:default; }
+  .say.pt { outline:3px solid #4ade80; } .say.pf { outline:3px solid #ff6b6b; }
+  .say .vd { flex:none; font-size:18px; margin-left:auto; }
+  .info { text-align:center; font-weight:800; color:var(--a3); font-size:14px; }
+  .mutebtn { min-height:40px; padding:6px 12px; }
+  @keyframes fing { 0%,100%{transform:translateY(6px);opacity:.2} 40%,70%{transform:translateY(0);opacity:1} }
+  #nextBtn[hidden] { display:none; }
+  .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; color:var(--ink); }
+  .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
+  .overlay .btn + .btn { margin-top:10px; }
+  html.land #alley { max-width:520px; } html.land .howto p { max-height:120px; overflow:auto; }
+  html.land .say { min-height:42px; padding:5px 10px; font-size:14px; } html.land .says { gap:5px; }
+</style>
+</head>
+<body class="kit pal-night">
+<div class="overlay" id="startOv">
+  <div class="card">
+    <h2 id="sTitle"></h2><p id="sSub"></p>
+    <div class="rules" id="sRules"></div>
+    <button class="btn wide a1" id="goBtn"></button>
+    <button class="btn wide ghost" id="dailyBtn"></button>
+    <p id="sBest" style="font-size:13px"></p>
+  </div>
+</div>
+<div class="overlay" id="endOv" hidden>
+  <div class="card">
+    <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
+    <p id="eLine"></p><p id="eBest" style="font-size:13px"></p>
+    <button class="btn wide a1" id="againBtn"></button>
+    <button class="btn wide ghost" id="dAgainBtn"></button>
+  </div>
+</div>
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="lv" id="lvl"></span><span class="sc" id="score"></span><span class="hr" id="hearts"></span></div>
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <svg id="alley" role="img" aria-label="alley"></svg>
+    <div id="tag"></div>
+  </div>
+  <div class="zone-side side">
+    <div class="info" id="info"></div>
+    <div class="says" id="says"></div>
+    <button class="btn wide a1" id="nextBtn" hidden></button>
+    <div class="card"><button class="btn ghost mutebtn" id="mute"></button></div>
+    <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
+  </div>
+</main>
+<script src="../../shared/juice.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

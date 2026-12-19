@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- 억울한 주민 표시: 회청 배지 + 눈물 -->
+  <circle cx="24" cy="24" r="22" fill="#c9d3f0" stroke="#4a5480" stroke-width="2"/>
+  <!-- 처진 눈썹 (안쪽이 위로) -->
+  <path d="M12 18 L21 15" fill="none" stroke="#2b2f52" stroke-width="2" stroke-linecap="round"/>
+  <path d="M36 18 L27 15" fill="none" stroke="#2b2f52" stroke-width="2" stroke-linecap="round"/>
+  <!-- 눈 -->
+  <circle cx="17" cy="22" r="2.4" fill="#2b2f52"/>
+  <circle cx="31" cy="22" r="2.4" fill="#2b2f52"/>
+  <!-- 눈물 -->
+  <path d="M16 27 q-2.5 5 0 6.5 q2.5 -1.5 0 -6.5z" fill="#8fd3ff" stroke="#2b5a8a" stroke-width=".8"/>
+  <!-- 찡그린 입 -->
+  <path d="M16 37 q8 -6 16 0" fill="none" stroke="#2b2f52" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 150" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2459"/>
+      <stop offset=".75" stop-color="#1d1640"/>
+      <stop offset="1" stop-color="#161130"/>
+    </linearGradient>
+    <mask id="cm">
+      <rect width="420" height="150" fill="#fff"/>
+      <circle cx="309" cy="19" r="11" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="420" height="150" fill="url(#sky)"/>
+  <!-- 별 -->
+  <g fill="#f4efff" opacity=".7">
+    <circle cx="28" cy="18" r="1.2"/>
+    <circle cx="96" cy="11" r="1"/>
+    <circle cx="158" cy="30" r="1.4"/>
+    <circle cx="232" cy="9" r="1"/>
+    <circle cx="300" cy="26" r="1.2"/>
+    <circle cx="60" cy="44" r=".9"/>
+    <circle cx="260" cy="46" r=".9"/>
+    <circle cx="400" cy="48" r="1"/>
+  </g>
+  <!-- 초승달 -->
+  <circle cx="300" cy="26" r="13" fill="#fff1c1" opacity=".9" mask="url(#cm)"/>
+  <!-- 뒤쪽 지붕 실루엣 -->
+  <path d="M0 120 V98 H22 V86 H44 V98 H70 V92 H96 V104 H120 V90 H150 V100 H176 V82 H200 V96 H230 V88 H262 V102 H290 V94 H318 V84 H346 V98 H372 V90 H396 V102 H420 V150 H0Z" fill="#2a2148"/>
+  <!-- 켜진 창문 -->
+  <g fill="#ffd166" opacity=".35">
+    <rect x="52" y="104" width="5" height="5" rx="1"/>
+    <rect x="104" y="110" width="5" height="5" rx="1"/>
+    <rect x="182" y="106" width="5" height="5" rx="1"/>
+    <rect x="268" y="110" width="5" height="5" rx="1"/>
+    <rect x="324" y="104" width="5" height="5" rx="1"/>
+    <rect x="404" y="108" width="5" height="5" rx="1"/>
+  </g>
+  <!-- 골목 가로등 불빛 -->
+  <circle cx="210" cy="14" r="46" fill="#ffd166" opacity=".07"/>
+  <circle cx="210" cy="14" r="18" fill="#ffd166" opacity=".08"/>
+</svg>

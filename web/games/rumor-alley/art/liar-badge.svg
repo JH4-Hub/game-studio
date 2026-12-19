@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- 잡힌 거짓말쟁이 표시: 노란 배지 + 긴 코 -->
+  <circle cx="24" cy="24" r="22" fill="#ffd166" stroke="#7a4a00" stroke-width="2"/>
+  <circle cx="24" cy="24" r="17" fill="none" stroke="#fff1b8" stroke-width="1.2" opacity=".7"/>
+  <!-- 긴 코 (뻗어 나온 모양) -->
+  <path d="M22 25 L44 21 L22 30 Z" fill="#f39a4a" stroke="#7a3a00" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- 실눈 (수상한 눈) -->
+  <path d="M11 19 q3.5 -3 7 0" fill="none" stroke="#3a1a00" stroke-width="2" stroke-linecap="round"/>
+  <path d="M25 17 q3.5 -3 7 0" fill="none" stroke="#3a1a00" stroke-width="2" stroke-linecap="round"/>
+  <!-- 씩 웃는 입 -->
+  <path d="M12 32 q7 6 15 0" fill="none" stroke="#3a1a00" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

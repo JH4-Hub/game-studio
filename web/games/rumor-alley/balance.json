@@ -1,0 +1,12 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "startTime": { "value": 50, "min": 25, "max": 90, "step": 5, "tune": true, "desc": "처음 시간(초)" },
+    "addTime": { "value": 14, "min": 4, "max": 30, "step": 1, "tune": true, "desc": "골목을 풀 때마다 늘어나는 시간(초)" },
+    "timeCap": { "value": 70, "min": 40, "max": 120, "step": 5, "tune": true, "desc": "시간 막대 최대(초)" },
+    "quickSec": { "value": 20, "min": 8, "max": 40, "step": 1, "tune": true, "desc": "이 시간 안에 풀면 빠른 보너스(초)" },
+    "quickRate": { "value": 2.5, "min": 1, "max": 5, "step": 0.5, "tune": true, "desc": "빨리 푼 1초당 보너스 점수" }
+  },
+  "fixed": { "hearts": 3, "maxLevels": 10, "levelScore": 100, "quickMax": 50, "heartScore": 20 },
+  "targets": {}
+}
