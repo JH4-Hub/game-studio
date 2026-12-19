@@ -27,7 +27,7 @@
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
-    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0)), T('streak', streakInfo().n)].filter(Boolean).join(' · ');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('bestLv', J.load('bestLv', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0)), T('streak', streakInfo().n)].filter(Boolean).join(' · ');
     syncMute();
   }
   function streakInfo() {
@@ -126,6 +126,7 @@
 
   function hud() {
     $('lvl').textContent = T('level', s.level, P.maxLevels);
+    $('lamps').textContent = T('lamps', s.litCount, s.lanterns);
     $('hearts').textContent = T('hearts', s.hearts, P.hearts);
     $('cuts').textContent = T('cuts', s.cuts, P.maxCuts); $('cutsMax').textContent = T('cutsMax', P.maxCuts);
   }
@@ -227,6 +228,9 @@
     $('eLine').textContent = T('endLine', s.cleared, P.maxLevels);
     if (sc > prev) { J.save(key, sc); $('eBest').textContent = prev > 0 ? T('newBest') : ''; }
     else $('eBest').textContent = T('nearBest', prev - sc);
+    const lk = daily ? 'dbestLv:' + todayStr() : 'bestLv', pl = J.load(lk, 0);
+    if (s.cleared > pl) { J.save(lk, s.cleared); if (pl > 0) $('eBest').textContent += ' ' + T('newBestLv'); }
+    $('eLine').textContent += ' · ' + T('bestLvLine', Math.max(pl, s.cleared));
     if (daily) markDaily();
     shareText = T('shareLine', s.cleared, sc, s.hearts, daily);
     $('copyBtn').textContent = T('copy');

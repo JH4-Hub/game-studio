@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
   .hud .lv { font-size:18px; color:var(--a3); } .hud .hr { font-size:22px; color:var(--a1); letter-spacing:2px; }
+  .hud .lt { font-size:18px; color:#ffd166; }
   .board { width:min(100%, 66vh); max-width:420px; aspect-ratio:100/134; margin:0 auto; display:block; touch-action:manipulation; background:radial-gradient(ellipse at 50% 100%, #3a2b66, #1b1530 75%); border-radius:18px; box-shadow:0 5px 0 #0004; }
   .board .rope { stroke:#c9a46a; stroke-width:2.2; stroke-linecap:round; }
   .board .rope.loop { stroke:#f3e6ff; stroke-dasharray:3 2.2; stroke-width:2.2; filter:drop-shadow(0 0 2px #d9b8ff) drop-shadow(0 0 4px #b58cff); }
@@ -74,7 +75,7 @@
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="lv" id="lvl"></span><span class="hr" id="hearts"></span></div>
+    <div class="hud"><span class="lv" id="lvl"></span><span class="lt" id="lamps"></span><span class="hr" id="hearts"></span></div>
     <div class="bwrap">
       <svg class="board" id="board" viewBox="0 0 100 134" role="img" aria-label="board"></svg>
       <div class="etas" id="etas"></div>
