@@ -10,6 +10,19 @@
   const cname = (c) => window.TEXT.ko.colors[c];
   let P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
 
+  const dayNum = (str) => Math.floor(Date.parse(str + 'T00:00:00Z') / 86400000);
+  // 오늘의 골목 연속 일수: 어제까지 이어졌으면 그대로 표시, 하루 건너뛰면 0
+  function streakNow() {
+    const d = J.load('dstreak', null);
+    if (!d || !d.last) return 0;
+    return dayNum(todayStr()) - dayNum(d.last) <= 1 ? d.n : 0;
+  }
+  function markDaily() {
+    const d = J.load('dstreak', null), t = todayStr();
+    if (d && d.last === t) return;
+    const n = d && d.last && dayNum(t) - dayNum(d.last) === 1 ? d.n + 1 : 1;
+    J.save('dstreak', { last: t, n });
+  }
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   const mk = (tag, attrs, parent) => {
     const el = document.createElementNS(NS, tag);
@@ -31,6 +44,8 @@
     $('nextBtn').textContent = T('nextBtn');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    const sk = streakNow();
+    $('sStreak').textContent = sk > 0 ? T('streak', sk) : T('streak0');
     syncMute();
   }
 
@@ -55,6 +70,7 @@
     alley.setAttribute('viewBox', `0 0 ${n * cell} 150`);
     alley.innerHTML = '';
     mk('rect', { class: 'ground', x: 0, y: 128, width: n * cell, height: 22 }, alley);
+    mk('g', { id: 'pre' }, alley);
     const arcs = mk('g', { id: 'arcs' }, alley);
     s.puz.colors.forEach((c, i) => {
       const x = houseX(i);
@@ -69,6 +85,25 @@
       mk('image', { class: 'mark', x: x - 12, y: 26, width: 24, height: 24 }, g); // 판정 배지 (tap 뒤 href 를 넣음)
       mk('rect', { x: x - 30, y: 40, width: 60, height: 106, fill: 'transparent' }, g);
       g.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(i); });
+    });
+    drawPreview();
+  }
+  // 탭 전 미리보기: 말풍선이 가리키는 집을 얇은 선으로 (참·거짓은 숨김)
+  function drawPreview() {
+    const pre = alley.querySelector('#pre'); if (!pre) return;
+    const n = s.puz.colors.length;
+    s.puz.stmts.forEach((st, i) => {
+      let t = [];
+      if (st.t === 'xor') t = [st.j, st.m];
+      else if (st.t === 'true' || st.t === 'liar') t = [st.j];
+      else if (st.t === 'right' && i < n - 1) t = [i + 1];
+      else if (st.t === 'left' && i > 0) t = [i - 1];
+      else if (st.t === 'next') t = [i - 1, i + 1].filter((j) => j >= 0 && j < n);
+      t.forEach((j) => {
+        const x1 = houseX(i), x2 = houseX(j), mid = (x1 + x2) / 2, h = 26 + Math.abs(i - j) * 6;
+        mk('path', { class: 'pre', d: `M${x1},50 Q${mid},${50 - h} ${x2},50`, stroke: HEX[s.puz.colors[i]] }, pre);
+        mk('circle', { class: 'pre-end', cx: x2, cy: 50, r: 2.2, fill: HEX[s.puz.colors[i]] }, pre);
+      });
     });
   }
   const houseEl = (i) => alley.querySelector(`.house[data-i="${i}"]`);
@@ -131,6 +166,7 @@
 
   // 정답 뒤 '왜 그런지': 말하는 집에서 가리킨 집으로 초록(참)/빨강(거짓) 선
   function showProof() {
+    const pre = alley.querySelector('#pre'); if (pre) pre.innerHTML = '';
     locked = true; // 시간은 멈춤 (phase==='proof')
     const ok = L.proof(s), arcs = alley.querySelector('#arcs');
     ok.forEach((v, i) => {
@@ -198,6 +234,7 @@
   async function begin(isDaily) {
     if (!P) { const res = await fetch('balance.json', { cache: 'no-store' }); P = L.paramsFrom(await res.json()); }
     daily = isDaily;
+    if (isDaily) markDaily();
     const seed = isDaily ? seedOf(todayStr()) : (Math.random() * 1e9) >>> 0;
     s = L.newGame(P, seed);
     $('startOv').hidden = true; $('endOv').hidden = true; $('nextBtn').hidden = true;

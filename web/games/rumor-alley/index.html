@@ -24,6 +24,8 @@
   #alley .mark { pointer-events:none; opacity:0; transform-box:fill-box; transform-origin:center; }
   #alley .mark.on { opacity:1; animation:badge .45s cubic-bezier(.3,1.6,.5,1); }
   @keyframes badge { from { transform:scale(.2); } to { transform:scale(1); } }
+  #alley .pre { fill:none; stroke-width:.9; opacity:.55; stroke-linecap:round; }
+  #alley .pre-end { opacity:.7; }
   .say .vd img { display:block; width:26px; height:26px; }
   #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
   .says { display:flex; flex-direction:column; gap:7px; margin:6px 0; }
@@ -35,7 +37,7 @@
   .say.pt { outline:3px solid #4ade80; } .say.pf { outline:3px solid #ff6b6b; }
   .say .vd { flex:none; font-size:18px; margin-left:auto; }
   .info { text-align:center; font-weight:800; color:var(--a3); font-size:14px; }
-  .mutebtn { min-height:40px; padding:6px 12px; }
+  .mutebtn { min-height:40px; padding:6px 12px; width:100%; }
   @keyframes fing { 0%,100%{transform:translateY(6px);opacity:.2} 40%,70%{transform:translateY(0);opacity:1} }
   #nextBtn[hidden] { display:none; }
   .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; color:var(--ink); }
@@ -52,13 +54,14 @@
     <div class="rules" id="sRules"></div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
-    <p id="sBest" style="font-size:13px"></p>
+    <p id="sStreak" style="font-size:14px;font-weight:900"></p>
+    <p id="sBest" style="font-size:14px"></p>
   </div>
 </div>
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eLine"></p><p id="eBest" style="font-size:13px"></p>
+    <p id="eLine"></p><p id="eBest" style="font-size:14px"></p>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
   </div>
