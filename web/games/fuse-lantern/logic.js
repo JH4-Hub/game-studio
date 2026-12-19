@@ -103,6 +103,10 @@
       e.slow = level >= 3 && !e.trunk && rand() < P.knotP;
     });
     t.nodes.forEach((n) => { n.lit = n.id === 0; });
+    if (level === 2) { // 2판: 느린 매듭 딱 1개
+      const c = t.edges.filter((e) => !e.trunk);
+      if (c.length) c[Math.floor(rand() * c.length)].slow = true;
+    }
     if (level >= P.loopFrom) addLoop(t, rand);
     return t;
   }
@@ -115,6 +119,13 @@
     s.delay = Math.max(1, s.P.startDelay - 0.25 * (s.level - 1));
   }
   const P2 = (s) => s.P;
+
+  // 다음 판 미리 보기: 갈림길·매듭·고리 개수 (현재 상태는 건드리지 않음)
+  function peek(s) {
+    const q = { P: s.P, seed: s.seed, level: s.level + 1, hearts: s.hearts };
+    newLevel(q);
+    return { forks: q.nodes.filter((n) => n.kind === 'fork').length, knots: q.edges.filter((e) => e.slow).length, loops: q.edges.filter((e) => e.loop).length };
+  }
 
   // 완벽하게 즉시 끊는 봇으로 풀리는 판인지 확인 (풀리지 않는 판은 버림)
   function solvable(s) {
@@ -223,5 +234,5 @@
 
   const score = (s) => s.cleared * 100 + s.hearts * 10 + s.bonus;
 
-  return { canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
+  return { peek, canUndo, undo, makeRng, paramsFrom, newRun, newLevel, cut, canCut, eta, targets, update, next, score, edgeSpeed };
 });

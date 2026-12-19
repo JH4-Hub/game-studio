@@ -174,7 +174,7 @@
       else if (e.type === 'fork') J.sfx('tap');
       else if (e.type === 'cleared' || e.type === 'failed') {
         const my = ++token;
-        if (e.type === 'cleared') { J.sfx('win'); tag(s.hearts === P.hearts ? T('perfect') : T('clear')); }
+        if (e.type === 'cleared') { J.sfx('win'); tag((s.hearts === P.hearts ? T('perfect') : T('clear')) + (s.phase === 'cleared' ? ' · ' + T('nextPeek', L.peek(s)) : '')); }
         else { J.sfx('error'); tag(T('fail') + ' · ' + T('retry')); }
         setTimeout(() => { if (my === token && running) { L.next(s); build(); } }, e.type === 'cleared' ? 1100 : 1500);
       } else if (e.type === 'over' || e.type === 'won') {

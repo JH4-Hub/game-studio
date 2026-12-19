@@ -39,7 +39,7 @@
   .board .tgt { stroke:#fff; stroke-width:3.4; opacity:0; stroke-linecap:round; animation:tgt 1s ease-in-out infinite; pointer-events:none; } @keyframes tgt { 50%{opacity:.5} }
   .finger { position:fixed; font-size:30px; pointer-events:none; z-index:5; animation:fing 1.1s ease infinite; filter:drop-shadow(0 2px 3px #0008); }
   @keyframes fing { 0%,100%{transform:translate(-8px,12px);opacity:.2} 40%,70%{transform:translate(-8px,0);opacity:1} }
-  #tag { height:30px; line-height:30px; text-align:center; font-weight:900; font-size:18px; color:var(--a3); pointer-events:none; }
+  #tag { min-height:30px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:17px; color:var(--a3); pointer-events:none; word-break:keep-all; }
   .cutbox { text-align:center; font-weight:900; font-size:30px; color:var(--a3); } .cutbox small { font-size:13px; color:var(--dim); font-weight:700; }
   .side .row2 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .board .gone { opacity:.3; }
