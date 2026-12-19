@@ -27,9 +27,27 @@
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
-    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0)), T('streak', streakInfo().n)].filter(Boolean).join(' · ');
     syncMute();
   }
+  function streakInfo() {
+    const r = J.load('streak', { last: '', n: 0 });
+    const day = (d) => Math.round(Date.parse(d) / 864e5);
+    const gap = r.last ? day(todayStr()) - day(r.last) : 99;
+    return { n: gap <= 1 ? r.n : 0, today: gap === 0 };
+  }
+  function markDaily() {
+    const i = streakInfo(); if (i.today) return;
+    J.save('streak', { last: todayStr(), n: i.n + 1 });
+  }
+  let shareText = '';
+  $('copyBtn').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(shareText); ok = true; } catch (e) {
+      try { const ta = document.createElement('textarea'); ta.value = shareText; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {}
+    }
+    $('copyBtn').textContent = T(ok ? 'copied' : 'copyFail');
+  };
   function syncMute() { const m = localStorage.getItem('kit:muted') === '1'; $('mute').textContent = T('mute', m); }
   $('mute').onclick = () => { J.mute(); syncMute(); };
 
@@ -174,7 +192,12 @@
       else if (e.type === 'fork') J.sfx('tap');
       else if (e.type === 'cleared' || e.type === 'failed') {
         const my = ++token;
-        if (e.type === 'cleared') { J.sfx('win'); tag((s.hearts === P.hearts ? T('perfect') : T('clear')) + (s.phase === 'cleared' ? ' · ' + T('nextPeek', L.peek(s)) : '')); }
+        if (e.type === 'cleared') {
+          // 큰 성공 연출: 켜진 등불 순서대로 빛이 번짐 (좌→우)
+          const lamps = s.nodes.filter((n) => n.kind === 'lantern').sort((a, b) => a.x - b.x).map((n) => screenOf(n.x, n.y));
+          lamps.forEach(([x, y], i) => setTimeout(() => { J.burst(x, y, '#ffd166', 14); J.sfx('coin'); }, 120 * i));
+          J.flash('#ffd16633');
+          J.sfx('win'); tag((s.hearts === P.hearts ? T('perfect') : T('clear')) + (s.phase === 'cleared' ? ' · ' + T('nextPeek', L.peek(s)) : '')); }
         else { J.sfx('error'); tag(T('fail') + ' · ' + T('retry')); }
         setTimeout(() => { if (my === token && running) { L.next(s); build(); } }, e.type === 'cleared' ? 1100 : 1500);
       } else if (e.type === 'over' || e.type === 'won') {
@@ -204,6 +227,9 @@
     $('eLine').textContent = T('endLine', s.cleared, P.maxLevels);
     if (sc > prev) { J.save(key, sc); $('eBest').textContent = prev > 0 ? T('newBest') : ''; }
     else $('eBest').textContent = T('nearBest', prev - sc);
+    if (daily) markDaily();
+    shareText = T('shareLine', s.cleared, sc, s.hearts, daily);
+    $('copyBtn').textContent = T('copy');
     $('endOv').hidden = false; clearFinger();
   }
 
