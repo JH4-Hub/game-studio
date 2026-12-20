@@ -1,0 +1,155 @@
+// 배불뚝 저금통 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.PiggyPopLogic, J = window.Juice;
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+  const mk = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el); return el;
+  };
+  // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
+  const BAL = {
+    params: { rateMin: 2, rateMax: 4.5, limitMin: 22, limitMax: 40, boostSec: 5, crackMult: 0.8 },
+    fixed: { duration: 90, pigCount: 5, startCoins: 3, boostMult: 2, respawnSmash: 0.6, respawnBurst: 1.4, limitFloor: 10,
+             curveBase: 0.4, curveGain: 2.2,
+             goldAt: 45, goldRate: 3, goldLimit: 0.6, goldValue: 2, tripleBonus: 15 },
+  };
+  const P = Object.assign({}, BAL.params, BAL.fixed);
+  const SCALE = 46;           // 통 눈금: 이 동전 수가 튜브 맨 위
+  const TUBE_Y = 24, TUBE_H = 150, SLOT = 80;
+  let s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [];
+
+  const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
+  function tag(text, ms) {
+    $('tag').textContent = text; clearTimeout(tagTimer);
+    if (ms) tagTimer = setTimeout(() => { if ($('tag').textContent === text) $('tag').textContent = ''; }, ms);
+  }
+  function syncMute() { const m = localStorage.getItem('kit:muted') === '1'; $('mute').textContent = T('mute', m); }
+  $('mute').onclick = () => { J.mute(); syncMute(); };
+  function fillTexts() {
+    $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
+    $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
+    $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    syncMute();
+  }
+
+  // ── 저금통 그리기 ──
+  const farm = $('farm');
+  const yOf = (c) => TUBE_Y + TUBE_H - Math.min(1, c / SCALE) * TUBE_H;
+  function build() {
+    farm.innerHTML = ''; slots = [];
+    mk('image', { href: 'art/bg-coins.svg', x: 0, y: 0, width: 400, height: 250, preserveAspectRatio: 'none' }, farm);
+    mk('rect', { x: 0, y: 206, width: 400, height: 44, fill: '#3a2f5e' }, farm);
+    for (let i = 0; i < P.pigCount; i++) {
+      const cx = SLOT * i + SLOT / 2;
+      const g = mk('g', { class: 'slot', 'data-i': i }, farm);
+      mk('rect', { x: cx - 30, y: 0, width: 60, height: 250, fill: 'transparent' }, g);
+      mk('rect', { class: 'tube', x: cx - 24, y: TUBE_Y, width: 48, height: TUBE_H, rx: 8 }, g);
+      const fill = mk('rect', { x: cx - 22, y: TUBE_Y + TUBE_H, width: 44, height: 0, rx: 6, fill: '#ffd166' }, g);
+      const lim = mk('line', { class: 'lim', x1: cx - 30, x2: cx + 30, y1: 0, y2: 0 }, g);
+      const body = mk('g', { class: 'body' }, g);
+      // 저금통 그림은 art/*.svg (120×96 → 66×53 로 줄여 놓음, 중심이 통 가운데 0,0)
+      const img = mk('image', { class: 'pigimg', href: 'art/pig.svg', x: cx - 33, y: -30, width: 66, height: 52.8 }, body);
+      const cnt = mk('text', { class: 'cnt', x: cx, y: 9 }, body);
+      const lbl = mk('text', { class: 'lbl', x: cx, y: 198 }, g);
+      slots.push({ g, cx, fill, lim, body, img, src: 'art/pig.svg', cnt, lbl, shown: -1 });
+      g.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(i); });
+    }
+  }
+  const slotXY = (i) => { const r = farm.getBoundingClientRect(), k = r.width / 400; return [r.left + slots[i].cx * k, r.top + 120 * k]; };
+
+  function render(now) {
+    s.pigs.forEach((pig, i) => {
+      const o = slots[i], gold = pig.gold, empty = pig.respawn > 0;
+      const d = L.danger(s, pig);
+      o.g.classList.toggle('gold', gold);
+      o.body.style.display = '';
+      const by = 212;
+      const sc = empty ? 0.2 : 0.8 + 0.3 * d;
+      const wob = d > 0.75 ? Math.sin(now / 35 + i) * (d - 0.7) * 14 : 0;
+      o.body.setAttribute('transform', `translate(${wob},${by}) scale(${sc}) translate(0,0)`);
+      const src = gold ? 'art/pig-gold.svg' : d > 0.8 ? 'art/pig-hot.svg' : pig.boost > 0 ? 'art/pig-boost.svg' : 'art/pig.svg';
+      if (o.src !== src) { o.img.setAttribute('href', src); o.src = src; }
+      o.fill.setAttribute('fill', gold ? '#ffe9a0' : pig.boost > 0 ? '#ff9f43' : '#ffd166');
+      const y = empty ? TUBE_Y + TUBE_H : yOf(pig.coins);
+      o.fill.setAttribute('y', y); o.fill.setAttribute('height', TUBE_Y + TUBE_H - y);
+      const ly = yOf(pig.limit);
+      o.lim.setAttribute('y1', ly); o.lim.setAttribute('y2', ly);
+      const n = empty ? '' : String(Math.floor(pig.coins));
+      if (o.shown !== n) { o.cnt.textContent = n; o.shown = n; }
+      o.lbl.textContent = empty ? '' : pig.boost > 0 ? `🔥${pig.boost.toFixed(0)}초` : gold ? '황금!' : '';
+    });
+    $('score').textContent = `🪙 ${T('vault')} ${s.score}`;
+    const left = Math.max(0, Math.ceil(P.duration - s.t));
+    $('time').textContent = T('timeLeft', left);
+    $('tfill').style.width = ((1 - s.t / P.duration) * 100) + '%';
+    $('tbar').classList.toggle('low', left <= 15);
+  }
+
+  function handleEvents() {
+    for (const e of s.events.splice(0)) {
+      const [x, y] = slotXY(e.i ?? 0);
+      if (e.type === 'smash') {
+        J.pop('+' + e.gain, x, y, e.gold ? '#ffe9a0' : '#ffd166'); J.burst(x, y, '#ffd166', e.gold ? 26 : 16);
+        J.sfx('coin'); J.buzz(12); J.shake(farm);
+        if (e.triple) { J.pop(T('triple') + ' +' + e.bonus, undefined, undefined, '#7dffb0'); J.sfx('up'); J.flash('#ffffff33'); }
+      } else if (e.type === 'burst') {
+        J.pop(T('burstPop', e.lost), x, y, '#ff6b6b'); J.burst(x, y, '#ff6b6b', 22); J.sfx('hit'); J.buzz(60); J.shake(farm); J.flash('#ff4d4d44');
+      } else if (e.type === 'crack') {
+        J.pop(T('crackPop'), x, y, '#ffb3b3');
+      } else if (e.type === 'excite') {
+        J.pop(T('excitePop'), x, y, '#ff9f43');
+      } else if (e.type === 'gold') {
+        tag(T('gold'), 3000); J.sfx('win'); J.pop(T('gold'), undefined, undefined, '#ffe9a0');
+      } else if (e.type === 'end') {
+        finish();
+      }
+    }
+  }
+
+  function onTap(i) {
+    if (!running) return;
+    if (L.smash(s, i)) { if (first) { first = false; tag(T('hintOrder'), 3500); } handleEvents(); }
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    L.tick(s, dt); handleEvents(); render(now);
+    if (running) requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    running = false; render(performance.now());
+    const prev = best(), sc = s.score, isNew = sc > prev;
+    if (isNew) J.save(daily ? 'dbest:' + todayStr() : 'best', sc);
+    $('eTitle').textContent = T('endTitle'); $('eScore').textContent = T('endScore', sc);
+    $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
+    $('eSum').textContent = T('sumLine', s.smashes, s.bursts, s.lost);
+    $('eBig').textContent = T('bigLine', s.biggest);
+    J.sfx(isNew ? 'win' : 'lose');
+    $('endOv').hidden = false; fillTexts();
+  }
+
+  function begin(isDaily) {
+    daily = isDaily;
+    const seed = isDaily ? seedOf('piggy:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
+    s = L.newGame(P, seed); build();
+    $('startOv').hidden = true; $('endOv').hidden = true;
+    tag(T('hint'), 4000); $('info').textContent = '';
+    running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
+  }
+  $('goBtn').onclick = () => begin(false);
+  $('dailyBtn').onclick = () => begin(true);
+  $('againBtn').onclick = () => begin(false);
+  $('dAgainBtn').onclick = () => begin(true);
+  fillTexts();
+  s = L.newGame(P, 1); build(); render(0);
+})();

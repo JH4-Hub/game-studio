@@ -1,0 +1,18 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "rateMin": { "value": 2, "min": 1, "max": 6, "step": 0.5, "tune": true, "desc": "통이 불어나는 가장 느린 속도(동전/초)" },
+    "rateMax": { "value": 4.5, "min": 2, "max": 10, "step": 0.5, "tune": true, "desc": "통이 불어나는 가장 빠른 속도(동전/초)" },
+    "limitMin": { "value": 22, "min": 10, "max": 60, "step": 1, "tune": true, "desc": "한도 선 가장 낮은 값" },
+    "limitMax": { "value": 40, "min": 15, "max": 80, "step": 1, "tune": true, "desc": "한도 선 가장 높은 값" },
+    "boostSec": { "value": 5, "min": 2, "max": 10, "step": 0.5, "tune": true, "desc": "이웃이 흥분(두 배)하는 시간(초)" },
+    "crackMult": { "value": 0.8, "min": 0.5, "max": 1, "step": 0.05, "tune": true, "desc": "터진 통 이웃의 한도 배수" }
+  },
+  "fixed": {
+    "duration": 90, "pigCount": 5, "startCoins": 3, "boostMult": 2,
+    "respawnSmash": 0.6, "respawnBurst": 1.4, "limitFloor": 10,
+    "curveBase": 0.4, "curveGain": 2.2, "goldAt": 45, "goldRate": 3, "goldLimit": 0.6, "goldValue": 2, "tripleBonus": 15
+  },
+  "targets": {},
+  "sim": { "runs": 300, "seed": 7 }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250">
+  <!-- 밤 배경의 흐릿한 동전 무늬 (눈에 덜 띄게 낮은 불투명도) -->
+  <g fill="#ffd166" stroke="#ffd166" stroke-width="2" opacity="0.1">
+    <circle cx="30" cy="40" r="12" fill="none"/>
+    <circle cx="150" cy="22" r="10" fill="none"/>
+    <circle cx="270" cy="36" r="13" fill="none"/>
+    <circle cx="372" cy="70" r="11" fill="none"/>
+    <circle cx="80" cy="110" r="9" fill="none"/>
+    <circle cx="210" cy="96" r="12" fill="none"/>
+    <circle cx="330" cy="140" r="10" fill="none"/>
+    <circle cx="26" cy="170" r="11" fill="none"/>
+    <circle cx="180" cy="180" r="9" fill="none"/>
+    <circle cx="300" cy="200" r="12" fill="none"/>
+  </g>
+  <g fill="#ffffff" opacity="0.18">
+    <circle cx="60" cy="150" r="1.6"/><circle cx="120" cy="60" r="1.2"/><circle cx="240" cy="150" r="1.6"/>
+    <circle cx="360" cy="230" r="1.2"/><circle cx="20" cy="120" r="1.2"/><circle cx="200" cy="30" r="1.4"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" width="120" height="96">
+  <!-- 배불뚝 저금통: 터지기 직전(위험). 빨갛게 달아오르고 땀방울 -->
+  <path d="M106 52 q11 -4 9 -13 q-2 -5 -6 -2" fill="none" stroke="#e04848" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="30,26 37,8 50,24" fill="#e04848" stroke="#0003" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="70,24 83,8 90,26" fill="#e04848" stroke="#0003" stroke-width="1.5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="54" rx="46" ry="36" fill="#ff6b6b" stroke="#6a0000" stroke-width="2"/>
+  <ellipse cx="38" cy="38" rx="11" ry="5" fill="#ffffff" opacity="0.25"/>
+  <rect x="48" y="22" width="24" height="5" rx="2.5" fill="#6b1a1a"/>
+  <rect x="32" y="82" width="14" height="10" rx="5" fill="#e04848"/>
+  <rect x="74" y="82" width="14" height="10" rx="5" fill="#e04848"/>
+  <ellipse cx="100" cy="58" rx="10" ry="8" fill="#e04848" stroke="#0003" stroke-width="1"/>
+  <circle cx="97" cy="57" r="1.6" fill="#6a0000"/>
+  <circle cx="103" cy="57" r="1.6" fill="#6a0000"/>
+  <ellipse cx="78" cy="58" rx="5" ry="3.5" fill="#ffb3b3" opacity="0.7"/>
+  <path d="M80 40 L88 44 M88 40 L80 44" stroke="#3a1a2a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M100 26 q5 8 0 11 q-5 -3 0 -11z" fill="#7fd3ff" stroke="#2a6f99" stroke-width="1"/>
+  <path d="M110 34 q3 5 0 7 q-3 -2 0 -7z" fill="#7fd3ff" stroke="#2a6f99" stroke-width="1"/>
+</svg>
