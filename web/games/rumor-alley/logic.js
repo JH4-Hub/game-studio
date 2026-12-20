@@ -22,9 +22,9 @@
 
   const COLORS = 6; // 지붕 색 번호 0~5 (이름·색깔은 화면 쪽에서)
 
-  // 레벨별 골목 모양: 집 수 n, 거짓말쟁이 수 k
+  // 레벨별 골목 모양: 집 수 n, 거짓말쟁이 수 k (첫 골목만 집 3채로 가볍게)
   function levelSpec(level) {
-    return { n: level <= 2 ? 4 : level <= 7 ? 5 : 6, k: level >= 5 ? 2 : 1 };
+    return { n: level <= 1 ? 3 : level <= 2 ? 4 : level <= 7 ? 5 : 6, k: level >= 5 ? 2 : 1 };
   }
 
   // 말 하나가 (거짓말쟁이 집합 L 아래서) 참인가. 지붕 색 같은 '눈에 보이는 것'은 L 과 무관.

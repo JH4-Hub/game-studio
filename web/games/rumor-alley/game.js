@@ -174,33 +174,42 @@
   function showProof() {
     const pre = alley.querySelector('#pre'); if (pre) pre.innerHTML = '';
     locked = true; // 시간은 멈춤 (phase==='proof')
-    const ok = L.proof(s), arcs = alley.querySelector('#arcs');
-    ok.forEach((v, i) => {
-      const sy = sayEl(i); sy.classList.add(v ? 'pt' : 'pf');
-      const mark = sy.querySelector('.vd'); if (!mark.firstChild) mark.textContent = v ? '✔' : '✘';
-      const st = s.puz.stmts[i], n = s.puz.colors.length;
-      let js = [];
-      if (st.t === 'xor') js = [st.j, st.m];
-      else if (st.t === 'true' || st.t === 'liar') js = [st.j];
-      else if (st.t === 'right' && i < n - 1) js = [i + 1];
-      else if (st.t === 'left' && i > 0) js = [i - 1];
-      else if (st.t === 'next') js = [i - 1, i + 1].filter((j) => j >= 0 && j < n);
-      if (js.length) {
-        const a = document.createElement('small'); a.className = 'aim';
-        a.textContent = T('aim', i + 1, js.map((j) => j + 1), v);
-        sy.children[1].appendChild(a);
-      }
-    });
+    const ok = L.proof(s), arcs = alley.querySelector('#arcs'), n = s.puz.colors.length;
+    const aims = (st, i) => {
+      if (st.t === 'xor') return [st.j, st.m];
+      if (st.t === 'true' || st.t === 'liar') return [st.j];
+      if (st.t === 'right' && i < n - 1) return [i + 1];
+      if (st.t === 'left' && i > 0) return [i - 1];
+      if (st.t === 'next') return [i - 1, i + 1].filter((j) => j >= 0 && j < n);
+      return [];
+    };
+    // 말풍선 순서대로 한 줄씩 (0.3초 간격): 해당 말풍선 강조 + 증명 선
     let d = 0;
-    s.puz.stmts.forEach((st, i) => {
-      const targets = st.t === 'xor' ? [st.j, st.m] : (st.t === 'true' || st.t === 'liar') ? [st.j] : [];
-      targets.forEach((j) => {
-        const x1 = houseX(i), x2 = houseX(j), mid = (x1 + x2) / 2, h = 30 + Math.abs(i - j) * 6;
-        const a = mk('path', { class: 'arc', d: `M${x1},50 Q${mid},${50 - h} ${x2},50`, stroke: ok[i] ? '#4ade80' : '#ff6b6b' }, arcs);
-        setTimeout(() => a.classList.add('on'), 120 + d * 160);
-        d++;
-      });
+    ok.forEach((v, i) => {
+      const st = s.puz.stmts[i], js = aims(st, i), sy = sayEl(i);
+      setTimeout(() => {
+        for (const c of $('says').children) c.classList.remove('hl');
+        sy.classList.add('hl', v ? 'pt' : 'pf');
+        const mark = sy.querySelector('.vd'); if (!mark.firstChild) mark.textContent = v ? '✔' : '✘';
+        if (js.length) {
+          const a = document.createElement('small'); a.className = 'aim';
+          a.textContent = T('aim', i + 1, js.map((j) => j + 1), v);
+          sy.children[1].appendChild(a);
+        }
+        js.forEach((j) => {
+          const x1 = houseX(i), x2 = houseX(j), mid = (x1 + x2) / 2;
+          // 서로 반대 방향(i→j, j→i)의 선이 겹치지 않게 아래·위 높이를 다르게
+          const h = 30 + Math.abs(i - j) * 6 + (i > j ? 4 : 0);
+          const arc = mk('path', { class: 'arc', d: `M${x1},50 Q${mid},${50 - h} ${x2},50`, stroke: v ? '#4ade80' : '#ff6b6b' }, arcs);
+          // 선 길이를 실제로 재서 그린다 (긴 선이 끝에서 잘리지 않게)
+          arc.style.setProperty('--len', Math.ceil(arc.getTotalLength()) + 2);
+          setTimeout(() => arc.classList.add('on'), 20);
+        });
+        J.sfx('tap');
+      }, 150 + d * 300);
+      d++;
     });
+    setTimeout(() => { for (const c of $('says').children) c.classList.remove('hl'); }, 150 + d * 300 + 300);
     tag(T('cleared', s.lastBonus, s.mult));
     if (s.streak === 3 && !s.over) { comboOn = true; J.pop(T('comboBig'), innerWidth / 2, innerHeight * 0.35, '#ffd166'); J.burst(innerWidth / 2, innerHeight * 0.35, '#ffd166', 24); }
     if (s.streak > 3) comboOn = true;
@@ -209,7 +218,7 @@
     setTimeout(() => {
       if (finalOver) { finish(); return; }
       $('nextBtn').hidden = false; locked = false; $('nextBtn').focus && 0;
-    }, 900 + d * 160);
+    }, 600 + d * 300);
   }
   $('nextBtn').onclick = () => {
     $('nextBtn').hidden = true; $('tag').textContent = '';
