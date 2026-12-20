@@ -38,7 +38,7 @@
 
   function fillTexts() {
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
-    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3'), T('rule4')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('nextBtn').textContent = T('nextBtn');
@@ -208,9 +208,13 @@
     };
     // 말풍선 순서대로 한 줄씩 (0.3초 간격): 해당 말풍선 강조 + 증명 선
     let d = 0;
+    const timers = [], steps = [];
+    const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
     ok.forEach((v, i) => {
       const st = s.puz.stmts[i], js = aims(st, i), sy = sayEl(i);
-      setTimeout(() => {
+      let ran = false;
+      const step = () => {
+        if (ran) return; ran = true;
         for (const c of $('says').children) c.classList.remove('hl');
         sy.classList.add('hl', v ? 'pt' : 'pf');
         const mark = sy.querySelector('.vd'); if (!mark.firstChild) mark.textContent = v ? '✔' : '✘';
@@ -229,10 +233,11 @@
           setTimeout(() => arc.classList.add('on'), 20);
         });
         J.sfx('tap');
-      }, 150 + d * 300);
+      };
+      steps.push(step); later(step, 150 + d * 300);
       d++;
     });
-    setTimeout(() => { for (const c of $('says').children) c.classList.remove('hl'); }, 150 + d * 300 + 300);
+    later(() => { for (const c of $('says').children) c.classList.remove('hl'); }, 150 + d * 300 + 300);
     tag(T('cleared', s.lastBonus, s.mult));
     if (!s.over && L.liarsRise(s.level)) {
       const y = innerHeight * 0.3;
@@ -243,11 +248,24 @@
     if (s.streak > 3) comboOn = true;
     J.sfx('win'); J.flash('#4ade80');
     const finalOver = s.over;
-    setTimeout(() => {
+    let done = false;
+    const ready = () => {
+      if (done) return; done = true; skipProof = null;
       if (finalOver) { finish(); return; }
-      $('nextBtn').hidden = false; locked = false; $('nextBtn').focus && 0;
-    }, 600 + d * 300);
+      $('nextBtn').hidden = false; locked = false;
+    };
+    later(ready, 600 + d * 300);
+    // 연출 중 화면을 탭하면 건너뛰기: 남은 선을 한꺼번에 그리고 바로 '다음 골목'
+    if (!finalOver) skipProof = () => {
+      if (done) return;
+      timers.forEach(clearTimeout);
+      steps.forEach((f) => f());
+      for (const c of $('says').children) c.classList.remove('hl');
+      ready();
+    };
   }
+  let skipProof = null;
+  document.addEventListener('pointerdown', () => { if (skipProof) skipProof(); });
   $('nextBtn').onclick = () => {
     $('nextBtn').hidden = true; $('tag').textContent = '';
     const before = s.time; sus.clear(); L.nextLevel(s);

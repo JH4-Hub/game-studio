@@ -7,7 +7,7 @@
 <meta name="description" content="집 주민들의 말풍선을 맞춰 보고 단 한 명뿐인 거짓말쟁이를 찾는 2~3분 추리 게임">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .hud .lv { font-size:17px; color:var(--a3); } .hud .hr { font-size:22px; color:var(--a1); letter-spacing:2px; } .hud .sc { font-size:18px; }
+  .hud .lv { font-size:18px; color:var(--a3); } .mutecard { padding:6px; } .hud .hr { font-size:22px; color:var(--a1); letter-spacing:2px; } .hud .sc { font-size:18px; }
   .tbar { height:12px; background:#0006; border-radius:8px; overflow:hidden; margin:4px 0 8px; }
   .tbar > i { display:block; height:100%; width:100%; background:var(--a2, #5aa9ff); transition:width .1s linear, background .3s; }
   .tbar.low > i { background:#ff6b6b; }
@@ -85,7 +85,7 @@
     <div class="info" id="info"></div>
     <div class="says" id="says"></div>
     <button class="btn wide a1" id="nextBtn" hidden></button>
-    <div class="card"><button class="btn ghost mutebtn" id="mute"></button></div>
+    <div class="card mutecard"><button class="btn ghost mutebtn" id="mute"></button></div>
     <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
   </div>
 </main>
