@@ -105,7 +105,7 @@
   // ── 한 판 진행 ──
   function newGame(P, seed) {
     const s = { P, seed, level: 1, hearts: P.hearts, time: P.startTime, score: 0, over: false, won: false,
-      levelsDone: 0, wrongTaps: 0, spent: 0, caught: [], innocent: [], lastBonus: 0, bestStreak: 0, streak: 0, phase: 'play' };
+      levelsDone: 0, mult: 1, lastGain: 0, wrongTaps: 0, spent: 0, caught: [], innocent: [], lastBonus: 0, bestStreak: 0, streak: 0, phase: 'play' };
     s.puz = genPuzzle(seed, 1);
     return s;
   }
@@ -130,7 +130,10 @@
   function clearLevel(s) {
     const quick = Math.max(0, Math.min(s.P.quickMax, Math.round((s.P.quickSec - s.spent) * s.P.quickRate)));
     s.lastBonus = quick;
-    s.score += s.P.levelScore + quick;
+    // 3골목 연속(틀린 탭 없이)으로 풀었으면 이번 골목 점수 2배
+    s.mult = s.streak >= 3 ? 2 : 1;
+    s.lastGain = (s.P.levelScore + quick) * s.mult;
+    s.score += s.lastGain;
     s.levelsDone++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak);
     // 이어 하기(11번째~): 골목마다 시간 보너스가 1초씩 줄어 최소 4초
     const add = s.levelsDone > s.P.maxLevels ? Math.max(4, s.P.addTime - (s.levelsDone - s.P.maxLevels)) : s.P.addTime;

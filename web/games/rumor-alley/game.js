@@ -8,7 +8,7 @@
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const cname = (c) => window.TEXT.ko.colors[c];
-  let P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
+  let comboOn = false, P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
 
   const dayNum = (str) => Math.floor(Date.parse(str + 'T00:00:00Z') / 86400000);
   // 오늘의 골목 연속 일수: 어제까지 이어졌으면 그대로 표시, 하루 건너뛰면 0
@@ -121,7 +121,7 @@
 
   function hud() {
     $('lvl').textContent = T('level', s.level);
-    $('score').textContent = s.score;
+    $('score').textContent = s.score + (s.streak >= 3 ? ' ' + T('comboChip') : '');
     $('hearts').textContent = '❤'.repeat(s.hearts) + '♡'.repeat(Math.max(0, P.hearts - s.hearts));
     const k = s.puz.k - s.caught.length;
     $('info').textContent = s.puz.k === 1 ? T('liarsOne') : (s.caught.length ? T('left', k) : T('liarsMany', s.puz.k));
@@ -155,6 +155,7 @@
       hud();
       if (s.phase === 'proof') showProof();
     } else {
+      if (comboOn) { comboOn = false; J.pop(T('comboLost'), x, y - 30, '#9ca3af'); }
       h.classList.add('innocent'); sy.classList.add('innocent');
       setMark(h, sy, 'innocent-badge.svg');
       J.sfx('error'); J.shake(sy); J.buzz(60); J.flash('#ff6b6b'); J.pop(T('wrong'), x, y, '#ff6b6b');
@@ -177,6 +178,18 @@
     ok.forEach((v, i) => {
       const sy = sayEl(i); sy.classList.add(v ? 'pt' : 'pf');
       const mark = sy.querySelector('.vd'); if (!mark.firstChild) mark.textContent = v ? '✔' : '✘';
+      const st = s.puz.stmts[i], n = s.puz.colors.length;
+      let js = [];
+      if (st.t === 'xor') js = [st.j, st.m];
+      else if (st.t === 'true' || st.t === 'liar') js = [st.j];
+      else if (st.t === 'right' && i < n - 1) js = [i + 1];
+      else if (st.t === 'left' && i > 0) js = [i - 1];
+      else if (st.t === 'next') js = [i - 1, i + 1].filter((j) => j >= 0 && j < n);
+      if (js.length) {
+        const a = document.createElement('small'); a.className = 'aim';
+        a.textContent = T('aim', i + 1, js.map((j) => j + 1), v);
+        sy.children[1].appendChild(a);
+      }
     });
     let d = 0;
     s.puz.stmts.forEach((st, i) => {
@@ -188,7 +201,9 @@
         d++;
       });
     });
-    tag(T('cleared', s.lastBonus));
+    tag(T('cleared', s.lastBonus, s.mult));
+    if (s.streak === 3 && !s.over) { comboOn = true; J.pop(T('comboBig'), innerWidth / 2, innerHeight * 0.35, '#ffd166'); J.burst(innerWidth / 2, innerHeight * 0.35, '#ffd166', 24); }
+    if (s.streak > 3) comboOn = true;
     J.sfx('win'); J.flash('#4ade80');
     const finalOver = s.over;
     setTimeout(() => {
@@ -245,7 +260,7 @@
     daily = isDaily;
     if (isDaily) markDaily();
     const seed = isDaily ? seedOf(todayStr()) : (Math.random() * 1e9) >>> 0;
-    s = L.newGame(P, seed);
+    s = L.newGame(P, seed); comboOn = false;
     $('startOv').hidden = true; $('endOv').hidden = true; $('nextBtn').hidden = true;
     drawAlley(); drawSays(); hud(); tag(T('tapHint'), 4000);
     running = true; locked = false; last = performance.now(); requestAnimationFrame(loop);
