@@ -287,6 +287,8 @@
     $('eLv').textContent = T('bestLv', Math.max(pl, s.levelsDone)) + (lvBest && s.levelsDone > 0 ? ' 🎉' : '');
     $('eBest').textContent = isBest && s.score > 0 ? T('newBest') : T('bestLine', Math.max(prev, s.score));
     $('dAgainBtn').hidden = !daily;
+    shareText = T('shareLine', s.score, s.levelsDone, daily ? streakNow() : 0);
+    $('copyBtn').textContent = T('copyBtn');
     setTimeout(() => { J.sfx(s.won ? 'win' : 'lose'); $('endOv').hidden = false; }, s.won ? 300 : 700);
   }
 
@@ -297,8 +299,9 @@
     const el = document.createElement('div'); el.className = 'finger'; el.innerHTML = '<span>👆</span>';
     el.style.cssText = 'position:fixed;font-size:30px;pointer-events:none;z-index:5;animation:fing 1.1s ease infinite';
     document.body.appendChild(el); finger = el;
-    const [x, y] = pos(sayEl(0)); el.style.left = (x + 40) + 'px'; el.style.top = (y + 4) + 'px';
-    setTimeout(clearFinger, 5000);
+    const [x, y] = pos(houseEl(0)); el.style.left = (x - 12) + 'px'; el.style.top = (y - 6) + 'px';
+    tag(T('fingerTip'), 3000);
+    setTimeout(clearFinger, 3000);
   }
   function clearFinger() { if (finger) { finger.remove(); finger = null; } }
 
@@ -324,6 +327,18 @@
     setTimeout(showFinger, 400);
     J.sfx('tap');
   }
+  let shareText = '';
+  $('copyBtn').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(shareText); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea'); ta.value = shareText; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch (e2) { ok = false; }
+    }
+    $('copyBtn').textContent = T(ok ? 'copied' : 'copyFail'); J.sfx('tap');
+    setTimeout(() => { $('copyBtn').textContent = T('copyBtn'); }, 1800);
+  };
   $('contBtn').onclick = () => {
     if (!L.continueRun(s)) return; sus.clear();
     $('endOv').hidden = true; $('tag').textContent = '';
