@@ -8,7 +8,7 @@
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   const cname = (c) => window.TEXT.ko.colors[c];
-  let comboOn = false, P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
+  let sus = new Set(), comboOn = false, P, s, daily = false, last = 0, running = false, locked = false, tagTimer = 0, finger = null;
 
   const dayNum = (str) => Math.floor(Date.parse(str + 'T00:00:00Z') / 86400000);
   // 오늘의 골목 연속 일수: 어제까지 이어졌으면 그대로 표시, 하루 건너뛰면 0
@@ -84,9 +84,31 @@
       mk('text', { class: 'num', x, y: 143 }, g).textContent = i + 1;
       mk('image', { class: 'mark', x: x - 12, y: 26, width: 24, height: 24 }, g); // 판정 배지 (tap 뒤 href 를 넣음)
       mk('rect', { x: x - 30, y: 40, width: 60, height: 106, fill: 'transparent' }, g);
-      g.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(i); });
+      press(g, i);
+      if (sus.has(i)) g.classList.add('sus');
     });
     drawPreview();
+  }
+  // 짧게 누르면 탭(판정), 길게(0.45초) 누르면 '의심' 표시 토글 (판정 없음)
+  function press(el, i) {
+    let t = 0, long = false;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); long = false; clearTimeout(t);
+      t = setTimeout(() => { long = true; toggleSus(i); }, 450);
+    });
+    const end = (fire) => { clearTimeout(t); if (fire && !long) onTap(i); };
+    el.addEventListener('pointerup', () => end(true));
+    el.addEventListener('pointerleave', () => end(false));
+    el.addEventListener('pointercancel', () => end(false));
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  function toggleSus(i) {
+    if (!running || locked || s.caught.indexOf(i) >= 0 || s.innocent.indexOf(i) >= 0) return;
+    clearFinger();
+    const on = !sus.has(i); on ? sus.add(i) : sus.delete(i);
+    houseEl(i).classList.toggle('sus', on); sayEl(i).classList.toggle('sus', on);
+    J.buzz(20); J.sfx('tap');
+    if (on) { const [x, y] = pos(houseEl(i)); J.pop(T('suspect'), x, y, '#facc15'); }
   }
   // 탭 전 미리보기: 말풍선이 가리키는 집을 얇은 선으로 (참·거짓은 숨김)
   function drawPreview() {
@@ -114,7 +136,8 @@
     s.puz.stmts.forEach((st, i) => {
       const b = document.createElement('button'); b.className = 'say'; b.type = 'button';
       b.innerHTML = `<span class="who" style="background:${HEX[s.puz.colors[i]]}">${i + 1}</span><span>${sayHtml(st, s.puz)}</span><span class="vd"></span>`;
-      b.onpointerdown = (e) => { e.preventDefault(); onTap(i); };
+      press(b, i);
+      if (sus.has(i)) b.classList.add('sus');
       box.appendChild(b);
     });
   }
@@ -128,7 +151,7 @@
     tbar();
   }
   function tbar() {
-    const f = Math.max(0, s.time / P.timeCap);
+    const f = Math.min(1, Math.max(0, s.time / P.timeCap));
     $('tfill').style.width = (f * 100) + '%';
     $('tbar').classList.toggle('low', s.time < 10);
   }
@@ -211,6 +234,11 @@
     });
     setTimeout(() => { for (const c of $('says').children) c.classList.remove('hl'); }, 150 + d * 300 + 300);
     tag(T('cleared', s.lastBonus, s.mult));
+    if (!s.over && L.liarsRise(s.level)) {
+      const y = innerHeight * 0.3;
+      J.pop(T('twoLiars'), innerWidth / 2, y, '#ff6b6b'); J.burst(innerWidth / 2, y, '#ff6b6b', 20);
+      tag(T('twoLiarsSub'));
+    } else
     if (s.streak === 3 && !s.over) { comboOn = true; J.pop(T('comboBig'), innerWidth / 2, innerHeight * 0.35, '#ffd166'); J.burst(innerWidth / 2, innerHeight * 0.35, '#ffd166', 24); }
     if (s.streak > 3) comboOn = true;
     J.sfx('win'); J.flash('#4ade80');
@@ -222,7 +250,9 @@
   }
   $('nextBtn').onclick = () => {
     $('nextBtn').hidden = true; $('tag').textContent = '';
-    L.nextLevel(s); drawAlley(); drawSays(); hud(); J.sfx('tap');
+    const before = s.time; sus.clear(); L.nextLevel(s);
+    if (s.time > before) J.pop(T('twoLiarsBonus'), innerWidth / 2, innerHeight * 0.2, '#4ade80');
+    drawAlley(); drawSays(); hud(); J.sfx('tap');
   };
 
   function finish() {
@@ -269,15 +299,15 @@
     daily = isDaily;
     if (isDaily) markDaily();
     const seed = isDaily ? seedOf(todayStr()) : (Math.random() * 1e9) >>> 0;
-    s = L.newGame(P, seed); comboOn = false;
+    s = L.newGame(P, seed); comboOn = false; sus.clear();
     $('startOv').hidden = true; $('endOv').hidden = true; $('nextBtn').hidden = true;
-    drawAlley(); drawSays(); hud(); tag(T('tapHint'), 4000);
+    drawAlley(); drawSays(); hud(); tag(T('tapHint') + ' · ' + T('suspectHint'), 5000);
     running = true; locked = false; last = performance.now(); requestAnimationFrame(loop);
     setTimeout(showFinger, 400);
     J.sfx('tap');
   }
   $('contBtn').onclick = () => {
-    if (!L.continueRun(s)) return;
+    if (!L.continueRun(s)) return; sus.clear();
     $('endOv').hidden = true; $('tag').textContent = '';
     drawAlley(); drawSays(); hud(); running = true; locked = false; last = performance.now(); requestAnimationFrame(loop); J.sfx('tap');
   };

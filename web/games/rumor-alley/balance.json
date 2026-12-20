@@ -7,6 +7,6 @@
     "quickSec": { "value": 20, "min": 8, "max": 40, "step": 1, "tune": true, "desc": "이 시간 안에 풀면 빠른 보너스(초)" },
     "quickRate": { "value": 2.5, "min": 1, "max": 5, "step": 0.5, "tune": true, "desc": "빨리 푼 1초당 보너스 점수" }
   },
-  "fixed": { "hearts": 3, "maxLevels": 10, "levelScore": 100, "quickMax": 50, "heartScore": 20 },
+  "fixed": { "hearts": 3, "maxLevels": 10, "levelScore": 100, "quickMax": 50, "heartScore": 20, "twoLiarBonus": 8 },
   "targets": {}
 }

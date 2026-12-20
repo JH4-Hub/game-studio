@@ -145,6 +145,8 @@
   }
   function nextLevel(s) {
     s.level++; s.puz = genPuzzle(s.seed, s.level);
+    // 거짓말쟁이가 처음 늘어나는 골목: 시작 시간 +보너스
+    if (levelSpec(s.level).k > levelSpec(s.level - 1).k) s.time += s.P.twoLiarBonus || 0;
     s.caught = []; s.innocent = []; s.spent = 0; s.phase = 'play';
   }
   // 10골목 완주 뒤 이어 하기: 집 6채·거짓말쟁이 2명 유지, 다음 골목부터
@@ -156,5 +158,8 @@
   // 정답 뒤 '왜 그런지': 각 집 말이 참이었나
   function proof(s) { return s.puz.stmts.map((st, i) => evalStmt(s.puz, st, i, s.puz.liars)); }
 
-  return { makeRng, paramsFrom, levelSpec, evalStmt, solutions, genPuzzle, newGame, tick, tap, nextLevel, continueRun, proof, COLORS };
+  // 다음 골목에서 거짓말쟁이가 늘어나나 (예고용)
+  function liarsRise(level) { return levelSpec(level + 1).k > levelSpec(level).k; }
+
+  return { liarsRise, makeRng, paramsFrom, levelSpec, evalStmt, solutions, genPuzzle, newGame, tick, tap, nextLevel, continueRun, proof, COLORS };
 });

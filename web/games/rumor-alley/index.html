@@ -21,7 +21,7 @@
   #alley .house.caught .body { animation:hop .6s ease; } @keyframes hop { 30%{transform:translateY(-10px)} 60%{transform:translateY(0)} 80%{transform:translateY(-4px)} }
   #alley .house .body { transform-box:fill-box; }
   #alley .house.innocent .body { opacity:.55; }
-  #alley .mark { pointer-events:none; opacity:0; transform-box:fill-box; transform-origin:center; }
+  #alley .mark { pointer-events:none; opacity:0; transform-box:fill-box; transform-origin:center; filter:drop-shadow(0 2px 2px #0009); }
   #alley .mark.on { opacity:1; animation:badge .45s cubic-bezier(.3,1.6,.5,1); }
   @keyframes badge { from { transform:scale(.2); } to { transform:scale(1); } }
   #alley .pre { fill:none; stroke-width:.9; opacity:.55; stroke-linecap:round; }
@@ -35,13 +35,15 @@
   #tag.why { margin:4px 8px 0; padding:6px 10px; border:2px solid #ff6b6b; border-radius:14px; background:#2a0f2ee6; color:#ffe3e3; font-size:15px; font-weight:800; }
   .say .cd { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:2px; border:1px solid #0004; }
   .say.caught { background:#ffd9d9; box-shadow:0 4px 0 #e08a8a; } .say.innocent { background:#d9d4ec; color:#6d6690; box-shadow:0 4px 0 #b3abd3; cursor:default; }
+  #alley .house.sus .body rect:first-child { stroke:#facc15; stroke-width:4; } #alley .house.sus .num { fill:#facc15; }
+  .say.sus { outline:3px dashed #facc15; outline-offset:-1px; }
   .say.hl { transform:scale(1.03); filter:brightness(1.08); }
   .say.pt { outline:3px solid #4ade80; } .say.pf { outline:3px solid #ff6b6b; }
   .say .aim { display:block; font-size:13px; font-weight:900; color:#5b5380; margin-top:1px; }
   html.land .say .aim { font-size:12px; margin-top:0; }
   .sc.combo, #score.combo { color:#ffd166; text-shadow:0 0 8px #ff9f1c; }
   .say .vd { flex:none; font-size:18px; margin-left:auto; }
-  .info { text-align:center; font-weight:800; color:var(--a3); font-size:14px; }
+  .info { text-align:center; font-weight:800; color:var(--a3); font-size:15px; }
   .mutebtn { min-height:40px; padding:6px 12px; width:100%; }
   @keyframes fing { 0%,100%{transform:translateY(6px);opacity:.2} 40%,70%{transform:translateY(0);opacity:1} }
   #nextBtn[hidden] { display:none; }
