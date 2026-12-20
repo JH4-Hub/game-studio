@@ -21,7 +21,7 @@
   const P = Object.assign({}, BAL.params, BAL.fixed);
   const SCALE = 46;           // 통 눈금: 이 동전 수가 튜브 맨 위
   const TUBE_Y = 24, TUBE_H = 150, SLOT = 80;
-  let s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [];
+  let finger = null, fingerI = 2, s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [];
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -59,9 +59,16 @@
       const img = mk('image', { class: 'pigimg', href: 'art/pig.svg', x: cx - 33, y: -30, width: 66, height: 52.8 }, body);
       const cnt = mk('text', { class: 'cnt', x: cx, y: 9 }, body);
       const lbl = mk('text', { class: 'lbl', x: cx, y: 198 }, g);
-      slots.push({ g, cx, fill, lim, body, img, src: 'art/pig.svg', cnt, lbl, shown: -1 });
+      const bst = mk('text', { class: 'bst', x: cx, y: 16 }, g);
+      slots.push({ g, cx, fill, lim, body, img, src: 'art/pig.svg', cnt, lbl, bst, shown: -1 });
       g.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(i); });
     }
+  }
+  function addFinger() {
+    finger = mk('text', { class: 'finger', x: 0, y: 0, 'font-size': 38, 'text-anchor': 'middle' }, farm);
+    finger.textContent = '👆'; finger.style.pointerEvents = 'none';
+    finger.style.display = J.load('seen', 0) ? 'none' : '';
+    if (J.load('seen', 0)) finger = null; else J.save('seen', 1);
   }
   const slotXY = (i) => { const r = farm.getBoundingClientRect(), k = r.width / 400; return [r.left + slots[i].cx * k, r.top + 120 * k]; };
 
@@ -72,7 +79,7 @@
       o.g.classList.toggle('gold', gold);
       o.body.style.display = '';
       const by = 212;
-      const sc = empty ? 0.2 : 0.8 + 0.3 * d;
+      const sc = empty ? 0.2 : 0.8 + 0.2 * d;   // 위험할 때도 옆 통과 겹치지 않게 키움을 줄임
       const wob = d > 0.75 ? Math.sin(now / 35 + i) * (d - 0.7) * 14 : 0;
       o.body.setAttribute('transform', `translate(${wob},${by}) scale(${sc}) translate(0,0)`);
       const src = gold ? 'art/pig-gold.svg' : d > 0.8 ? 'art/pig-hot.svg' : pig.boost > 0 ? 'art/pig-boost.svg' : 'art/pig.svg';
@@ -85,7 +92,16 @@
       const n = empty ? '' : String(Math.floor(pig.coins));
       if (o.shown !== n) { o.cnt.textContent = n; o.shown = n; }
       o.lbl.textContent = empty ? '' : pig.boost > 0 ? `🔥${pig.boost.toFixed(0)}초` : gold ? '황금!' : '';
+      const bi = empty ? Infinity : L.burstIn(s, pig, 5);
+      const bs = bi <= 5 ? T('burstIn', Math.ceil(bi)) : '';
+      if (o.bstShown !== bs) { o.bst.textContent = bs; o.bstShown = bs; }
+      o.bst.classList.toggle('near', bi <= 2);
     });
+    if (finger) {
+      const show = running && s.t < 3 && s.smashes === 0;
+      finger.style.display = show ? '' : 'none';
+      if (show) finger.setAttribute('transform', `translate(${slots[fingerI].cx},${130 + Math.sin(now / 150) * 6})`);
+    }
     $('score').textContent = `🪙 ${T('vault')} ${s.score}`;
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     $('time').textContent = T('timeLeft', left);
@@ -116,6 +132,7 @@
 
   function onTap(i) {
     if (!running) return;
+    if (finger) { J.save('seen', 1); finger = null; farm.querySelectorAll('.finger').forEach((e) => e.remove()); }
     if (L.smash(s, i)) { if (first) { first = false; tag(T('hintOrder'), 3500); } handleEvents(); }
   }
 
@@ -141,7 +158,7 @@
   function begin(isDaily) {
     daily = isDaily;
     const seed = isDaily ? seedOf('piggy:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newGame(P, seed); build();
+    s = L.newGame(P, seed); build(); addFinger();
     $('startOv').hidden = true; $('endOv').hidden = true;
     tag(T('hint'), 4000); $('info').textContent = '';
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
@@ -151,5 +168,5 @@
   $('againBtn').onclick = () => begin(false);
   $('dAgainBtn').onclick = () => begin(true);
   fillTexts();
-  s = L.newGame(P, 1); build(); render(0);
+  finger = null; s = L.newGame(P, 1); build(); render(0);
 })();

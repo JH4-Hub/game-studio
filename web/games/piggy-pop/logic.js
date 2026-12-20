@@ -48,6 +48,18 @@
   // 터지기까지 남은 초 (예측용)
   const timeToBurst = (s, pig) => (pig.respawn > 0 ? Infinity : (pig.limit - pig.coins) / speedOf(s, pig));
 
+  // 가속까지 반영한 터지기까지 남은 초 (0.1초씩 앞서 계산, maxT 넘으면 Infinity)
+  function burstIn(s, pig, maxT) {
+    if (pig.respawn > 0) return Infinity;
+    let c = pig.coins, b = pig.boost;
+    for (let t = 0; t < maxT; t += 0.1) {
+      c += pig.rate * (s.P.curveBase + s.P.curveGain * c / pig.limit) * (b > 0 ? s.P.boostMult : 1) * 0.1;
+      b = Math.max(0, b - 0.1);
+      if (c >= pig.limit) return t + 0.1;
+    }
+    return Infinity;
+  }
+
   function respawnPig(s, i, delay) {
     const old = s.pigs[i];
     const np = newPig(s.P, s.rng, false);
@@ -119,5 +131,5 @@
   // 위험도 0~1 (한도에 가까울수록 1) — 떨림 연출용
   const danger = (s, pig) => (pig.respawn > 0 ? 0 : Math.max(0, Math.min(1, pig.coins / pig.limit)));
 
-  return { makeRng, paramsFrom, newGame, newPig, tick, smash, burst, danger, speedOf, timeToBurst, nbrs };
+  return { makeRng, paramsFrom, newGame, newPig, tick, smash, burst, danger, speedOf, timeToBurst, burstIn, nbrs };
 });
