@@ -20,12 +20,15 @@
   #farm .bst.near { fill:#ff6b6b; }
   #farm .lbl { font-size:13px; font-weight:800; fill:#ffd7d7; text-anchor:middle; pointer-events:none; }
   #farm .gold .cnt { fill:#5a3a00; }
+  .zone-play { position:relative; }
+  #big { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:34px; font-weight:900; color:#ffe9a0; text-shadow:0 3px 0 #5a3a00, 0 0 18px #ffd166; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
+  #big.on { opacity:1; transform:scale(1); }
   #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
   .info { text-align:center; font-size:14px; color:var(--dim, #a79fc4); margin:6px 0; }
   .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }
-  html.land #farm { max-width:560px; } html.land .howto p { max-height:120px; overflow:auto; }
+  html.land #farm { max-width:440px; } html.land .howto p { max-height:120px; overflow:auto; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -50,7 +53,8 @@
   <div class="zone-play">
     <div class="hud"><span class="vt" id="score"></span><span class="tm" id="time"></span></div>
     <div class="tbar" id="tbar"><i id="tfill"></i></div>
-    <svg id="farm" viewBox="0 0 400 250"></svg>
+    <svg id="farm" viewBox="0 0 400 380"></svg>
+    <div id="big"></div>
   </div>
   <div class="zone-side side">
     <div id="tag"></div>

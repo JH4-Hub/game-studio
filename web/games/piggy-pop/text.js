@@ -15,6 +15,7 @@ window.TEXT = { ko: {
   vault: '금고',
   timeLeft: (n) => `${n}초`,
   gold: '황금 통 등장!',
+  goldSoon: '✨ 5초 뒤 황금 통!',
   triple: '삼연깨기!',
   burstPop: (n) => `펑! -${n}`,
   crackPop: '금이 갔어요',
