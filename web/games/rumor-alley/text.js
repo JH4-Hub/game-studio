@@ -46,6 +46,8 @@ window.TEXT = { ko: {
   twoLiarsSub: '다음 골목은 거짓말쟁이가 두 명이에요 (시간 +8초)',
   twoLiarsBonus: '+8초',
   suspect: '🤔 의심',
+  stamp: '✔ 진실 도장 (탭하면 지움)',
+  shareChallenge: '같은 날 같은 골목, 너도 풀어 봐!',
   suspectHint: '집이나 말풍선을 길게 누르면 ‘의심’ 표시 (탭 판정 없음)',
   fingerTip: '👆 이 말부터 맞춰 보세요',
   copyBtn: '📋 결과 한 줄 복사',

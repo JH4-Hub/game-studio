@@ -36,6 +36,6 @@
     <rect x="404" y="108" width="5" height="5" rx="1"/>
   </g>
   <!-- 골목 가로등 불빛 -->
-  <circle cx="210" cy="14" r="46" fill="#ffd166" opacity=".07"/>
-  <circle cx="210" cy="14" r="18" fill="#ffd166" opacity=".08"/>
+  <circle cx="210" cy="40" r="36" fill="#ffd166" opacity=".07"/>
+  <circle cx="210" cy="40" r="16" fill="#ffd166" opacity=".08"/>
 </svg>

@@ -3,7 +3,7 @@
   <circle cx="24" cy="24" r="22" fill="#ffd166" stroke="#7a4a00" stroke-width="2"/>
   <circle cx="24" cy="24" r="17" fill="none" stroke="#fff1b8" stroke-width="1.2" opacity=".7"/>
   <!-- 긴 코 (뻗어 나온 모양) -->
-  <path d="M22 25 L44 21 L22 30 Z" fill="#f39a4a" stroke="#7a3a00" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M20 22 Q32 21 40 19.5 Q45 22.5 40 25.5 Q32 27.5 20 28 Z" fill="#f39a4a" stroke="#7a3a00" stroke-width="1.3" stroke-linejoin="round"/>
   <!-- 실눈 (수상한 눈) -->
   <path d="M11 19 q3.5 -3 7 0" fill="none" stroke="#3a1a00" stroke-width="2" stroke-linecap="round"/>
   <path d="M25 17 q3.5 -3 7 0" fill="none" stroke="#3a1a00" stroke-width="2" stroke-linecap="round"/>

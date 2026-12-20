@@ -168,6 +168,8 @@
   function onTap(i) {
     if (!running || locked) return;
     clearFinger();
+    // 이미 틀린 집: 다시 탭하면 '진실' 도장을 지움/다시 찍음 (판정 없음)
+    if (s.innocent.indexOf(i) >= 0) { const st = sayEl(i).querySelector('.stamp'); if (st) { st.hidden = !st.hidden; J.sfx('tap'); } return; }
     const r = L.tap(s, i);
     if (r === 'ignored') return;
     const h = houseEl(i), sy = sayEl(i), [x, y] = pos(h);
@@ -184,6 +186,8 @@
       J.sfx('error'); J.shake(sy); J.buzz(60); J.flash('#ff6b6b'); J.pop(T('wrong'), x, y, '#ff6b6b');
       // 틀린 집의 말은 항상 진실: 초록 테두리로 표시 + 빨간 상자 안내 (3초)
       sy.classList.add('pt');
+      const stamp = document.createElement('small'); stamp.className = 'stamp'; stamp.textContent = T('stamp');
+      sy.children[1].appendChild(stamp);
       clearTimeout(tagTimer);
       $('tag').innerHTML = T('wrongWhy', i + 1, sayHtml(s.puz.stmts[i], s.puz));
       $('tag').classList.add('why');
@@ -287,7 +291,7 @@
     $('eLv').textContent = T('bestLv', Math.max(pl, s.levelsDone)) + (lvBest && s.levelsDone > 0 ? ' 🎉' : '');
     $('eBest').textContent = isBest && s.score > 0 ? T('newBest') : T('bestLine', Math.max(prev, s.score));
     $('dAgainBtn').hidden = !daily;
-    shareText = T('shareLine', s.score, s.levelsDone, daily ? streakNow() : 0);
+    shareText = T('shareLine', s.score, s.levelsDone, daily ? streakNow() : 0) + (daily ? '\n' + T('shareChallenge') : '');
     $('copyBtn').textContent = T('copyBtn');
     setTimeout(() => { J.sfx(s.won ? 'win' : 'lose'); $('endOv').hidden = false; }, s.won ? 300 : 700);
   }
