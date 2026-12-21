@@ -22,6 +22,7 @@ window.TEXT = { ko: {
   excitedPop: (n) => `🔥 흥분 보너스 +${n}`,
   missedTag: (n) => `펑! 그때 깼다면 +${n}`,
   crackPop: '금이 갔어요',
+  fairChip: (n) => `🎪 장날 1.5배 · ${n}초`,
   excitePop: '흥분!',
   endTitle: '시간 끝!',
   endScore: (n) => `${n}점`,

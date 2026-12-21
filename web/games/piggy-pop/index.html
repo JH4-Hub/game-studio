@@ -25,7 +25,8 @@
   #big { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:34px; font-weight:900; color:#ffe9a0; text-shadow:0 3px 0 #5a3a00, 0 0 18px #ffd166; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
   #big.on { opacity:1; transform:scale(1); }
   #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
-  .info { text-align:center; font-size:14px; color:var(--dim, #a79fc4); margin:6px 0; }
+  .info { text-align:center; font-size:14px; color:var(--dim, #a79fc4); margin:6px 0; min-height:22px; }
+  .info:not(:empty) { font-size:17px; font-weight:900; color:var(--a3); }
   .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }

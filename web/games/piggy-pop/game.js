@@ -92,7 +92,7 @@
       o.lim.setAttribute('y1', ly); o.lim.setAttribute('y2', ly);
       const n = empty ? '' : String(Math.floor(pig.coins));
       if (o.shown !== n) { o.cnt.textContent = n; o.shown = n; }
-      o.lbl.textContent = empty ? '' : pig.boost > 0 ? `🔥${pig.boost.toFixed(0)}초` : gold ? '황금!' : '';
+      o.lbl.textContent = empty ? '' : pig.boost > 0 ? `🔥+20% ${pig.boost.toFixed(0)}초` : gold ? '황금!' : '';
       const bi = empty ? Infinity : L.burstIn(s, pig, 5);
       const bs = bi <= 5 ? T('burstIn', Math.ceil(bi)) : '';
       if (o.bstShown !== bs) { o.bst.textContent = bs; o.bstShown = bs; }
@@ -110,6 +110,8 @@
     $('chain').textContent = st > 0 ? (hot ? T('chainHot', st) : T('chain', st)) : '';
     $('chain').classList.toggle('hot', hot);
     if (st !== shownStreak) { shownStreak = st; if (hot) tag(T('chainHint'), 1600); }
+    const fo = running && L.fairOn(s, s.t);
+    $('info').textContent = fo ? T('fairChip', Math.ceil(P.fairAt + P.fairSec - s.t)) : '';
     $('score').textContent = `🪙 ${T('vault')} ${s.score}`;
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     $('time').textContent = T('timeLeft', left);
