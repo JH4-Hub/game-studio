@@ -22,7 +22,7 @@
   const SCALE = 46;           // 통 눈금: 이 동전 수가 튜브 맨 위
   const TUBE_Y = 24, TUBE_H = 290, SLOT = 80, VH = 380;   // 0.4: 튜브·판을 키워 아래 빈 띠를 줄임
   const FLOOR_Y = TUBE_Y + TUBE_H + 10, PIG_Y = FLOOR_Y + 24, LBL_Y = FLOOR_Y + 4;
-  let warned = false, bigTimer = 0, finger = null, fingerI = 2, s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [];
+  let warned = false, bigTimer = 0, finger = null, fingerI = 2, s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [], shownStreak = 0;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -35,7 +35,7 @@
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
-    $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('copyBtn').textContent = T('copy'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
     syncMute();
@@ -106,6 +106,10 @@
       finger.style.display = show ? '' : 'none';
       if (show) finger.setAttribute('transform', `translate(${slots[fingerI].cx},${170 + Math.sin(now / 150) * 6})`);
     }
+    const st = s.streak, hot = st > 0 && st % 3 === 2;
+    $('chain').textContent = st > 0 ? (hot ? T('chainHot', st) : T('chain', st)) : '';
+    $('chain').classList.toggle('hot', hot);
+    if (st !== shownStreak) { shownStreak = st; if (hot) tag(T('chainHint'), 1600); }
     $('score').textContent = `🪙 ${T('vault')} ${s.score}`;
     const left = Math.max(0, Math.ceil(P.duration - s.t));
     $('time').textContent = T('timeLeft', left);
@@ -171,6 +175,11 @@
     tag(T('hint'), 4000); $('info').textContent = '';
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
   }
+  $('copyBtn').onclick = () => {
+    const txt = T('copyLine', s.score, s.smashes, s.tripleCount, daily ? todayStr() : '');
+    const ok = () => { $('copyBtn').textContent = T('copied'); setTimeout(() => { $('copyBtn').textContent = T('copy'); }, 1500); };
+    try { navigator.clipboard.writeText(txt).then(ok, ok); } catch (e) { ok(); }
+  };
   $('goBtn').onclick = () => begin(false);
   $('dailyBtn').onclick = () => begin(true);
   $('againBtn').onclick = () => begin(false);

@@ -7,7 +7,7 @@
 <meta name="description" content="불어나는 저금통을 터지기 직전에 깨서 금고에 채우는 90초 욕심 조절 게임">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .hud .vt { font-size:20px; color:var(--a3); } .hud .tm { font-size:18px; } .mutecard { padding:6px; }
+  .hud .vt { font-size:20px; color:var(--a3); } .hud .tm { font-size:20px; } .mutecard { padding:6px; } .chain { font-size:20px; font-weight:900; color:var(--a2,#ffd166); white-space:nowrap; } .chain.hot { color:#7dffb0; }
   .tbar { height:10px; background:#0006; border-radius:8px; overflow:hidden; margin:4px 0 8px; }
   .tbar > i { display:block; height:100%; width:100%; background:var(--a2, #5aa9ff); transition:width .1s linear; }
   .tbar.low > i { background:#ff6b6b; }
@@ -45,13 +45,14 @@
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
     <p id="eNew" style="font-weight:900"></p><p id="eSum" style="font-size:14px"></p><p id="eBig" style="font-size:14px"></p>
+    <button class="btn wide" id="copyBtn"></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
   </div>
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="vt" id="score"></span><span class="tm" id="time"></span></div>
+    <div class="hud"><span class="vt" id="score"></span><span class="chain" id="chain"></span><span class="tm" id="time"></span></div>
     <div class="tbar" id="tbar"><i id="tfill"></i></div>
     <svg id="farm" viewBox="0 0 400 380"></svg>
     <div id="big"></div>
