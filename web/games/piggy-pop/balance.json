@@ -11,7 +11,7 @@
   "fixed": {
     "duration": 90, "pigCount": 5, "startCoins": 3, "boostMult": 2,
     "respawnSmash": 0.6, "respawnBurst": 1.4, "limitFloor": 10,
-    "curveBase": 0.4, "curveGain": 2.2, "goldAt": 45, "fairAt": 30, "fairSec": 10, "fairMult": 1.5, "goldRate": 3, "goldLimit": 0.6, "goldValue": 2, "tripleBonus": 15
+    "curveBase": 0.4, "curveGain": 2.2, "goldAt": 45, "fairAt": 30, "fairSec": 10, "fairMult": 1.5, "goldRate": 3, "goldLimit": 0.6, "goldValue": 2, "tripleBonus": 15, "excitedBonus": 0.2
   },
   "targets": {},
   "sim": { "runs": 300, "seed": 7 }

@@ -16,7 +16,7 @@
     params: { rateMin: 2, rateMax: 4.5, limitMin: 22, limitMax: 40, boostSec: 5, crackMult: 0.8 },
     fixed: { duration: 90, pigCount: 5, startCoins: 3, boostMult: 2, respawnSmash: 0.6, respawnBurst: 1.4, limitFloor: 10,
              curveBase: 0.4, curveGain: 2.2,
-             fairAt: 30, fairSec: 10, fairMult: 1.5, goldAt: 45, goldRate: 3, goldLimit: 0.6, goldValue: 2, tripleBonus: 15 },
+             fairAt: 30, fairSec: 10, fairMult: 1.5, goldAt: 45, goldRate: 3, goldLimit: 0.6, goldValue: 2, tripleBonus: 15, excitedBonus: 0.2 },
   };
   const P = Object.assign({}, BAL.params, BAL.fixed);
   const SCALE = 46;           // 통 눈금: 이 동전 수가 튜브 맨 위
@@ -127,9 +127,10 @@
       if (e.type === 'smash') {
         J.pop('+' + e.gain, x, y, e.gold ? '#ffe9a0' : '#ffd166'); J.burst(x, y, '#ffd166', e.gold ? 26 : 16);
         J.sfx('coin'); J.buzz(12); J.shake(farm);
+        if (e.excited) J.pop(T('excitedPop', e.extra), x, y - 30, '#ff9f43');
         if (e.triple) { J.pop(T('triple') + ' +' + e.bonus, undefined, undefined, '#7dffb0'); J.sfx('up'); J.flash('#ffffff33'); }
       } else if (e.type === 'burst') {
-        J.pop(T('burstPop', e.lost), x, y, '#ff6b6b'); J.burst(x, y, '#ff6b6b', 22); J.sfx('hit'); J.buzz(60); J.shake(farm); J.flash('#ff4d4d44');
+        J.pop(T('burstPop', e.lost), x, y, '#ff6b6b'); if (e.missed > 0) tag(T('missedTag', e.missed), 2500); J.burst(x, y, '#ff6b6b', 22); J.sfx('hit'); J.buzz(60); J.shake(farm); J.flash('#ff4d4d44');
       } else if (e.type === 'crack') {
         J.pop(T('crackPop'), x, y, '#ffb3b3');
       } else if (e.type === 'excite') {

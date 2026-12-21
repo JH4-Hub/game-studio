@@ -103,7 +103,7 @@
   function burst(s, i) {
     const P = s.P, pig = s.pigs[i];
     s.lost += Math.floor(pig.coins); s.bursts++; s.streak = 0;
-    s.events.push({ type: 'burst', i, lost: Math.floor(pig.coins) });
+    s.events.push({ type: 'burst', i, lost: Math.floor(pig.coins), missed: Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1) + (pig.boost > 0 ? Math.floor(Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1) * P.excitedBonus) : 0) });
     for (const j of nbrs(s, i)) {
       const n = s.pigs[j]; if (n.respawn > 0) continue;
       n.limit = Math.max(P.limitFloor, Math.round(n.limit * P.crackMult)); n.cracked++;
@@ -117,10 +117,13 @@
     if (s.over) return false;
     const P = s.P, pig = s.pigs[i];
     if (!pig || pig.respawn > 0) return false;
-    const gain = Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1);
-    s.score += gain; s.smashes++; s.biggest = Math.max(s.biggest, gain);
+    const base = Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1);
+    // 흥분(두 배) 중인 통을 깨면 값의 +20% 보너스
+    const excited = pig.boost > 0, extra = excited ? Math.floor(base * P.excitedBonus) : 0;
+    const gain = base + extra;
+    s.score += gain; s.excitedSmashes = (s.excitedSmashes || 0) + (excited ? 1 : 0); s.smashes++; s.biggest = Math.max(s.biggest, gain);
     s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak);
-    const ev = { type: 'smash', i, gain, gold: pig.gold, triple: false, bonus: 0 };
+    const ev = { type: 'smash', i, gain, gold: pig.gold, triple: false, bonus: 0, excited, extra };
     // 삼연깨기: 터짐 없이 연달아 3번 깨면 보너스
     if (s.streak > 0 && s.streak % 3 === 0) { ev.triple = true; ev.bonus = P.tripleBonus; s.score += P.tripleBonus; s.tripleCount++; }
     for (const j of nbrs(s, i)) {
