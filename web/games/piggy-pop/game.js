@@ -16,13 +16,13 @@
     params: { rateMin: 2, rateMax: 4.5, limitMin: 22, limitMax: 40, boostSec: 5, crackMult: 0.8 },
     fixed: { duration: 90, pigCount: 5, startCoins: 3, boostMult: 2, respawnSmash: 0.6, respawnBurst: 1.4, limitFloor: 10,
              curveBase: 0.4, curveGain: 2.2,
-             fairAt: 30, fairSec: 10, fairMult: 1.5, goldAt: 45, goldRate: 3, goldLimit: 0.6, goldValue: 2, tripleBonus: 15, excitedBonus: 0.2 },
+             fairAt: 30, fairSec: 10, fairMult: 1.5, goldAt: 45, goldAt2: 75, goldRate: 3, goldLimit: 0.6, goldValue: 2, tripleBonus: 15, excitedBonus: 0.2 },
   };
   const P = Object.assign({}, BAL.params, BAL.fixed);
   const SCALE = 46;           // 통 눈금: 이 동전 수가 튜브 맨 위
   const TUBE_Y = 24, TUBE_H = 290, SLOT = 80, VH = 380;   // 0.4: 튜브·판을 키워 아래 빈 띠를 줄임
   const FLOOR_Y = TUBE_Y + TUBE_H + 10, PIG_Y = FLOOR_Y + 24, LBL_Y = FLOOR_Y + 4;
-  let warned = false, bigTimer = 0, finger = null, fingerI = 2, s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [], shownStreak = 0;
+  let warned = false, warned2 = false, bigTimer = 0, finger = null, fingerI = 2, s, daily = false, last = 0, running = false, tagTimer = 0, first = true, slots = [], shownStreak = 0;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -98,6 +98,7 @@
       if (o.bstShown !== bs) { o.bst.textContent = bs; o.bstShown = bs; }
       o.bst.classList.toggle('near', bi <= 2);
     });
+    if (running && !warned2 && s.goldDone && s.t >= P.goldAt2 - 5 && !s.gold2Done) { warned2 = true; big(T('goldSoon'), 2200); J.sfx('up'); }
     if (!warned && running && s.t >= P.goldAt - 5 && !s.goldDone) {
       warned = true; big(T('goldSoon'), 2200); J.sfx('up');
     }
@@ -168,7 +169,7 @@
     $('eTitle').textContent = T('endTitle'); $('eScore').textContent = T('endScore', sc);
     $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
     $('eSum').textContent = T('sumLine', s.smashes, s.bursts, s.lost);
-    $('eBig').textContent = T('bigLine', s.biggest) + ' · ' + T('leftLine', s.left) + '\n' + T('missLine', s.missedTotal);
+    $('eBig').textContent = T('bigLine', s.biggest) + ' · ' + T('leftLine', s.left) + '\n' + T('missLine', s.missedTotal) + '\n' + T('tipHead') + T(L.nextTip(s));
     J.sfx(isNew ? 'win' : 'lose');
     $('endOv').hidden = false; fillTexts();
   }
@@ -176,7 +177,7 @@
   function begin(isDaily) {
     daily = isDaily;
     const seed = isDaily ? seedOf('piggy:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
-    s = L.newGame(P, seed); warned = false; farm.classList.remove('fair'); $('big').classList.remove('on'); build(); addFinger();
+    s = L.newGame(P, seed); warned = false; warned2 = false; farm.classList.remove('fair'); $('big').classList.remove('on'); build(); addFinger();
     $('startOv').hidden = true; $('endOv').hidden = true;
     tag(T('hint'), 4000); $('info').textContent = '';
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
