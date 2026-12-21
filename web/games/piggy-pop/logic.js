@@ -39,7 +39,7 @@
     const pigs = [];
     for (let i = 0; i < P.pigCount; i++) pigs.push(newPig(P, rng, false));
     return { P, rng, pigs, t: 0, score: 0, over: false, goldDone: false, fairStarted: false, fairEnded: false, left: 0, streak: 0, bestStreak: 0,
-             smashes: 0, bursts: 0, lost: 0, biggest: 0, tripleCount: 0, events: [] };
+             smashes: 0, bursts: 0, lost: 0, missedTotal: 0, biggest: 0, tripleCount: 0, events: [] };
   }
 
   const nbrs = (s, i) => [i - 1, i + 1].filter((j) => j >= 0 && j < s.pigs.length);
@@ -104,6 +104,7 @@
     const P = s.P, pig = s.pigs[i];
     s.lost += Math.floor(pig.coins); s.bursts++; s.streak = 0;
     s.events.push({ type: 'burst', i, lost: Math.floor(pig.coins), missed: Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1) + (pig.boost > 0 ? Math.floor(Math.floor(pig.coins) * (pig.gold ? P.goldValue : 1) * P.excitedBonus) : 0) });
+    s.missedTotal += s.events[s.events.length - 1].missed;
     for (const j of nbrs(s, i)) {
       const n = s.pigs[j]; if (n.respawn > 0) continue;
       n.limit = Math.max(P.limitFloor, Math.round(n.limit * P.crackMult)); n.cracked++;

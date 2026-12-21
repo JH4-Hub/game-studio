@@ -28,6 +28,7 @@ window.TEXT = { ko: {
   endScore: (n) => `${n}점`,
   newBest: '🎉 새 최고 기록!',
   toBest: (n) => `최고 기록까지 ${n}점`,
+  missLine: (n) => (n > 0 ? `💥 펑으로 잃은 점수 ${n}점 — 그때 깼다면!` : '💥 펑 0번 — 욕심 조절 완벽!'),
   sumLine: (a, b, c) => `깬 통 ${a}개 · 터진 통 ${b}개 · 잃은 동전 ${c}`,
   bigLine: (n) => `가장 큰 한 방 ${n}점`,
   chain: (n) => `연속 ${n}`,

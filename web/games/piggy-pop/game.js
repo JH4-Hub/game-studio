@@ -168,7 +168,7 @@
     $('eTitle').textContent = T('endTitle'); $('eScore').textContent = T('endScore', sc);
     $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
     $('eSum').textContent = T('sumLine', s.smashes, s.bursts, s.lost);
-    $('eBig').textContent = T('bigLine', s.biggest) + ' · ' + T('leftLine', s.left);
+    $('eBig').textContent = T('bigLine', s.biggest) + ' · ' + T('leftLine', s.left) + '\n' + T('missLine', s.missedTotal);
     J.sfx(isNew ? 'win' : 'lose');
     $('endOv').hidden = false; fillTexts();
   }
