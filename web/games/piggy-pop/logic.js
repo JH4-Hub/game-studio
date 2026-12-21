@@ -38,13 +38,15 @@
     const rng = makeRng(seed);
     const pigs = [];
     for (let i = 0; i < P.pigCount; i++) pigs.push(newPig(P, rng, false));
-    return { P, rng, pigs, t: 0, score: 0, over: false, goldDone: false, streak: 0, bestStreak: 0,
+    return { P, rng, pigs, t: 0, score: 0, over: false, goldDone: false, fairStarted: false, fairEnded: false, left: 0, streak: 0, bestStreak: 0,
              smashes: 0, bursts: 0, lost: 0, biggest: 0, tripleCount: 0, events: [] };
   }
 
   const nbrs = (s, i) => [i - 1, i + 1].filter((j) => j >= 0 && j < s.pigs.length);
   // 지금 통이 얼마나 빨리 불어나나 (찰수록 빨라지고, 흥분 중이면 두 배)
-  const speedOf = (s, pig) => pig.rate * (s.P.curveBase + s.P.curveGain * pig.coins / pig.limit) * (pig.boost > 0 ? s.P.boostMult : 1);
+  const fairOn = (s, t) => t >= s.P.fairAt && t < s.P.fairAt + s.P.fairSec;
+  const fairMul = (s, t) => (fairOn(s, t) ? s.P.fairMult : 1);
+  const speedOf = (s, pig) => fairMul(s, s.t) * pig.rate * (s.P.curveBase + s.P.curveGain * pig.coins / pig.limit) * (pig.boost > 0 ? s.P.boostMult : 1);
   // 터지기까지 남은 초 (예측용)
   const timeToBurst = (s, pig) => (pig.respawn > 0 ? Infinity : (pig.limit - pig.coins) / speedOf(s, pig));
 
@@ -53,7 +55,7 @@
     if (pig.respawn > 0) return Infinity;
     let c = pig.coins, b = pig.boost;
     for (let t = 0; t < maxT; t += 0.1) {
-      c += pig.rate * (s.P.curveBase + s.P.curveGain * c / pig.limit) * (b > 0 ? s.P.boostMult : 1) * 0.1;
+      c += fairMul(s, s.t + t) * pig.rate * (s.P.curveBase + s.P.curveGain * c / pig.limit) * (b > 0 ? s.P.boostMult : 1) * 0.1;
       b = Math.max(0, b - 0.1);
       if (c >= pig.limit) return t + 0.1;
     }
@@ -83,6 +85,8 @@
       pig.coins += speedOf(s, pig) * dt;
       if (pig.coins >= pig.limit) burst(s, i);
     });
+    if (!s.fairStarted && s.t >= P.fairAt) { s.fairStarted = true; ev.push({ type: 'fair', on: true }); }
+    if (!s.fairEnded && s.t >= P.fairAt + P.fairSec) { s.fairEnded = true; ev.push({ type: 'fair', on: false }); }
     // 황금 통 등장
     if (!s.goldDone && s.t >= P.goldAt) {
       const cand = s.pigs.map((p, i) => i).filter((i) => s.pigs[i].respawn <= 0);
@@ -92,7 +96,7 @@
         s.pigs[i] = newPig(P, s.rng, true); ev.push({ type: 'gold', i });
       }
     }
-    if (s.t >= P.duration) { s.t = P.duration; s.over = true; ev.push({ type: 'end' }); }
+    if (s.t >= P.duration) { s.t = P.duration; s.over = true; s.left = s.pigs.reduce((a, p) => a + (p.respawn > 0 ? 0 : Math.floor(p.coins)), 0); ev.push({ type: 'end' }); }
   }
 
   // 한도 넘김: 동전 전부 잃고, 양옆 한도 -20%
@@ -131,5 +135,5 @@
   // 위험도 0~1 (한도에 가까울수록 1) — 떨림 연출용
   const danger = (s, pig) => (pig.respawn > 0 ? 0 : Math.max(0, Math.min(1, pig.coins / pig.limit)));
 
-  return { makeRng, paramsFrom, newGame, newPig, tick, smash, burst, danger, speedOf, timeToBurst, burstIn, nbrs };
+  return { makeRng, paramsFrom, newGame, newPig, tick, smash, burst, danger, speedOf, fairOn, timeToBurst, burstIn, nbrs };
 });
