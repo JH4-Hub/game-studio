@@ -32,7 +32,7 @@
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
-    $('copyBtn').textContent = T('copy'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('copyBtn').textContent = T('copy'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain'); $('sameBtn').textContent = T('sameAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody'); $('giveBtn').textContent = T('giveUp');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
     syncMute();
@@ -237,12 +237,14 @@
     setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
   }
 
-  function begin(isDaily) {
+  let lastSeed = 1;
+  function begin(isDaily, sameSeed) {
     daily = isDaily;
-    const seed = isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
+    const seed = sameSeed != null ? sameSeed : isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
+    lastSeed = seed;
     s = L.newGame(P, seed); seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
     $('startOv').hidden = true; $('endOv').hidden = true;
-    tag(T('hint'), 4500);
+    tag(T(first ? 'hintFirst' : 'hint'), 4500);
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
   }
   $('giveBtn').onclick = () => { if (running) { L.giveUp(s); handleEvents(); } };
@@ -255,6 +257,7 @@
   $('dailyBtn').onclick = () => begin(true);
   $('againBtn').onclick = () => begin(false);
   $('dAgainBtn').onclick = () => begin(true);
+  $('sameBtn').onclick = () => begin(daily, lastSeed);
   fillTexts();
   s = L.newGame(P, 1); build(false); render(0); $('giveBtn').hidden = true;
 })();

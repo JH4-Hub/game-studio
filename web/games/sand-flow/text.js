@@ -46,6 +46,8 @@ window.TEXT = { ko: {
   copied: '복사했어요!',
   copyLine: (sc, a, d) => `🌱 모래 물길${d ? ' (' + d + ' 오늘의 모래밭)' : ''} ${sc}점 · 꽃 ${a}송이`,
   again: '다시 하기',
+  sameAgain: '같은 판 다시',
+  hintFirst: '물통 아래 모래를 탭해서 파 보세요. 길게 누르면 어디로 흐를지 보여요',
   dailyAgain: '오늘의 모래밭 다시',
   mute: (m) => (m ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'),
   rulesTitle: '규칙 보기',
