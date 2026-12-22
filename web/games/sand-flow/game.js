@@ -1,0 +1,203 @@
+// 모래 물길 — 화면·입력·연출. 규칙은 logic.js, 수치는 balance.json
+(function () {
+  'use strict';
+  const L = window.SandFlowLogic, J = window.Juice;
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+  const mk = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el); return el;
+  };
+  // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
+  const P = { shovelStart: 5, slack: 5, wetSec: 3, emitSec: 0.9, ripeSec: 0.7, rockP: 0.12,
+              cols: 9, rows: 8, shovelMax: 6, stepSec: 0.3, src2At: 40, maxSec: 150 };
+  const CS = 40, W = P.cols, H = P.rows;
+  let s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
+
+  const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
+  function tag(text, ms) {
+    $('tag').textContent = text; clearTimeout(tagTimer);
+    if (ms) tagTimer = setTimeout(() => { if ($('tag').textContent === text) $('tag').textContent = ''; }, ms);
+  }
+  function big(text, ms) {
+    const b = $('big'); b.textContent = text; b.classList.add('on'); clearTimeout(bigTimer);
+    bigTimer = setTimeout(() => b.classList.remove('on'), ms);
+  }
+  function syncMute() { const m = localStorage.getItem('kit:muted') === '1'; $('mute').textContent = T('mute', m); }
+  $('mute').onclick = () => { J.mute(); syncMute(); };
+  function fillTexts() {
+    $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
+    $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
+    $('copyBtn').textContent = T('copy'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody'); $('giveBtn').textContent = T('giveUp');
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
+    syncMute();
+  }
+
+  // ── 그림 (모두 코드로) ──
+  const yard = $('yard');
+  function build(withFinger) {
+    yard.innerHTML = ''; cells = []; potEls = []; tankEls = [];
+    const defs = mk('defs', {}, yard);
+    const sky = mk('linearGradient', { id: 'sky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    mk('stop', { offset: 0, 'stop-color': '#7fc4ff' }, sky); mk('stop', { offset: 1, 'stop-color': '#c9ebff' }, sky);
+    // 칸 그림은 art/*.svg 를 패턴으로 깔아 쓴다 (칸 크기 = CS)
+    [['sandp', 'art/sand.svg'], ['wetp', 'art/sand-wet.svg'], ['waterp', 'art/water.svg'], ['rockp', 'art/rock.svg']].forEach(([id, href]) => {
+      const pt = mk('pattern', { id, width: CS, height: CS, patternUnits: 'userSpaceOnUse' }, defs);
+      mk('image', { href, x: 0, y: 0, width: CS, height: CS, preserveAspectRatio: 'none' }, pt);
+    });
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const g = mk('g', { transform: `translate(${c * CS},${r * CS})` }, yard);
+      const base = mk('rect', { width: CS, height: CS }, g);
+      const top = mk('rect', { x: 2, y: 2, width: CS - 4, height: CS - 4, rx: 7 }, g);
+      cells.push({ g, base, top, key: -1 });
+    }
+    // 화분
+    s.pots.forEach((p) => {
+      const g = mk('g', { transform: `translate(${p.c * CS},${(H - 1) * CS})` }, yard);
+      mk('image', { href: 'art/pot.svg', x: 0, y: 0, width: CS, height: CS }, g);
+      const drops = [];
+      for (let k = 0; k < p.need; k++) drops.push(mk('circle', { cx: 20 + (k - (p.need - 1) / 2) * 7, cy: 26, r: 2.8, fill: '#ffffff44' }, g));
+      const num = mk('text', { class: 'num', x: 20, y: 34 }, g); num.textContent = p.need; num.setAttribute('style', 'display:none');
+      const fl = mk('g', { transform: `translate(${p.c * CS + 20},${(H - 1) * CS + 8})`, style: 'pointer-events:none' }, yard);
+      potEls.push({ p, g, drops, fl, st: '' });
+    });
+    // 물통
+    s.tanks.forEach((tk) => {
+      const g = mk('g', { transform: `translate(${tk.col * CS},0)`, style: 'pointer-events:none' }, yard);
+      mk('image', { href: 'art/tank.svg', x: 0, y: 0, width: CS, height: CS }, g);
+      const w = mk('rect', { x: 9, y: 6, width: 22, height: 5, rx: 2, fill: '#4aa8ff', 'fill-opacity': 0.85 }, g);
+      const t = mk('text', { class: 'tk', x: 20, y: 18 }, g);
+      tankEls.push({ tk, g, w, t, shown: '' });
+    });
+    if (withFinger) finger = mk('text', { x: 0, y: 0, 'font-size': 34, 'text-anchor': 'middle', style: 'pointer-events:none' }, yard);
+    if (finger) { finger.textContent = '👆'; if (J.load('seen', 0)) { finger.remove(); finger = null; } else J.save('seen', 1); }
+    yard.onpointerdown = (e) => {
+      e.preventDefault();
+      const r = yard.getBoundingClientRect(), k = 360 / r.width;
+      onTap(Math.floor((e.clientY - r.top) * k / CS), Math.floor((e.clientX - r.left) * k / CS), e);
+    };
+  }
+
+  function flowerSvg(g, state) {
+    g.innerHTML = '';
+    // g 원점 = 화분 윗면. 그림의 줄기 아랫점(20,30)이 그 자리에 온다
+    const file = { bloom: 'flower-bloom', wither: 'flower-wither', ripe: 'flower-ripe' }[state];
+    if (file) mk('image', { href: `art/${file}.svg`, x: -20, y: -30, width: CS, height: CS }, g);
+  }
+
+  const slot = (r, c) => r * W + c;
+  function render(now) {
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const i = slot(r, c), v = s.cell[i], o = cells[i];
+      const wetLv = v === L.SAND ? Math.min(2, Math.floor(s.wet[i] / P.wetSec * 3)) : 0;
+      const key = v * 10 + wetLv;
+      if (o.key !== key) {
+        o.key = key;
+        const cave = r > 0 ? '#2b2140' : 'url(#sky)';
+        o.base.setAttribute('fill', cave);
+        o.top.setAttribute('display', v === L.AIR || v === L.POT ? 'none' : '');
+        if (v === L.SAND) { o.top.setAttribute('fill', wetLv === 2 ? '#8a6232' : wetLv === 1 ? 'url(#wetp)' : 'url(#sandp)'); o.top.setAttribute('rx', 4); o.top.setAttribute('x', 0); o.top.setAttribute('y', 0); o.top.setAttribute('width', CS); o.top.setAttribute('height', CS); }
+        else if (v === L.ROCK) { o.top.setAttribute('fill', 'url(#rockp)'); o.top.setAttribute('rx', 8); o.top.setAttribute('x', 1); o.top.setAttribute('y', 1); o.top.setAttribute('width', CS - 2); o.top.setAttribute('height', CS - 2); }
+        else if (v === L.WATER) { o.top.setAttribute('fill', 'url(#waterp)'); o.top.setAttribute('rx', 8); o.top.setAttribute('x', 2); o.top.setAttribute('y', 4); o.top.setAttribute('width', CS - 4); o.top.setAttribute('height', CS - 6); }
+        if (r === H - 1 && v !== L.POT) o.base.setAttribute('fill', '#3a3350');
+        if (r === H - 1 && v === L.POT) o.base.setAttribute('fill', '#3a3350');
+      }
+      if (v === L.SAND && wetLv === 2) o.g.setAttribute('transform', `translate(${c * CS + Math.sin(now / 40 + i) * 1.5},${r * CS})`);
+      else if (o.shake) o.g.setAttribute('transform', `translate(${c * CS},${r * CS})`);
+      o.shake = v === L.SAND && wetLv === 2;
+    }
+    potEls.forEach((o) => {
+      const p = o.p;
+      o.drops.forEach((d, k) => d.setAttribute('fill', k < p.count ? '#4aa8ff' : '#ffffff44'));
+      if (o.st !== p.state) { o.st = p.state; flowerSvg(o.fl, p.state); }
+    });
+    tankEls.forEach((o, k) => {
+      const tk = o.tk, txt = tk.open ? String(tk.left) : Math.max(0, Math.ceil(P.src2At - s.t)) + 's';
+      if (o.shown !== txt) { o.t.textContent = txt; o.shown = txt; }
+      o.g.setAttribute('opacity', tk.open ? 1 : 0.55);
+      o.w.setAttribute('display', tk.open && tk.left > 0 ? '' : 'none');
+    });
+    if (finger) {
+      const show = running && s.digs === 0 && s.t < 6;
+      finger.style.display = show ? '' : 'none';
+      if (show) finger.setAttribute('transform', `translate(${s.tanks[0].col * CS + 20},${CS + 28 + Math.sin(now / 150) * 5})`);
+    }
+    $('giveBtn').hidden = !(running && s.stableT >= 3);
+    $('shov').textContent = T('shovels', s.shovels);
+    $('flw').textContent = T('flowers', s.blooms, s.pots.length);
+    $('time').textContent = T('timeLeft', Math.max(0, Math.ceil(P.maxSec - s.t)));
+  }
+
+  const cellXY = (r, c) => { const b = yard.getBoundingClientRect(), k = b.width / 360; return [b.left + (c + 0.5) * CS * k, b.top + (r + 0.5) * CS * k]; };
+  function handleEvents() {
+    for (const e of s.events.splice(0)) {
+      if (e.type === 'dig') {
+        const [x, y] = cellXY(e.r, e.c); J.burst(x, y, '#e3b86c', 10); J.sfx('tap'); J.buzz(8);
+        if (first) { first = false; tag(T('hintAfter'), 4000); }
+      } else if (e.type === 'noShovel') { J.sfx('error'); tag(T('noShovel'), 2500); J.shake(yard); }
+      else if (e.type === 'drop') { J.sfx('coin'); }
+      else if (e.type === 'collapse') { seenCollapse++; if (seenCollapse === 1) tag(T('hintCollapse'), 3000); if (seenCollapse % 3 === 1) J.sfx('whoosh'); }
+      else if (e.type === 'bloom') {
+        const [x, y] = cellXY(H - 1, e.c); J.pop(T('bloom'), x, y - 20, '#ff8fb8'); J.burst(x, y - 14, '#ff8fb8', 22); J.sfx('up'); J.buzz(25);
+        if (!s.over) tag(T('bloomTag', s.shovels), 2500);
+      } else if (e.type === 'wither') {
+        const [x, y] = cellXY(H - 1, e.c);
+        if (e.why === 'over') { J.pop(T('overPop'), x, y - 20, '#ff6b6b'); tag(T('overTag'), 4000); J.sfx('hit'); J.shake(yard); J.flash('#ff4d4d33'); J.buzz(50); }
+        else J.pop(T('dryPop'), x, y - 20, '#ffb3b3');
+      } else if (e.type === 'src2') { big(T('src2Big'), 2200); tag(T('src2'), 3000); J.sfx('win'); }
+      else if (e.type === 'end') finish();
+    }
+  }
+
+  function onTap(r, c) {
+    if (!running) return;
+    if (finger) { finger.remove(); finger = null; }
+    L.dig(s, r, c); handleEvents();
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    L.tick(s, dt); handleEvents(); render(now);
+    if (running && s.stableT >= 4 && !s.over && L.tankLeft(s) === 0 && !$('tag').textContent) tag(T('stopped'), 0);
+    if (running) requestAnimationFrame(loop);
+  }
+
+  function finish() {
+    running = false; render(performance.now());
+    const prev = best(), sc = s.score, isNew = sc > prev;
+    if (isNew) J.save(daily ? 'dbest:' + todayStr() : 'best', sc);
+    $('eTitle').textContent = s.success ? T('endWin') : T('endLose'); $('eScore').textContent = T('endScore', sc);
+    $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
+    $('eSum').textContent = T('sumLine', s.blooms, s.overflows, s.dries, s.digs);
+    $('eTip').textContent = T('tipHead') + T(L.nextTip(s));
+    J.sfx(s.success || isNew ? 'win' : 'lose');
+    setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
+  }
+
+  function begin(isDaily) {
+    daily = isDaily;
+    const seed = isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
+    s = L.newGame(P, seed); seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
+    $('startOv').hidden = true; $('endOv').hidden = true;
+    tag(T('hint'), 4500);
+    running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
+  }
+  $('giveBtn').onclick = () => { if (running) { L.giveUp(s); handleEvents(); } };
+  $('copyBtn').onclick = () => {
+    const txt = T('copyLine', s.score, s.blooms, daily ? todayStr() : '');
+    const ok = () => { $('copyBtn').textContent = T('copied'); setTimeout(() => { $('copyBtn').textContent = T('copy'); }, 1500); };
+    try { navigator.clipboard.writeText(txt).then(ok, ok); } catch (e) { ok(); }
+  };
+  $('goBtn').onclick = () => begin(false);
+  $('dailyBtn').onclick = () => begin(true);
+  $('againBtn').onclick = () => begin(false);
+  $('dAgainBtn').onclick = () => begin(true);
+  fillTexts();
+  s = L.newGame(P, 1); build(false); render(0); $('giveBtn').hidden = true;
+})();
