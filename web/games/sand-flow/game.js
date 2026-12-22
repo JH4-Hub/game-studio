@@ -150,7 +150,7 @@
   function render(now) {
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
       const i = slot(r, c), v = s.cell[i], o = cells[i];
-      const wetLv = v === L.SAND ? Math.min(2, Math.floor(s.wet[i] / P.wetSec * 3)) : 0;
+      const wetLv = v === L.SAND ? Math.min(2, Math.floor(s.wet[i] / s.P.wetSec * 3)) : 0;
       const key = v * 10 + wetLv;
       if (o.key !== key) {
         o.key = key;
@@ -164,7 +164,7 @@
         if (r === H - 1 && v === L.POT) o.base.setAttribute('fill', '#3a3350');
       }
       // 무너지기까지 남은 시간 점 (물 옆 젖은 모래에만, 3→2→1개)
-      const left = v === L.SAND && s.wet[i] > 0.01 ? Math.max(1, Math.ceil((1 - s.wet[i] / P.wetSec) * 3)) : 0;
+      const left = v === L.SAND && s.wet[i] > 0.01 ? Math.max(1, Math.ceil((1 - s.wet[i] / s.P.wetSec) * 3)) : 0;
       if (o.dk !== left) {
         o.dk = left; o.dg.setAttribute('display', left ? '' : 'none');
         o.dots.forEach((d, k) => { d.setAttribute('fill', k < left ? (left === 1 ? '#ff4d4d' : '#fff') : '#ffffff00'); d.setAttribute('stroke', k < left ? '#6b3d10' : '#ffffff00'); });
@@ -197,7 +197,7 @@
     $('giveBtn').hidden = !(running && s.stableT >= 3);
     const cu = running && L.canUndo(s); $('undoBtn').disabled = !cu;
     const ut = T(s.undos > 0 ? 'undo' : 'undoUsed'); if ($('undoBtn').textContent !== ut) $('undoBtn').textContent = ut;
-    if (!wetHinted && running && s.wet.some((w, i) => w > 0.01 && s.cell[i] === L.SAND)) { wetHinted = 1; J.save('wetHint', 1); tag(T('hintWet'), 5000); }
+    if (!wetHinted && running && s.wet.some((w, i) => w > 0.01 && s.cell[i] === L.SAND)) { wetHinted = 1; J.save('wetHint', 1); tag(T('hintWet') + ' ' + T('tapClose'), 0); }
     $('streak').textContent = streak > 0 ? T('streak', streak) : ''; $('streak').hidden = streak < 1;
     $('shov').textContent = T('shovels', s.shovels);
     $('flw').textContent = T('flowers', s.blooms, s.pots.length);
@@ -256,20 +256,23 @@
     setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
   }
 
-  let lastSeed = 1, lastPots = 5, lastCut = 0;
+  let lastSeed = 1, lastPots = 5, lastCut = 0, lastFast = false;
   function begin(isDaily, sameSeed) {
     daily = isDaily;
     const seed = sameSeed != null ? sameSeed : isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
     lastSeed = seed;
     const cut = isDaily ? 0 : sameSeed != null ? lastCut : Math.max(0, streak - 2), sl = Math.max(1, P.slack - cut); lastCut = cut;
-    s = L.newGame(Object.assign({}, P, { slack: sl, pots: sameSeed != null ? lastPots : isDaily ? 5 : potN }), seed); lastPots = s.P.pots; seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
+    const fast = !isDaily && (sameSeed != null ? lastFast : streak >= 6); lastFast = fast; const ws = fast ? P.wetSec - 0.5 : P.wetSec;
+    s = L.newGame(Object.assign({}, P, { slack: sl, wetSec: ws, pots: sameSeed != null ? lastPots : isDaily ? 5 : potN }), seed); lastPots = s.P.pots; seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
     $('startOv').hidden = true; $('endOv').hidden = true;
-    tag(T(first ? 'hintFirst' : 'hint') + (cut > 0 ? ' ' + T('tight', P.slack - sl) : ''), 4500);
+    tag(T(first ? 'hintFirst' : 'hint') + (cut > 0 ? ' ' + T('tight', P.slack - sl) : '') + (fast ? ' ' + T('fast') : ''), 4500);
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
   }
+  $('tag').onclick = () => { if ($('tag').textContent.indexOf(T('hintWet')) === 0) $('tag').textContent = ''; };
   $('undoBtn').onclick = () => { if (running) { L.undoDig(s); handleEvents(); } };
-  $('giveBtn').onclick = () => { if (running) { L.giveUp(s); handleEvents(); } };
+  $('giveBtn').onclick = () => { J.sfx('tap'); J.bump($('giveBtn')); if (running) { L.giveUp(s); handleEvents(); } };
   $('copyBtn').onclick = () => {
+    J.sfx('tap'); J.bump($('copyBtn'));
     const txt = T('copyLine', s.score, s.blooms, daily ? todayStr() : '');
     const ok = () => { $('copyBtn').textContent = T('copied'); setTimeout(() => { $('copyBtn').textContent = T('copy'); }, 1500); };
     try { navigator.clipboard.writeText(txt).then(ok, ok); } catch (e) { ok(); }
