@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>빗방울 유리창</title>
+<meta name="description" content="작은 물방울을 삼키며 커지지만, 커질수록 빨리 흘러내려 창틀이 가까워지는 1~2분 게임">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:16px; color:var(--dim); }
+  .zone-play { position:relative; }
+  #glass { width:100%; max-width:440px; aspect-ratio:360/520; display:block; margin:0 auto; border-radius:18px; box-shadow:0 5px 0 #0004; touch-action:none; user-select:none; -webkit-user-select:none; background:#1c2a3c; }
+  #big { position:absolute; left:0; right:0; top:40%; text-align:center; font-size:34px; font-weight:900; color:#e6f6ff; text-shadow:0 3px 0 #0a3a66, 0 0 18px #5aa9ff; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
+  #big.on { opacity:1; transform:scale(1); }
+  #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
+  .overlay .rules { text-align:left; font-size:16px; line-height:1.7; margin:10px 0; }
+  .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
+  .overlay .btn + .btn { margin-top:10px; }
+  .ico { display:block; width:76px; height:76px; margin:0 auto 2px; filter:drop-shadow(0 4px 0 #0a3a6688); }
+  html.land #glass { width:auto; height:490px; } html.land .hud { max-width:340px; margin:0 auto; } html.land .howto p { max-height:140px; overflow:auto; }
+</style>
+</head>
+<body class="kit pal-ocean">
+<div class="overlay" id="startOv">
+  <div class="card">
+    <img class="ico" src="art/drop-me.svg" alt=""><h2 id="sTitle"></h2><p id="sSub"></p>
+    <div class="rules" id="sRules"></div>
+    <button class="btn wide a1" id="goBtn"></button>
+    <button class="btn wide ghost" id="dailyBtn"></button>
+    <p id="sBest" style="font-size:16px"></p>
+  </div>
+</div>
+<div class="overlay" id="endOv" hidden>
+  <div class="card">
+    <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
+    <p id="eNew" style="font-weight:900"></p><p id="eSum" style="font-size:16px"></p>
+    <button class="btn wide a1" id="againBtn"></button>
+    <button class="btn wide ghost" id="dAgainBtn"></button>
+  </div>
+</div>
+<main class="stage">
+  <div class="zone-play">
+    <div class="hud"><span class="vt" id="size"></span><span class="tm" id="rest"></span><span class="tm" id="spd"></span></div>
+    <canvas id="glass" width="720" height="1040"></canvas>
+    <div id="big"></div>
+  </div>
+  <div class="zone-side">
+    <div id="tag"></div>
+    <div class="card"><button class="btn wide ghost" id="mute"></button></div>
+    <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
+  </div>
+</main>
+<script src="../../shared/juice.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="text.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+// 빗방울 유리창 — 규칙 (DOM 없음. 브라우저와 Node 가 같은 코드를 씀)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RainGlassLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const W = 360, H = 520, SILL = 496, START_Y = 28, R_K = 3.2;
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+  const radius = (m) => R_K * Math.sqrt(m);
+
+  function newRun(P, seed) {
+    const rand = makeRng(seed);
+    const drops = [];
+    let tries = 0;
+    while (drops.length < P.drops && tries++ < 4000) {
+      const y = 70 + rand() * (SILL - 100);
+      const depth = (y - 60) / (SILL - 100);
+      const m = P.m0 * (P.smallMass + P.bigMass * Math.pow(depth, 1.5)) * (0.6 + 0.8 * rand());
+      const r = radius(m), x = 18 + rand() * (W - 36);
+      if (drops.some((d) => Math.hypot(d.x - x, d.y - y) < d.r + r + 8)) continue;
+      if (Math.hypot(x - W / 2, y - START_Y) < r + 40) continue;
+      drops.push({ x, y, m, r, alive: true });
+    }
+    const wipers = [];
+    for (let i = 0; i < P.wipers; i++) {
+      const gapX = 20 + rand() * (W - 40 - P.gapW);
+      wipers.push({ at: P.wiperAt + i * P.wiperEvery, gapX, gapW: P.gapW, y: -30, state: 'wait' });
+    }
+    return { P, seed, t: 0, x: W / 2, y: START_Y, m: P.m0, target: W / 2, drops, wipers,
+      eaten: 0, bestEat: 0, over: null, trail: [] };
+  }
+
+  const speedOf = (s) => s.P.vBase + s.P.vGrow * Math.max(0, Math.log2(s.m / s.P.m0));
+  function setTarget(s, x) { s.target = Math.max(10, Math.min(W - 10, x)); }
+  const inGap = (w, x) => x >= w.gapX && x <= w.gapX + w.gapW;
+
+  // dt 초만큼 진행. 일어난 일을 events 로 돌려줌: eat / swallowed / arrive / warn / wipe
+  function step(s, dt) {
+    const ev = [], P = s.P;
+    if (s.over) return ev;
+    s.t += dt;
+    const dx = s.target - s.x, mv = P.lateral * dt;
+    s.x += Math.abs(dx) <= mv ? dx : Math.sign(dx) * mv;
+    s.y += speedOf(s) * dt;
+    if (s.trail.length === 0 || s.y - s.trail[s.trail.length - 1].y > 4) s.trail.push({ x: s.x, y: s.y, r: radius(s.m) });
+
+    for (const w of s.wipers) {
+      if (w.state === 'wait' && s.t >= w.at - P.warnSec) { w.state = 'warn'; ev.push({ type: 'warn', wiper: w }); }
+      if (w.state === 'warn' && s.t >= w.at) { w.state = 'sweep'; w.y = -30; }
+      if (w.state === 'sweep') {
+        const from = w.y; w.y += P.sweepSpeed * dt;
+        let hit = 0;
+        for (const d of s.drops) if (d.alive && d.y > from && d.y <= w.y && !inGap(w, d.x)) {
+          d.m *= P.wiperKeep; d.r = radius(d.m); hit++;
+          if (d.m < 1.2) d.alive = false;
+        }
+        if (s.y > from && s.y <= w.y) {
+          const safe = inGap(w, s.x);
+          if (!safe) { s.m = Math.max(P.m0 * 0.5, s.m * P.wiperKeep); }
+          ev.push({ type: 'wipe', safe, hit });
+        }
+        if (w.y > H + 20) w.state = 'done';
+      }
+    }
+
+    const rp = radius(s.m);
+    for (const d of s.drops) {
+      if (!d.alive) continue;
+      if (Math.hypot(d.x - s.x, d.y - s.y) < (rp + d.r) * P.touch) {
+        if (d.m < s.m) {
+          d.alive = false; const gain = d.m * P.eatGain; s.m += gain; s.eaten++;
+          s.bestEat = Math.max(s.bestEat, d.m);
+          ev.push({ type: 'eat', gain, big: d.m >= s.m * 0.45, x: d.x, y: d.y });
+        } else {
+          s.over = 'swallowed'; ev.push({ type: 'swallowed', x: d.x, y: d.y }); return ev;
+        }
+      }
+    }
+    if (s.y + radius(s.m) * 0.4 >= SILL) { s.over = 'arrive'; ev.push({ type: 'arrive' }); }
+    return ev;
+  }
+  // 점수 = 끝났을 때의 크기. 삼켜지면 반으로
+  function score(s) { return Math.round(s.m * (s.over === 'swallowed' ? s.P.swallowKeep : 1)); }
+
+  return { W, H, SILL, START_Y, makeRng, paramsFrom, radius, newRun, setTarget, step, speedOf, score };
+});

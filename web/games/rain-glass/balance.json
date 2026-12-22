@@ -1,0 +1,20 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 조절한다. 봇(sim.js)은 밸런스 단계에서 추가.",
+  "params": {
+    "m0": { "value": 10, "min": 6, "max": 16, "step": 1, "tune": false, "desc": "시작 크기(질량)" },
+    "drops": { "value": 52, "min": 24, "max": 60, "step": 2, "tune": true, "desc": "유리창 방울 개수" },
+    "smallMass": { "value": 0.15, "min": 0.05, "max": 0.5, "step": 0.05, "tune": true, "desc": "맨 위 방울 크기 배수(시작 크기 대비)" },
+    "bigMass": { "value": 5, "min": 1.5, "max": 20, "step": 0.5, "tune": true, "desc": "맨 아래 방울이 더해지는 크기 배수" },
+    "eatGain": { "value": 0.6, "min": 0.4, "max": 1.2, "step": 0.05, "tune": true, "desc": "삼킨 방울 크기의 몇 배가 내게 더해지나" },
+    "vBase": { "value": 4.5, "min": 3, "max": 14, "step": 0.5, "tune": true, "desc": "처음 흘러내리는 속도(칸/초)" },
+    "vGrow": { "value": 1.2, "min": 1, "max": 10, "step": 0.5, "tune": true, "desc": "크기가 2배 될 때마다 늘어나는 속도" },
+    "lateral": { "value": 140, "min": 100, "max": 260, "step": 10, "tune": true, "desc": "좌우로 움직일 수 있는 최대 속도" },
+    "wiperAt": { "value": 24, "min": 12, "max": 50, "step": 2, "tune": true, "desc": "첫 와이퍼가 쓸고 가는 시간(초)" },
+    "wiperEvery": { "value": 22, "min": 10, "max": 40, "step": 2, "tune": true, "desc": "와이퍼 사이 간격(초)" },
+    "gapW": { "value": 80, "min": 50, "max": 130, "step": 5, "tune": true, "desc": "마른 틈 너비" },
+    "wiperKeep": { "value": 0.5, "min": 0.3, "max": 0.8, "step": 0.05, "tune": true, "desc": "와이퍼에 쓸리면 남는 크기 비율" }
+  },
+  "fixed": { "wipers": 3, "warnSec": 2, "sweepSpeed": 240, "touch": 0.85, "swallowKeep": 0.5 },
+  "targets": {},
+  "sim": { "runs": 300, "seed": 7 }
+}
