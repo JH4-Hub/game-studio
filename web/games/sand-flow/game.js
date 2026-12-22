@@ -13,9 +13,9 @@
   };
   // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
   const P = { shovelStart: 5, slack: 5, wetSec: 3, emitSec: 0.9, ripeSec: 0.7, rockP: 0.12,
-              cols: 9, rows: 8, shovelMax: 6, stepSec: 0.3, src2At: 40, maxSec: 150 };
+              cols: 9, rows: 8, shovelMax: 6, stepSec: 0.3, src2At: 40, maxSec: 150, undoMax: 1, pots: 5 };
   const CS = 40, W = P.cols, H = P.rows;
-  let s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, guide = null, pv = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
+  let potN = 5, s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, guide = null, pv = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -33,7 +33,7 @@
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('copyBtn').textContent = T('copy'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain'); $('sameBtn').textContent = T('sameAgain');
-    $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody'); $('giveBtn').textContent = T('giveUp');
+    $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody'); $('giveBtn').textContent = T('giveUp'); $('undoBtn').textContent = T('undo');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
     syncMute();
   }
@@ -195,6 +195,8 @@
     }
     if (guide && (s.pots.some((p) => p.count > 0) || s.t > 25)) { guide.remove(); guide = null; }
     $('giveBtn').hidden = !(running && s.stableT >= 3);
+    const cu = running && L.canUndo(s); $('undoBtn').disabled = !cu;
+    const ut = T(s.undos > 0 ? 'undo' : 'undoUsed'); if ($('undoBtn').textContent !== ut) $('undoBtn').textContent = ut;
     $('shov').textContent = T('shovels', s.shovels);
     $('flw').textContent = T('flowers', s.blooms, s.pots.length);
     $('time').textContent = T('timeLeft', Math.max(0, Math.ceil(P.maxSec - s.t)));
@@ -207,6 +209,7 @@
         const [x, y] = cellXY(e.r, e.c); J.burst(x, y, '#e3b86c', 10); J.sfx('tap'); J.buzz(8);
         if (first) { first = false; tag(T('hintAfter'), 4000); }
       } else if (e.type === 'noShovel') { J.sfx('error'); tag(T('noShovel'), 2500); J.shake(yard); }
+      else if (e.type === 'undo') { const [x, y] = cellXY(e.r, e.c); J.burst(x, y, '#e3b86c', 8); J.sfx('tap'); tag(T('undoTag'), 2500); }
       else if (e.type === 'drop') { J.sfx('coin'); }
       else if (e.type === 'collapse') { seenCollapse++; if (seenCollapse === 1) tag(T('hintCollapse'), 3000); if (seenCollapse % 3 === 1) J.sfx('whoosh'); }
       else if (e.type === 'bloom') {
@@ -242,21 +245,24 @@
     $('eTitle').textContent = s.success ? T('endWin') : T('endLose'); $('eScore').textContent = T('endScore', sc);
     $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
     $('eSum').textContent = T('sumLine', s.blooms, s.overflows, s.dries, s.digs);
+    if (s.success && !daily) potN = Math.min(6, potN + 1);
+    $('eNext').textContent = s.success && !daily && potN > s.pots.length ? T('nextPots', potN) : '';
     $('eTip').textContent = T('tipHead') + T(L.nextTip(s));
     J.sfx(s.success || isNew ? 'win' : 'lose');
     setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
   }
 
-  let lastSeed = 1;
+  let lastSeed = 1, lastPots = 5;
   function begin(isDaily, sameSeed) {
     daily = isDaily;
     const seed = sameSeed != null ? sameSeed : isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
     lastSeed = seed;
-    s = L.newGame(P, seed); seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
+    s = L.newGame(Object.assign({}, P, { pots: sameSeed != null ? lastPots : isDaily ? 5 : potN }), seed); lastPots = s.P.pots; seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
     $('startOv').hidden = true; $('endOv').hidden = true;
     tag(T(first ? 'hintFirst' : 'hint'), 4500);
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
   }
+  $('undoBtn').onclick = () => { if (running) { L.undoDig(s); handleEvents(); } };
   $('giveBtn').onclick = () => { if (running) { L.giveUp(s); handleEvents(); } };
   $('copyBtn').onclick = () => {
     const txt = T('copyLine', s.score, s.blooms, daily ? todayStr() : '');

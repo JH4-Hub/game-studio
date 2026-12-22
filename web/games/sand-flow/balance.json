@@ -8,7 +8,7 @@
     "ripeSec": { "value": 0.7, "min": 0.3, "max": 1.5, "step": 0.1, "tune": true, "desc": "다 찬 뒤 꽃이 피기까지(이때 또 들어오면 넘침)" },
     "rockP": { "value": 0.12, "min": 0, "max": 0.3, "step": 0.02, "tune": true, "desc": "바위 비율" }
   },
-  "fixed": { "cols": 9, "rows": 8, "shovelMax": 6, "stepSec": 0.3, "src2At": 40, "maxSec": 150 },
+  "fixed": { "cols": 9, "rows": 8, "shovelMax": 6, "undoMax": 1, "pots": 5, "stepSec": 0.3, "src2At": 40, "maxSec": 150 },
   "targets": {},
   "sim": { "runs": 200, "seed": 7 }
 }

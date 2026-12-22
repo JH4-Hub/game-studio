@@ -27,7 +27,8 @@
     const hr = 2 + (rng() < 0.5 ? 0 : 1);                  // 복도 줄
     for (let c = 0; c < W; c++) cell[I(hr, c)] = AIR;
     const mid = (W - 1) >> 1, potCols = [];
-    for (let c = 0; c < W; c += 2) potCols.push(c);        // 0,2,4,6,8
+    if ((P.pots || 5) >= 6) potCols.push(0, 2, 3, 5, 6, 8);  // 화분 6개 (판 성공 뒤)
+    else for (let c = 0; c < W; c += 2) potCols.push(c);     // 0,2,4,6,8
     // 첫 물통 줄기: 맨 위 모래 한 칸만 파면 열림
     for (let r = 2; r < hr; r++) cell[I(r, mid)] = AIR;
     // 둘째 물통 줄기: 처음부터 뚫려 있음
@@ -47,7 +48,7 @@
     });
     gaps.push([1, mid]);
     // 막다른 구덩이(함정) 2개, 바위
-    const decoy = [1, 3, 5, 7].filter((c) => c !== col2);
+    const decoy = [1, 3, 5, 7].filter((c) => c !== col2 && !potCols.includes(c));
     for (let k = 0; k < 2 && decoy.length; k++) {
       const c = decoy.splice(Math.floor(rng() * decoy.length), 1)[0], len = 1 + Math.floor(rng() * 2);
       for (let r = hr + 1; r <= hr + len && r <= H - 2; r++) cell[I(r, c)] = AIR;
@@ -64,7 +65,7 @@
     const total = needs.reduce((a, b) => a + b, 0) + P.slack, first = Math.ceil(total * 0.55);
     const tanks = [{ col: mid, left: first, open: true }, { col: col2, left: total - first, open: false }];
     return { P, rng, W, H, cell, wet, dir, moved, pots, tanks, gaps, hr, t: 0, stepAcc: 0, emitAcc: 0, stepN: 0, stableT: 0,
-             shovels: P.shovelStart, digs: 0, over: false, success: false, blooms: 0, overflows: 0, dries: 0, score: 0, events: [], endWhy: '' };
+             shovels: P.shovelStart, undos: P.undoMax == null ? 1 : P.undoMax, lastDig: null, digs: 0, over: false, success: false, blooms: 0, overflows: 0, dries: 0, score: 0, events: [], endWhy: '' };
   }
 
   const at = (s, r, c) => s.cell[r * s.W + c];
@@ -79,8 +80,23 @@
     const i = r * s.W + c;
     if (s.cell[i] !== SAND) return false;
     if (s.shovels <= 0) { s.events.push({ type: 'noShovel', r, c }); return false; }
-    s.cell[i] = AIR; s.wet[i] = 0; s.shovels--; s.digs++;
+    s.cell[i] = AIR; s.wet[i] = 0; s.shovels--; s.digs++; s.lastDig = { r, c };
     s.events.push({ type: 'dig', r, c });
+    return true;
+  }
+
+  // 되돌리기 1번: 방금 판 칸을 모래로 되돌리고 삽을 돌려받는다. 이미 무너져 모래가 다시 찼으면 삽만 돌려받는다.
+  function canUndo(s) {
+    if (s.over || s.undos <= 0 || !s.lastDig) return false;
+    const v = s.cell[s.lastDig.r * s.W + s.lastDig.c];
+    return v === AIR || v === SAND;
+  }
+  function undoDig(s) {
+    if (!canUndo(s)) return false;
+    const { r, c } = s.lastDig, i = r * s.W + c;
+    s.cell[i] = SAND; s.wet[i] = 0;
+    s.shovels = Math.min(s.P.shovelMax, s.shovels + 1); s.digs = Math.max(0, s.digs - 1);
+    s.undos--; s.lastDig = null; s.events.push({ type: 'undo', r, c });
     return true;
   }
 
@@ -223,5 +239,5 @@
     return Object.assign(p, balance.fixed || {});
   }
 
-  return { AIR, SAND, ROCK, WATER, POT, makeRng, newGame, dig, tick, step, finish, giveUp, nextTip, preview, paramsFrom, potOf, waterCount, tankLeft, at };
+  return { AIR, SAND, ROCK, WATER, POT, makeRng, newGame, dig, canUndo, undoDig, tick, step, finish, giveUp, nextTip, preview, paramsFrom, potOf, waterCount, tankLeft, at };
 });

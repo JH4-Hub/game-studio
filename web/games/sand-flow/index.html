@@ -19,7 +19,7 @@
   #big { position:absolute; left:0; right:0; top:38%; text-align:center; font-size:32px; font-weight:900; color:#cfeaff; text-shadow:0 3px 0 #0a3a66, 0 0 18px #5aa9ff; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
   #big.on { opacity:1; transform:scale(1); }
   #tag { min-height:28px; line-height:1.35; padding:2px 4px; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
-  .overlay .rules { text-align:left; font-size:14px; line-height:1.7; margin:10px 0; }
+  .overlay .rules { text-align:left; font-size:16px; line-height:1.7; margin:10px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }
   .side .btn + .btn { margin-top:8px; }
@@ -33,13 +33,13 @@
     <div class="rules" id="sRules"></div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
-    <p id="sBest" style="font-size:14px"></p>
+    <p id="sBest" style="font-size:16px"></p>
   </div>
 </div>
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eNew" style="font-weight:900"></p><p id="eSum" style="font-size:15px"></p><p id="eTip" style="font-size:15px"></p>
+    <p id="eNew" style="font-weight:900"></p><p id="eSum" style="font-size:16px"></p><p id="eNext" style="font-weight:900"></p><p id="eTip" style="font-size:16px"></p>
     <button class="btn wide" id="copyBtn"></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide" id="sameBtn"></button>
@@ -54,7 +54,7 @@
   </div>
   <div class="zone-side side">
     <div id="tag"></div>
-    <div class="card mutecard"><button class="btn wide ghost" id="giveBtn"></button><button class="btn wide ghost mutebtn" id="mute"></button></div>
+    <div class="card mutecard"><button class="btn wide" id="undoBtn"></button><button class="btn wide ghost" id="giveBtn"></button><button class="btn wide ghost mutebtn" id="mute"></button></div>
     <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
   </div>
 </main>
