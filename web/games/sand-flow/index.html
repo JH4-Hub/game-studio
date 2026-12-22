@@ -7,7 +7,7 @@
 <meta name="description" content="모래를 한 칸씩 파내 흐르는 물을 화분에 딱 맞게 나눠 주는 퍼즐">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:18px; } .mutecard { padding:6px; }
+  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:18px; } .mutecard { padding:6px; } .hud .hudundo { width:auto; min-height:44px; padding:8px 14px; font-size:16px; margin:0; }
   #yard { width:100%; max-width:440px; display:block; margin:0 auto; touch-action:manipulation; background:#2b2140; border-radius:18px; box-shadow:0 5px 0 #0004; user-select:none; -webkit-user-select:none; }
   #yard .num { font-size:16px; font-weight:900; fill:#fff; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; }
   #yard .warn { font-size:12px; font-weight:900; fill:#ff8a8a; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; }
@@ -48,13 +48,13 @@
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="vt" id="shov"></span><span class="vt" id="flw"></span><span class="vt" id="streak" hidden></span><span class="tm" id="time"></span></div>
+    <div class="hud"><span class="vt" id="shov"></span><span class="vt" id="flw"></span><span class="vt" id="streak" hidden></span><button class="btn hudundo" id="undoBtn"></button><span class="tm" id="time"></span></div>
     <svg id="yard" viewBox="0 0 360 320"></svg>
     <div id="big"></div>
   </div>
   <div class="zone-side side">
     <div id="tag"></div>
-    <div class="card mutecard"><button class="btn wide" id="undoBtn"></button><button class="btn wide ghost" id="giveBtn"></button><button class="btn wide ghost mutebtn" id="mute"></button></div>
+    <div class="card mutecard"><button class="btn wide ghost" id="giveBtn"></button><button class="btn wide ghost mutebtn" id="mute"></button></div>
     <details class="howto card"><summary id="rulesT"></summary><p id="rulesB"></p></details>
   </div>
 </main>

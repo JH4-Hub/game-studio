@@ -23,6 +23,7 @@ window.TEXT = { ko: {
   hintAfter: '물이 닿는 길을 파서 화분으로 보내요',
   pvTight: ' · 곧 넘침!',
   hintWet: '모래 아래 점 = 무너지기까지 남은 시간이에요. 점이 다 없어지면 무너져요',
+  tight: (n) => `🔥 연속 성공이라 여유 물이 ${n}칸 줄었어요!`,
   streak: (n) => `🔥 ${n}판 연속`,
   streakEnd: (n) => `🔥 연속 성공 ${n}판!`,
   hintCollapse: '젖은 모래가 무너져요! 다시 파야 해요',

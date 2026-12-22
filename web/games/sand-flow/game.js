@@ -256,14 +256,15 @@
     setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
   }
 
-  let lastSeed = 1, lastPots = 5;
+  let lastSeed = 1, lastPots = 5, lastCut = 0;
   function begin(isDaily, sameSeed) {
     daily = isDaily;
     const seed = sameSeed != null ? sameSeed : isDaily ? seedOf('sand:' + todayStr()) : (Math.random() * 4294967296) >>> 0;
     lastSeed = seed;
-    s = L.newGame(Object.assign({}, P, { pots: sameSeed != null ? lastPots : isDaily ? 5 : potN }), seed); lastPots = s.P.pots; seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
+    const cut = isDaily ? 0 : sameSeed != null ? lastCut : Math.max(0, streak - 2), sl = Math.max(1, P.slack - cut); lastCut = cut;
+    s = L.newGame(Object.assign({}, P, { slack: sl, pots: sameSeed != null ? lastPots : isDaily ? 5 : potN }), seed); lastPots = s.P.pots; seenCollapse = 0; $('big').classList.remove('on'); finger = null; build(true);
     $('startOv').hidden = true; $('endOv').hidden = true;
-    tag(T(first ? 'hintFirst' : 'hint'), 4500);
+    tag(T(first ? 'hintFirst' : 'hint') + (cut > 0 ? ' ' + T('tight', P.slack - sl) : ''), 4500);
     running = true; last = performance.now(); render(last); requestAnimationFrame(loop); J.sfx('tap');
   }
   $('undoBtn').onclick = () => { if (running) { L.undoDig(s); handleEvents(); } };
