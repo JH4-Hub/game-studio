@@ -15,7 +15,7 @@
   const P = { shovelStart: 5, slack: 5, wetSec: 3, emitSec: 0.9, ripeSec: 0.7, rockP: 0.12,
               cols: 9, rows: 8, shovelMax: 6, stepSec: 0.3, src2At: 40, maxSec: 150, undoMax: 1, pots: 5 };
   const CS = 40, W = P.cols, H = P.rows;
-  let potN = 5, s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, guide = null, pv = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
+  let streak = 0, wetHinted = J.load('wetHint', 0), potN = 5, s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, guide = null, pv = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -197,6 +197,8 @@
     $('giveBtn').hidden = !(running && s.stableT >= 3);
     const cu = running && L.canUndo(s); $('undoBtn').disabled = !cu;
     const ut = T(s.undos > 0 ? 'undo' : 'undoUsed'); if ($('undoBtn').textContent !== ut) $('undoBtn').textContent = ut;
+    if (!wetHinted && running && s.wet.some((w, i) => w > 0.01 && s.cell[i] === L.SAND)) { wetHinted = 1; J.save('wetHint', 1); tag(T('hintWet'), 5000); }
+    $('streak').textContent = streak > 0 ? T('streak', streak) : ''; $('streak').hidden = streak < 1;
     $('shov').textContent = T('shovels', s.shovels);
     $('flw').textContent = T('flowers', s.blooms, s.pots.length);
     $('time').textContent = T('timeLeft', Math.max(0, Math.ceil(P.maxSec - s.t)));
@@ -245,8 +247,10 @@
     $('eTitle').textContent = s.success ? T('endWin') : T('endLose'); $('eScore').textContent = T('endScore', sc);
     $('eNew').textContent = isNew ? T('newBest') : (prev > 0 ? T('toBest', prev - sc) : '');
     $('eSum').textContent = T('sumLine', s.blooms, s.overflows, s.dries, s.digs);
+    streak = s.success ? streak + 1 : 0;
     if (s.success && !daily) potN = Math.min(6, potN + 1);
     $('eNext').textContent = s.success && !daily && potN > s.pots.length ? T('nextPots', potN) : '';
+    $('eStreak').textContent = streak > 0 ? T('streakEnd', streak) : '';
     $('eTip').textContent = T('tipHead') + T(L.nextTip(s));
     J.sfx(s.success || isNew ? 'win' : 'lose');
     setTimeout(() => { $('endOv').hidden = false; fillTexts(); }, 700);
