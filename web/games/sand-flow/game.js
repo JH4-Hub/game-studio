@@ -62,9 +62,13 @@
       mk('image', { href: 'art/pot.svg', x: 0, y: 0, width: CS, height: CS }, g);
       const drops = [];
       for (let k = 0; k < p.need; k++) drops.push(mk('circle', { cx: 20 + (k - (p.need - 1) / 2) * 7, cy: 26, r: 2.8, fill: '#ffffff44' }, g));
-      const num = mk('text', { class: 'num', x: 20, y: 34 }, g); num.textContent = p.need; num.setAttribute('style', 'display:none');
+      const num = mk('text', { class: 'num', x: 20, y: 37 }, g); num.textContent = T('potNeed', 0, p.need);
       const fl = mk('g', { transform: `translate(${p.c * CS + 20},${(H - 1) * CS + 8})`, style: 'pointer-events:none' }, yard);
-      potEls.push({ p, g, drops, fl, st: '' });
+      // 곧 넘침 막대·글자: 꽃봉오리 위에 얹는다 (꽃 그림보다 위에 그려야 보인다)
+      const ov = mk('g', { transform: `translate(${p.c * CS},${(H - 1) * CS})`, style: 'pointer-events:none' }, yard);
+      const bar = mk('rect', { x: 4, y: 1, width: CS - 8, height: 4, rx: 2, fill: '#ff5a5a', style: 'display:none' }, ov);
+      const warn = mk('text', { class: 'warn', x: 20, y: -3, style: 'display:none' }, ov); warn.textContent = T('soonOver');
+      potEls.push({ p, g, drops, fl, num, bar, warn, st: '', shownN: -1 });
     });
     // 물통
     s.tanks.forEach((tk) => {
@@ -113,6 +117,10 @@
     }
     potEls.forEach((o) => {
       const p = o.p;
+      if (o.shownN !== p.count) { o.shownN = p.count; o.num.textContent = T('potNeed', p.count, p.need); }
+      const ripe = p.state === 'ripe';
+      o.bar.style.display = ripe ? '' : 'none'; o.warn.style.display = ripe ? '' : 'none';
+      if (ripe) o.bar.setAttribute('width', Math.max(0, (CS - 8) * p.ripe / P.ripeSec));
       o.drops.forEach((d, k) => d.setAttribute('fill', k < p.count ? '#4aa8ff' : '#ffffff44'));
       if (o.st !== p.state) { o.st = p.state; flowerSvg(o.fl, p.state); }
     });

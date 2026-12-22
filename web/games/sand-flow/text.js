@@ -12,6 +12,8 @@ window.TEXT = { ko: {
   shovels: (n) => `🪏 삽 ${n}`,
   flowers: (a, b) => `🌸 ${a}/${b}`,
   timeLeft: (n) => `${n}초`,
+  potNeed: (a, b) => `${a}/${b}`,
+  soonOver: '곧 넘침',
   hint: '물통 아래 모래를 탭해서 파 보세요',
   hintAfter: '물이 닿는 길을 파서 화분으로 보내요',
   hintCollapse: '젖은 모래가 무너져요! 다시 파야 해요',
