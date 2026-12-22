@@ -54,7 +54,9 @@
       const g = mk('g', { transform: `translate(${c * CS},${r * CS})` }, yard);
       const base = mk('rect', { width: CS, height: CS }, g);
       const top = mk('rect', { x: 2, y: 2, width: CS - 4, height: CS - 4, rx: 7 }, g);
-      cells.push({ g, base, top, key: -1 });
+      const dg = mk('g', { style: 'pointer-events:none', display: 'none' }, g);
+      const dots = [0, 1, 2].map((k) => mk('circle', { cx: 12 + k * 8, cy: CS - 7, r: 3, fill: '#fff', stroke: '#6b3d10', 'stroke-width': 1 }, dg));
+      cells.push({ g, base, top, key: -1, dg, dots, dk: -1 });
     }
     // 화분
     s.pots.forEach((p) => {
@@ -121,13 +123,15 @@
     if (!res) { hidePreview(); return false; }
     pv.innerHTML = ''; pv.removeAttribute('display');
     const pts = res.path.map(([rr, cc]) => `${cc * CS + 20},${rr * CS + 20}`).join(' ');
-    const good = res.pot >= 0, col = good ? '#ffe45e' : '#ff8a8a';
+    const good = res.pot >= 0, tp = good ? s.pots.find((p) => p.c === res.pot) : null;
+    const tight = !!tp && tp.need - tp.count <= 1;
+    const col = good ? (tight ? '#ff9a2e' : '#ffe45e') : '#ff8a8a';
     mk('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, pv);
     mk('rect', { x: c * CS + 2, y: r * CS + 2, width: CS - 4, height: CS - 4, rx: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, pv);
     let label;
     if (good) {
       const idx = s.pots.findIndex((p) => p.c === res.pot);
-      label = T('pvPot', idx + 1);
+      label = T('pvPot', idx + 1) + (tight ? T('pvTight') : '');
       mk('rect', { x: res.pot * CS + 1, y: (H - 1) * CS + 1, width: CS - 2, height: CS - 2, rx: 6, fill: 'none', stroke: col, 'stroke-width': 3 }, pv);
     } else label = res.cap ? T('pvClosed') : T('pvNone');
     const tx = Math.min(W * CS - 50, Math.max(50, c * CS + 20)), ty = r > 1 ? r * CS - 6 : r * CS + CS + 14;
@@ -159,7 +163,13 @@
         if (r === H - 1 && v !== L.POT) o.base.setAttribute('fill', '#3a3350');
         if (r === H - 1 && v === L.POT) o.base.setAttribute('fill', '#3a3350');
       }
-      if (v === L.SAND && wetLv === 2) o.g.setAttribute('transform', `translate(${c * CS + Math.sin(now / 40 + i) * 1.5},${r * CS})`);
+      // 무너지기까지 남은 시간 점 (물 옆 젖은 모래에만, 3→2→1개)
+      const left = v === L.SAND && s.wet[i] > 0.01 ? Math.max(1, Math.ceil((1 - s.wet[i] / P.wetSec) * 3)) : 0;
+      if (o.dk !== left) {
+        o.dk = left; o.dg.setAttribute('display', left ? '' : 'none');
+        o.dots.forEach((d, k) => { d.setAttribute('fill', k < left ? (left === 1 ? '#ff4d4d' : '#fff') : '#ffffff00'); d.setAttribute('stroke', k < left ? '#6b3d10' : '#ffffff00'); });
+      }
+      if (v === L.SAND && wetLv === 2) o.g.setAttribute('transform', `translate(${c * CS + Math.sin(now / 30 + i) * 2.5},${r * CS})`);
       else if (o.shake) o.g.setAttribute('transform', `translate(${c * CS},${r * CS})`);
       o.shake = v === L.SAND && wetLv === 2;
     }
