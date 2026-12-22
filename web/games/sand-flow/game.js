@@ -15,7 +15,7 @@
   const P = { shovelStart: 5, slack: 5, wetSec: 3, emitSec: 0.9, ripeSec: 0.7, rockP: 0.12,
               cols: 9, rows: 8, shovelMax: 6, stepSec: 0.3, src2At: 40, maxSec: 150 };
   const CS = 40, W = P.cols, H = P.rows;
-  let s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
+  let s, daily = false, last = 0, running = false, tagTimer = 0, bigTimer = 0, first = true, finger = null, guide = null, pv = null, cells = [], potEls = [], tankEls = [], seenCollapse = 0;
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -80,11 +80,59 @@
     });
     if (withFinger) finger = mk('text', { x: 0, y: 0, 'font-size': 34, 'text-anchor': 'middle', style: 'pointer-events:none' }, yard);
     if (finger) { finger.textContent = '👆'; if (J.load('seen', 0)) { finger.remove(); finger = null; } else J.save('seen', 1); }
-    yard.onpointerdown = (e) => {
-      e.preventDefault();
+    // 첫 판 안내: 가장 가까운 빈 화분 하나에 '여기!' 깜빡
+    guide = null;
+    if (withFinger && finger) {
+      const mid = s.tanks[0].col, p = s.pots.slice().sort((a, b) => Math.abs(a.c - mid) - Math.abs(b.c - mid))[0];
+      guide = mk('text', { class: 'here', x: p.c * CS + 20, y: (H - 1) * CS - 18 }, yard); guide.textContent = '▼ ' + T('hereGuide');
+    }
+    pv = mk('g', { style: 'pointer-events:none', display: 'none' }, yard);
+    const cellAt = (e) => {
       const r = yard.getBoundingClientRect(), k = 360 / r.width;
-      onTap(Math.floor((e.clientY - r.top) * k / CS), Math.floor((e.clientX - r.left) * k / CS), e);
+      return [Math.floor((e.clientY - r.top) * k / CS), Math.floor((e.clientX - r.left) * k / CS)];
     };
+    let pressT = 0, longDone = false, down = false, sx = 0, sy = 0, pr = 0, pc = 0;
+    yard.onpointerdown = (e) => {
+      e.preventDefault(); down = true; longDone = false; sx = e.clientX; sy = e.clientY;
+      [pr, pc] = cellAt(e);
+      clearTimeout(pressT);
+      pressT = setTimeout(() => { if (down && running) { longDone = showPreview(pr, pc); } }, 350);
+    };
+    yard.onpointermove = (e) => {
+      if (!down) return;
+      const [r, c] = cellAt(e);
+      if (longDone && (r !== pr || c !== pc)) { pr = r; pc = c; longDone = showPreview(r, c) || longDone; }
+      else if (!longDone && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) { clearTimeout(pressT); down = false; }
+    };
+    const up = (e, cancel) => {
+      clearTimeout(pressT);
+      const was = down, long = longDone; down = false; longDone = false; hidePreview();
+      if (was && !long && !cancel) onTap(pr, pc, e);
+    };
+    yard.onpointerup = (e) => up(e, false);
+    yard.onpointercancel = (e) => up(e, true);
+    yard.onpointerleave = (e) => { if (down) up(e, true); };
+  }
+
+  function hidePreview() { if (pv) { pv.setAttribute('display', 'none'); pv.innerHTML = ''; } }
+  function showPreview(r, c) {
+    if (!running || !pv) return false;
+    const res = L.preview(s, r, c);
+    if (!res) { hidePreview(); return false; }
+    pv.innerHTML = ''; pv.removeAttribute('display');
+    const pts = res.path.map(([rr, cc]) => `${cc * CS + 20},${rr * CS + 20}`).join(' ');
+    const good = res.pot >= 0, col = good ? '#ffe45e' : '#ff8a8a';
+    mk('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, pv);
+    mk('rect', { x: c * CS + 2, y: r * CS + 2, width: CS - 4, height: CS - 4, rx: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, pv);
+    let label;
+    if (good) {
+      const idx = s.pots.findIndex((p) => p.c === res.pot);
+      label = T('pvPot', idx + 1);
+      mk('rect', { x: res.pot * CS + 1, y: (H - 1) * CS + 1, width: CS - 2, height: CS - 2, rx: 6, fill: 'none', stroke: col, 'stroke-width': 3 }, pv);
+    } else label = res.cap ? T('pvClosed') : T('pvNone');
+    const tx = Math.min(W * CS - 50, Math.max(50, c * CS + 20)), ty = r > 1 ? r * CS - 6 : r * CS + CS + 14;
+    const t = mk('text', { class: 'pv', x: tx, y: ty }, pv); t.textContent = label;
+    return true;
   }
 
   function flowerSvg(g, state) {
@@ -135,6 +183,7 @@
       finger.style.display = show ? '' : 'none';
       if (show) finger.setAttribute('transform', `translate(${s.tanks[0].col * CS + 20},${CS + 28 + Math.sin(now / 150) * 5})`);
     }
+    if (guide && (s.pots.some((p) => p.count > 0) || s.t > 25)) { guide.remove(); guide = null; }
     $('giveBtn').hidden = !(running && s.stableT >= 3);
     $('shov').textContent = T('shovels', s.shovels);
     $('flw').textContent = T('flowers', s.blooms, s.pots.length);

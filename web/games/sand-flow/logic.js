@@ -112,6 +112,27 @@
     return best;
   }
 
+  // 길게 누르기 미리 보기: (r,c) 모래를 파면 그 칸에서 물이 어디로 갈까? (상태는 바꾸지 않음)
+  // 반환 { path:[[r,c],...], pot: 화분 열 번호 또는 -1, cap: 화분이 닫혔으면 true }
+  function preview(s, r, c) {
+    const W = s.W, H = s.H, path = [[r, c]];
+    if (r < 1 || r > H - 2 || c < 0 || c >= W || s.cell[r * W + c] !== SAND) return null;
+    const keep = s.cell[r * W + c]; s.cell[r * W + c] = AIR;
+    let pot = -1, cap = false;
+    try {
+      let cr = r, cc = c;
+      for (let n = 0; n < 60; n++) {
+        const b = at(s, cr + 1, cc);
+        if (b === POT) { const p = potOf(s, cc); if (p && potOpen(s, cc)) pot = cc; else cap = true; path.push([cr + 1, cc]); break; }
+        if (b === AIR || b === WATER) { cr++; cc = cc; path.push([cr, cc]); continue; }
+        const d = sideStep(s, cr, cc);
+        if (!d) break;
+        cc += d; path.push([cr, cc]);
+      }
+    } finally { s.cell[r * W + c] = keep; }
+    return { path, pot, cap };
+  }
+
   function step(s) {
     const { W, H, cell, wet, dir, moved, P } = s;
     moved.fill(0); let any = false;
@@ -202,5 +223,5 @@
     return Object.assign(p, balance.fixed || {});
   }
 
-  return { AIR, SAND, ROCK, WATER, POT, makeRng, newGame, dig, tick, step, finish, giveUp, nextTip, paramsFrom, potOf, waterCount, tankLeft, at };
+  return { AIR, SAND, ROCK, WATER, POT, makeRng, newGame, dig, tick, step, finish, giveUp, nextTip, preview, paramsFrom, potOf, waterCount, tankLeft, at };
 });

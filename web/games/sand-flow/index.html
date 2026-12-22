@@ -11,6 +11,9 @@
   #yard { width:100%; max-width:440px; display:block; margin:0 auto; touch-action:manipulation; background:#2b2140; border-radius:18px; box-shadow:0 5px 0 #0004; user-select:none; -webkit-user-select:none; }
   #yard .num { font-size:16px; font-weight:900; fill:#fff; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; }
   #yard .warn { font-size:12px; font-weight:900; fill:#ff8a8a; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; }
+  #yard .here { font-size:15px; font-weight:900; fill:#ffe45e; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; animation:blink .7s ease-in-out infinite alternate; }
+  @keyframes blink { from { opacity:1; } to { opacity:.25; } }
+  #yard .pv { font-size:12px; font-weight:900; fill:#fff; stroke:#2b2140; stroke-width:3px; paint-order:stroke; text-anchor:middle; pointer-events:none; }
   #yard .tk { font-size:13px; font-weight:900; fill:#173a5a; text-anchor:middle; pointer-events:none; }
   .zone-play { position:relative; }
   #big { position:absolute; left:0; right:0; top:38%; text-align:center; font-size:32px; font-weight:900; color:#cfeaff; text-shadow:0 3px 0 #0a3a66, 0 0 18px #5aa9ff; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
@@ -20,7 +23,7 @@
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }
   .side .btn + .btn { margin-top:8px; }
-  html.land #yard { max-width:420px; } html.land .howto p { max-height:110px; overflow:auto; }
+  html.land #yard { max-width:420px; } html.land .hud { max-width:420px; margin:0 auto; } html.land .howto p { max-height:110px; overflow:auto; }
 </style>
 </head>
 <body class="kit pal-night">
