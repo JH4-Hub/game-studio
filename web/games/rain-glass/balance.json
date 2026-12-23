@@ -10,11 +10,11 @@
     "vGrow": { "value": 1.2, "min": 1, "max": 10, "step": 0.5, "tune": true, "desc": "크기가 2배 될 때마다 늘어나는 속도" },
     "lateral": { "value": 140, "min": 100, "max": 260, "step": 10, "tune": true, "desc": "좌우로 움직일 수 있는 최대 속도" },
     "wiperAt": { "value": 24, "min": 12, "max": 50, "step": 2, "tune": true, "desc": "첫 와이퍼가 쓸고 가는 시간(초)" },
-    "wiperEvery": { "value": 22, "min": 10, "max": 40, "step": 2, "tune": true, "desc": "와이퍼 사이 간격(초)" },
+    "wiperEvery": { "value": 22, "min": 10, "max": 40, "step": 2, "tune": true, "desc": "첫 와이퍼 뒤 간격(초). 이후 간격은 wiperTighten 씩 줄어듦" },
     "gapW": { "value": 80, "min": 50, "max": 130, "step": 5, "tune": true, "desc": "마른 틈 너비" },
     "wiperKeep": { "value": 0.5, "min": 0.3, "max": 0.8, "step": 0.05, "tune": true, "desc": "와이퍼에 쓸리면 남는 크기 비율" }
   },
-  "fixed": { "gapBonus": 0.1, "slowFrac": 0.14, "slowSec": 6, "slowMul": 0.5, "slowGain": 0.4, "wipers": 3, "warnSec": 2, "sweepSpeed": 240, "touch": 0.85, "swallowKeep": 0.5 },
+  "fixed": { "gapBonus": 0.1, "slowFrac": 0.14, "slowSec": 6, "slowMul": 0.5, "slowGain": 0.4, "wipers": 3, "wiperTighten": 8, "warnSec": 2, "sweepSpeed": 240, "touch": 0.85, "swallowKeep": 0.5 },
   "targets": {},
   "sim": { "runs": 300, "seed": 7 }
 }

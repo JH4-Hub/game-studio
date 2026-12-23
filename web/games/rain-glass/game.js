@@ -7,7 +7,7 @@
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
   const P = { m0: 10, drops: 52, smallMass: 0.15, bigMass: 5, eatGain: 0.6, vBase: 4.5, vGrow: 1.2, lateral: 140,
-              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
+              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, wiperTighten: 8, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
   const cv = $('glass'), cx = cv.getContext('2d');
   let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, shakeT = 0, ripples = [], fog = [];
 
@@ -24,7 +24,7 @@
   $('mute').onclick = () => { J.mute(); syncMute(); };
   function fillTexts() {
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
-    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((x) => `<div>${x}</div>`).join('');
+    $('sRules').innerHTML = `<div>${T('ruleOne')}</div>`;
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('copyBtn').textContent = T('copyBtn'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
@@ -159,5 +159,25 @@
   $('dailyBtn').onclick = () => startGame(true);
   $('againBtn').onclick = () => startGame(false);
   $('dAgainBtn').onclick = () => startGame(true);
-  fillTexts(); makeFog(); draw();
+  // ── 시작 화면 3초 자동 데모: 작은 방울을 삼켜 커지는 장면 (반복) ──
+  const dv = $('demo'), dx = dv.getContext('2d');
+  function demo(now) {
+    if ($('startOv').hidden) return;
+    const t = (now / 1000) % 3, k = t / 3, W = dv.width, H = dv.height;
+    dx.clearRect(0, 0, W, H);
+    dx.fillStyle = '#23324a'; dx.fillRect(0, 0, W, H);
+    // 내 방울은 왼쪽에서 조금씩 오른쪽으로 흘러내리며, 왼쪽 작은 방울 두 개를 먹는다. 오른쪽 큰 방울은 피한다.
+    const meY = 18 + k * (H - 50), meX = W / 2 - 36 + 30 * k, meR = 9 + (k > 0.35 ? 3 : 0) + (k > 0.7 ? 4 : 0);
+    const items = [[W / 2 - 40, 0.3, 5], [W / 2 - 8, 0.65, 7], [W / 2 + 46, 0.55, 17]];
+    for (const [x, at, r] of items) {
+      const big = r > meR, im = big ? IMG['drop-big'] : IMG['drop-small'], y = 18 + at * (H - 50);
+      if (!big && k > at) continue;
+      if (im.complete) dx.drawImage(im, x - r * 1.12, y - r * 1.12, r * 2.24, r * 2.24);
+    }
+    if (IMG['drop-me'].complete) dx.drawImage(IMG['drop-me'], meX - meR * 1.12, meY - meR * 1.12, meR * 2.24, meR * 2.24);
+    dx.fillStyle = '#e6f6ff'; dx.font = '900 16px sans-serif'; dx.textAlign = 'center';
+    if (k > 0.3 && k < 0.5 || k > 0.65 && k < 0.85) dx.fillText(T('gulp'), meX + 34, meY - 4);
+    requestAnimationFrame(demo);
+  }
+  fillTexts(); makeFog(); draw(); requestAnimationFrame(demo);
 })();

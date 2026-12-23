@@ -37,9 +37,11 @@
       drops.push({ x, y, m, r, alive: true, kind: slow ? 'slow' : 'norm' });
     }
     const wipers = [];
+    let at = P.wiperAt; // 뒤로 갈수록 간격이 좁아짐 (24 → 46 → 60초)
     for (let i = 0; i < P.wipers; i++) {
       const gapX = 20 + rand() * (W - 40 - P.gapW);
-      wipers.push({ at: P.wiperAt + i * P.wiperEvery, gapX, gapW: P.gapW, y: -30, state: 'wait' });
+      if (i > 0) at += Math.max(6, P.wiperEvery - (i - 1) * (P.wiperTighten || 0));
+      wipers.push({ at, gapX, gapW: P.gapW, y: -30, state: 'wait' });
     }
     return { P, seed, t: 0, x: W / 2, y: START_Y, m: P.m0, target: W / 2, drops, wipers,
       slowLeft: 0, eaten: 0, bestEat: 0, over: null, trail: [] };
