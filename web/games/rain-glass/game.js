@@ -7,7 +7,7 @@
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
   const P = { m0: 10, drops: 52, smallMass: 0.15, bigMass: 5, eatGain: 0.6, vBase: 4.5, vGrow: 1.2, lateral: 140,
-              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, wiperTighten: 8, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
+              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, refillN: 4, refillMass: 0.18, wiperTighten: 8, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
   const cv = $('glass'), cx = cv.getContext('2d');
   let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, bestMark = 0, bestHit = false, shakeT = 0, gaps = 0, swM = 0, ripples = [], fog = [];
 
@@ -27,7 +27,7 @@
     $('sRules').innerHTML = `<div>${T('ruleOne')}</div>`;
     for (const k of ['lg1', 'lg2', 'lg3', 'lg4']) $(k).textContent = T(k);
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
-    $('copyBtn').textContent = T('copyBtn'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
+    $('copyBtn').textContent = T('copyBtn'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain'); $('dAgainNote').textContent = T('dailyNote');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('dbest:' + todayStr(), 0))].filter(Boolean).join(' · ');
     syncMute();
@@ -135,6 +135,7 @@
       else if (e.type === 'wipe') {
         if (e.safe) { gaps++; tag(T('wipeSafe'), 1600); J.sfx('win'); if (e.bonus) { big(T('gapBonus'), 900); J.flash('rgba(120,255,190,.4)'); } } else { tag(T('wipeHit'), 1800); J.sfx('hit'); J.shake($('glass')); shakeT = 1; }
       } else if (e.type === 'swallowed') { swM = e.m; J.sfx('lose'); J.buzz(80); shakeT = 1; }
+      else if (e.type === 'refill') { tag(T('refillTag'), 1400); }
       else if (e.type === 'arrive') { J.sfx('win'); }
     }
   }

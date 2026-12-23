@@ -44,12 +44,24 @@
       wipers.push({ at, gapX, gapW: P.gapW, y: -30, state: 'wait' });
     }
     return { P, seed, t: 0, x: W / 2, y: START_Y, m: P.m0, target: W / 2, drops, wipers,
-      slowLeft: 0, eaten: 0, bestEat: 0, over: null, trail: [] };
+      rand2: makeRng(seed + 7919), slowLeft: 0, eaten: 0, bestEat: 0, over: null, trail: [] };
   }
 
   const speedOf = (s) => (s.P.vBase + s.P.vGrow * Math.max(0, Math.log2(s.m / s.P.m0))) * (s.slowLeft > 0 ? (s.P.slowMul || 1) : 1);
   function setTarget(s, x) { s.target = Math.max(10, Math.min(W - 10, x)); }
   const inGap = (w, x) => x >= w.gapX && x <= w.gapX + w.gapW;
+
+  // 와이퍼가 지난 뒤, 내 아래쪽에 작은 방울 몇 개를 새로 내려보냄 (중반 먹을 거리 보충)
+  function refill(s, ev) {
+    const P = s.P, n = P.refillN || 0; let added = 0, tries = 0;
+    while (added < n && tries++ < 200) {
+      const y = s.y + 60 + s.rand2() * 160, m = s.m * (P.refillMass || 0.18) * (0.7 + 0.6 * s.rand2()), r = radius(m), x = 18 + s.rand2() * (W - 36);
+      if (y > SILL - 40) continue;
+      if (s.drops.some((d) => d.alive && Math.hypot(d.x - x, d.y - y) < d.r + r + 8)) continue;
+      s.drops.push({ x, y, m, r, alive: true, kind: 'norm' }); added++;
+    }
+    if (added) ev.push({ type: 'refill', n: added });
+  }
 
   // dt 초만큼 진행. 일어난 일을 events 로 돌려줌: eat / swallowed / arrive / warn / wipe
   function step(s, dt) {
@@ -78,7 +90,7 @@
           else if (P.gapBonus) s.m *= 1 + P.gapBonus; // 틈 보너스
           ev.push({ type: 'wipe', safe, hit, bonus: safe && P.gapBonus ? P.gapBonus : 0 });
         }
-        if (w.y > H + 20) w.state = 'done';
+        if (w.y > H + 20) { w.state = 'done'; refill(s, ev); }
       }
     }
 

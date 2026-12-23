@@ -18,6 +18,10 @@
   .overlay .btn + .btn { margin-top:10px; }
   .ico { display:block; width:76px; height:76px; margin:0 auto 2px; filter:drop-shadow(0 4px 0 #0a3a6688); }
   html.land #glass { width:auto; height:490px; } html.land .hud { max-width:340px; margin:0 auto; } html.land .howto p { max-height:140px; overflow:auto; }
+  /* 가로 16:9 에서 시작·결과 카드가 540px 보다 길면 위가 잘리지 않게 위에서부터 쌓고 필요하면 스크롤 */
+  html.land .overlay { align-items:flex-start; overflow-y:auto; padding:10px 20px; }
+  html.land #startOv .ico { width:52px; height:52px; margin-bottom:0; }
+  html.land #startOv h2 { margin:0 0 4px; font-size:24px; }
 </style>
 </head>
 <body class="kit pal-ocean">
@@ -44,6 +48,7 @@
     <button class="btn wide ghost" id="copyBtn"></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
+    <p id="dAgainNote" style="font-size:13px;opacity:.8;margin:2px 0 0"></p>
   </div>
 </div>
 <main class="stage">
