@@ -26,7 +26,7 @@
     <img class="ico" src="art/drop-me.svg" alt=""><h2 id="sTitle"></h2><p id="sSub"></p>
     <canvas id="demo" width="200" height="110" style="display:block;margin:6px auto;border-radius:12px"></canvas>
     <div class="rules" id="sRules"></div>
-    <div id="legend" style="display:flex;justify-content:space-around;gap:4px;margin:4px 0;font-size:13px;font-weight:900">
+    <div id="legend" style="display:flex;justify-content:space-around;gap:4px;margin:4px 0 12px;font-size:14px;font-weight:900">
       <span><img src="art/drop-small.svg" alt="" width="34" height="34"><br><i id="lg1" style="font-style:normal"></i></span>
       <span><img src="art/drop-big.svg" alt="" width="34" height="34"><br><i id="lg2" style="font-style:normal"></i></span>
       <span><img src="art/drop-slow.svg" alt="" width="34" height="34"><br><i id="lg3" style="font-style:normal"></i></span>
@@ -40,7 +40,7 @@
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eNew" style="font-weight:900"></p><p id="eStreak" style="font-size:16px"></p><p id="eSum" style="font-size:16px"></p>
+    <p id="eWhy" style="font-size:16px;font-weight:900"></p><p id="eNew" style="font-weight:900"></p><p id="eStreak" style="font-size:16px"></p><p id="eSum" style="font-size:16px"></p>
     <button class="btn wide ghost" id="copyBtn"></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
@@ -48,7 +48,7 @@
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="vt" id="size"></span><span class="tm" id="rest"></span><span class="tm" id="spd"></span></div>
+    <div class="hud"><span class="vt" id="size"></span><span class="tm" id="rest"></span><span class="tm" id="spd"></span><span id="slowBar" hidden style="display:inline-block;width:46px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);vertical-align:middle;overflow:hidden"><i id="slowFill" style="display:block;height:100%;width:100%;background:#ffd84a"></i></span></div>
     <canvas id="glass" width="720" height="1040"></canvas>
     <div id="big"></div>
   </div>

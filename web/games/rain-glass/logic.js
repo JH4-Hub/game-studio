@@ -92,7 +92,7 @@
           s.bestEat = Math.max(s.bestEat, d.m);
           ev.push({ type: 'eat', gain, slow, big: !slow && d.m >= s.m * 0.45, x: d.x, y: d.y });
         } else {
-          s.over = 'swallowed'; ev.push({ type: 'swallowed', x: d.x, y: d.y }); return ev;
+          s.over = 'swallowed'; ev.push({ type: 'swallowed', x: d.x, y: d.y, m: d.m }); return ev;
         }
       }
     }

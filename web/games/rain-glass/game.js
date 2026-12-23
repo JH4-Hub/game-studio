@@ -9,7 +9,7 @@
   const P = { m0: 10, drops: 52, smallMass: 0.15, bigMass: 5, eatGain: 0.6, vBase: 4.5, vGrow: 1.2, lateral: 140,
               wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, wiperTighten: 8, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
   const cv = $('glass'), cx = cv.getContext('2d');
-  let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, bestMark = 0, bestHit = false, shakeT = 0, ripples = [], fog = [];
+  let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, bestMark = 0, bestHit = false, shakeT = 0, gaps = 0, swM = 0, ripples = [], fog = [];
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -113,6 +113,7 @@
     $('size').textContent = T('size', Math.round(s.m));
     $('rest').textContent = T('rest', Math.max(0, Math.round(L.SILL - s.y)));
     $('spd').textContent = T('speed', L.speedOf(s).toFixed(1));
+    const sb = $('slowBar'); sb.hidden = !(s.slowLeft > 0); if (s.slowLeft > 0) $('slowFill').style.width = Math.min(100, s.slowLeft / P.slowSec * 100) + '%';
   }
   function onEvents(evs) {
     for (const e of evs) {
@@ -123,8 +124,8 @@
         else if (e.slow) { big(T('slowGulp'), 800); J.flash('rgba(255,220,90,.35)'); } else if (e.big) { big(T('gulpBig'), 700); J.flash('rgba(140,230,255,.5)'); } else if (s.eaten === 1 || Math.random() < 0.12) big(T('gulp'), 450);
       } else if (e.type === 'warn') { J.sfx('whoosh'); tag(T('wiperWarn'), 2200); }
       else if (e.type === 'wipe') {
-        if (e.safe) { tag(T('wipeSafe'), 1600); J.sfx('win'); if (e.bonus) { big(T('gapBonus'), 900); J.flash('rgba(120,255,190,.4)'); } } else { tag(T('wipeHit'), 1800); J.sfx('hit'); J.shake($('glass')); shakeT = 1; }
-      } else if (e.type === 'swallowed') { J.sfx('lose'); J.buzz(80); shakeT = 1; }
+        if (e.safe) { gaps++; tag(T('wipeSafe'), 1600); J.sfx('win'); if (e.bonus) { big(T('gapBonus'), 900); J.flash('rgba(120,255,190,.4)'); } } else { tag(T('wipeHit'), 1800); J.sfx('hit'); J.shake($('glass')); shakeT = 1; }
+      } else if (e.type === 'swallowed') { swM = e.m; J.sfx('lose'); J.buzz(80); shakeT = 1; }
       else if (e.type === 'arrive') { J.sfx('win'); }
     }
   }
@@ -141,7 +142,7 @@
     daily = isDaily;
     s = L.newRun(P, isDaily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0);
     $('startOv').hidden = true; $('endOv').hidden = true;
-    bestMark = best(); bestHit = false;
+    bestMark = best(); bestHit = false; gaps = 0; swM = 0; $('slowBar').hidden = true;
     ripples = []; tag(first ? T('firstTip') : '', first ? 5000 : 0);
     running = true; last = performance.now(); hud(); requestAnimationFrame(loop);
   }
@@ -161,6 +162,7 @@
     if (first) { first = false; J.save('seen', 1); }
     $('eTitle').textContent = T(win ? 'winTitle' : 'loseTitle');
     $('eScore').textContent = T('resultSize', sc);
+    $('eWhy').textContent = win ? T('whyArrive', gaps) : T('whySwallow', Math.round(swM));
     $('eNew').textContent = sc > prev && prev > 0 ? T('newBest') : (prev > 0 && sc <= prev ? T('toBest', prev - sc + 1) : '');
     $('eSum').textContent = T('sumLine', s.eaten, Math.round(s.t));
     $('endOv').hidden = false; fillTexts();
