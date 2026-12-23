@@ -71,7 +71,8 @@
         if (s.y > from && s.y <= w.y) {
           const safe = inGap(w, s.x);
           if (!safe) { s.m = Math.max(P.m0 * 0.5, s.m * P.wiperKeep); }
-          ev.push({ type: 'wipe', safe, hit });
+          else if (P.gapBonus) s.m *= 1 + P.gapBonus; // 틈 보너스
+          ev.push({ type: 'wipe', safe, hit, bonus: safe && P.gapBonus ? P.gapBonus : 0 });
         }
         if (w.y > H + 20) w.state = 'done';
       }
