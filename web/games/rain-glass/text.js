@@ -15,6 +15,7 @@ window.TEXT = { ko: {
   rest: (n) => `창틀까지 ${n}`,
   firstTip: '누른 채 좌우로 끌어요. 나보다 작은 방울만 먹어요!',
   gulp: '꿀꺽!',
+  liveBest: '최고 경신!',
   gulpBig: '큰 꿀꺽!!',
   wiperWarn: '와이퍼 온다! 마른 틈으로!',
   slowGulp: '느려졌다… 6초',

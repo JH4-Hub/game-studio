@@ -9,7 +9,7 @@
   const P = { m0: 10, drops: 52, smallMass: 0.15, bigMass: 5, eatGain: 0.6, vBase: 4.5, vGrow: 1.2, lateral: 140,
               wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, wiperTighten: 8, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
   const cv = $('glass'), cx = cv.getContext('2d');
-  let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, shakeT = 0, ripples = [], fog = [];
+  let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, bestMark = 0, bestHit = false, shakeT = 0, ripples = [], fog = [];
 
   const best = () => J.load(daily ? 'dbest:' + todayStr() : 'best', 0);
   function tag(text, ms) {
@@ -84,9 +84,14 @@
     for (const r of ripples) { r.life -= 0.04; cx.strokeStyle = `rgba(255,255,255,${r.life})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(r.x, r.y, r.r + (1 - r.life) * 26, 0, 6.2832); cx.stroke(); }
     // 창틀 (나무 그림)
     cx.drawImage(IMG.sill, 0, L.SILL, L.W, L.H - L.SILL);
-    if (first && s.t < 5 && !down) { // 첫 판 손가락 안내
-      const fx = L.W / 2 + Math.sin(s.t * 3) * 70;
-      cx.font = '40px sans-serif'; cx.textAlign = 'center'; cx.fillText('👆', fx, 110);
+    if (s.t < 10) { // 처음 10초: 가장 가까운 먹을 수 있는 작은 방울에 옅은 고리 (먹으면 다음 목표로)
+      let tg = null, bd = 1e9;
+      for (const d of s.drops) if (d.alive && d.m < s.m && d.y > s.y - 10) { const k = Math.hypot(d.x - s.x, d.y - s.y); if (k < bd) { bd = k; tg = d; } }
+      if (tg) {
+        const pulse = 0.5 + 0.5 * Math.sin(s.t * 6), fade = Math.min(1, (10 - s.t) / 2);
+        cx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.3 * pulse) * fade})`; cx.lineWidth = 2;
+        cx.beginPath(); cx.arc(tg.x, tg.y, tg.r + 7 + pulse * 3, 0, 6.2832); cx.stroke();
+      }
     }
   }
   function makeFog() {
@@ -113,7 +118,8 @@
       if (e.type === 'eat') {
         J.sfx(e.big || e.slow ? 'up' : 'coin'); J.buzz(15);
         ripples.push({ x: e.x, y: e.y, r: 10, life: 1 });
-        if (e.slow) { big(T('slowGulp'), 800); J.flash('rgba(255,220,90,.35)'); } else if (e.big) { big(T('gulpBig'), 700); J.flash('rgba(140,230,255,.5)'); } else if (s.eaten === 1 || Math.random() < 0.12) big(T('gulp'), 450);
+        if (bestMark > 0 && !bestHit && s.m > bestMark) { bestHit = true; big(T('liveBest'), 1100); J.sfx('win'); J.flash('rgba(255,225,120,.4)'); }
+        else if (e.slow) { big(T('slowGulp'), 800); J.flash('rgba(255,220,90,.35)'); } else if (e.big) { big(T('gulpBig'), 700); J.flash('rgba(140,230,255,.5)'); } else if (s.eaten === 1 || Math.random() < 0.12) big(T('gulp'), 450);
       } else if (e.type === 'warn') { J.sfx('whoosh'); tag(T('wiperWarn'), 2200); }
       else if (e.type === 'wipe') {
         if (e.safe) { tag(T('wipeSafe'), 1600); J.sfx('win'); if (e.bonus) { big(T('gapBonus'), 900); J.flash('rgba(120,255,190,.4)'); } } else { tag(T('wipeHit'), 1800); J.sfx('hit'); J.shake($('glass')); shakeT = 1; }
@@ -134,6 +140,7 @@
     daily = isDaily;
     s = L.newRun(P, isDaily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0);
     $('startOv').hidden = true; $('endOv').hidden = true;
+    bestMark = best(); bestHit = false;
     ripples = []; tag(first ? T('firstTip') : '', first ? 5000 : 0);
     running = true; last = performance.now(); hud(); requestAnimationFrame(loop);
   }
