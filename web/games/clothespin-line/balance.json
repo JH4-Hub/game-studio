@@ -1,0 +1,17 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 사람·AI는 주로 targets 를 바꾼다.",
+  "params": {
+    "windBase": { "value": 0.85, "min": 0.4, "max": 1.2, "step": 0.05, "tune": true, "desc": "시작 바람 세기 상한" },
+    "windGrowth": { "value": 0.9, "min": 0, "max": 1.5, "step": 0.05, "tune": true, "desc": "판 끝까지 늘어나는 바람 세기" },
+    "tiltTime": { "value": 7.5, "min": 3, "max": 14, "step": 0.5, "tune": true, "desc": "센 바람에서 기울어 날아가기까지 초(보통 빨래)" },
+    "dryScale": { "value": 1, "min": 0.5, "max": 2, "step": 0.1, "tune": true, "desc": "마르는 시간 배수" },
+    "rainGap": { "value": 30, "min": 18, "max": 50, "step": 1, "tune": true, "desc": "비구름 간격(초)" },
+    "respawn": { "value": 1.5, "min": 0.5, "max": 4, "step": 0.25, "tune": true, "desc": "빈 자리에 새 빨래가 걸리는 초" }
+  },
+  "fixed": { "duration": 120, "pins": 3, "lives": 3, "rainFirst": 32, "rainWarn": 6, "rainLen": 4 },
+  "targets": {
+    "surviveRate": { "min": 0.25, "max": 0.5, "why": "잘하는 봇 기준 25~50%가 120초를 버팀" },
+    "avgFlown": { "min": 1, "max": 3, "why": "판마다 빨래가 1~3장은 날아가 긴장이 생김" }
+  },
+  "sim": { "runs": 300, "seed": 11 }
+}

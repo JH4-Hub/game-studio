@@ -1,0 +1,144 @@
+// 빨래줄 집게 — 규칙 (DOM 없음, 브라우저·Node 공용). 난수는 씨앗 있는 난수.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ClothespinLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // 빨래 종류: 무게(클수록 잘 안 기움), 마르는 시간(초), 점수
+  const TYPES = {
+    sock:    { id: 'sock',    weight: 1.5, dry: 5,  pts: 10 },
+    towel:   { id: 'towel',   weight: 1.0, dry: 7,  pts: 20 },
+    shirt:   { id: 'shirt',   weight: 0.8, dry: 9,  pts: 30 },
+    blanket: { id: 'blanket', weight: 0.5, dry: 14, pts: 60 },
+  };
+  const SLOTS = 6;
+
+  function makeRng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function paramsFrom(balance) {
+    const p = {};
+    for (const [k, v] of Object.entries(balance.params)) p[k] = v.value;
+    return Object.assign(p, balance.fixed || {});
+  }
+
+  function pickType(s) {
+    const late = Math.min(1, s.t / s.P.duration);
+    const w = [['sock', 3], ['towel', 3], ['shirt', 2], ['blanket', 0.6 + 1.6 * late]];
+    let sum = 0; for (const x of w) sum += x[1];
+    let r = s.rand() * sum;
+    for (const [id, v] of w) { r -= v; if (r <= 0) return TYPES[id]; }
+    return TYPES.towel;
+  }
+  function newCloth(s) {
+    const type = pickType(s);
+    return { type: type.id, tilt: 0, pinned: false, dry: 0, lean: 1 };
+  }
+
+  function newRun(P, seed) {
+    const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, score: 0,
+      wind: { v: 0, target: 0, next: 2 },
+      rain: { eta: P.rainFirst, active: false, until: 0 },
+      slots: [], over: false, reason: '', collected: 0, flown: 0, wasted: 0, events: [] };
+    for (let i = 0; i < SLOTS; i++) s.slots.push({ cloth: newCloth(s), wait: 0 });
+    // 처음엔 바람이 약하게 시작해 첫 집게를 여유 있게
+    s.wind.target = 0.35;
+    return s;
+  }
+
+  // 바람 세기 상한: 시간이 갈수록 커짐
+  const windMax = (s) => s.P.windBase + s.P.windGrowth * Math.min(1, s.t / s.P.duration);
+
+  function step(s, dt) {
+    if (s.over) return;
+    s.t += dt;
+    const P = s.P, w = s.wind;
+    // 바람
+    w.next -= dt;
+    if (w.next <= 0) {
+      w.next = 2.5 + s.rand() * 3.5;
+      const mag = (0.15 + 0.85 * s.rand()) * windMax(s);
+      w.target = (s.rand() < 0.5 ? -1 : 1) * mag;
+      if (mag > 0.6 * windMax(s)) s.events.push({ type: 'gust', dir: Math.sign(w.target) });
+    }
+    const dv = w.target - w.v, mv = 0.9 * dt;
+    w.v += Math.abs(dv) < mv ? dv : Math.sign(dv) * mv;
+
+    // 비구름
+    const r = s.rain;
+    if (r.active) {
+      if (s.t >= r.until) { r.active = false; r.eta = P.rainGap * (0.8 + 0.4 * s.rand()); s.events.push({ type: 'rainEnd' }); }
+    } else {
+      const was = r.eta; r.eta -= dt;
+      if (was > P.rainWarn && r.eta <= P.rainWarn) s.events.push({ type: 'rainWarn' });
+      if (r.eta <= 0) {
+        r.active = true; r.until = s.t + P.rainLen; r.eta = 0;
+        s.events.push({ type: 'rain' });
+        s.slots.forEach((sl, i) => {
+          const c = sl.cloth;
+          if (c && c.pinned && c.dry > 0) { s.wasted += c.dry >= 1 ? 1 : 0; c.dry = 0; s.events.push({ type: 'wet', i }); }
+        });
+      }
+    }
+
+    // 빨래
+    const mag = Math.abs(w.v);
+    for (let i = 0; i < s.slots.length; i++) {
+      const sl = s.slots[i], c = sl.cloth;
+      if (!c) {
+        sl.wait -= dt;
+        if (sl.wait <= 0) { sl.cloth = newCloth(s); s.events.push({ type: 'hang', i }); }
+        continue;
+      }
+      if (c.pinned) {
+        if (!r.active && c.dry < 1) {
+          c.dry = Math.min(1, c.dry + dt / (TYPES[c.type].dry * P.dryScale));
+          if (c.dry >= 1) s.events.push({ type: 'dry', i });
+        }
+        continue;
+      }
+      const T = TYPES[c.type];
+      if (mag > 0.3) {
+        c.lean = Math.sign(w.v) || c.lean;
+        c.tilt += ((mag - 0.3) / 0.7) * dt / (P.tiltTime * T.weight);
+      } else c.tilt = Math.max(0, c.tilt - 0.2 * dt);
+      if (c.tilt >= 1) {
+        s.slots[i] = { cloth: null, wait: P.respawn + 1 };
+        s.lives--; s.flown++;
+        s.events.push({ type: 'fly', i, lean: c.lean, kind: c.type });
+        if (s.lives <= 0) { s.over = true; s.reason = 'lives'; s.events.push({ type: 'end' }); return; }
+      }
+    }
+    if (s.t >= P.duration) { s.over = true; s.reason = 'time'; s.events.push({ type: 'end' }); }
+  }
+
+  // 빨래 탭: 안 물린 빨래 → 집게 물기 / 물린 빨래 → 걷기(절반 이상 말랐을 때)
+  function tap(s, i) {
+    if (s.over) return { ok: false };
+    const sl = s.slots[i], c = sl && sl.cloth;
+    if (!c) return { ok: false };
+    if (!c.pinned) {
+      if (s.pins <= 0) { s.events.push({ type: 'nopin', i }); return { ok: false, why: 'nopin' }; }
+      s.pins--; c.pinned = true; c.tilt = 0;
+      s.events.push({ type: 'pin', i });
+      return { ok: true, action: 'pin' };
+    }
+    if (c.dry < 0.5) { s.events.push({ type: 'wetTap', i }); return { ok: false, why: 'wet' }; }
+    const full = c.dry >= 1, pts = Math.round(TYPES[c.type].pts * (full ? 1 : 0.5));
+    s.score += pts; s.pins++; s.collected++;
+    s.slots[i] = { cloth: null, wait: s.P.respawn };
+    s.events.push({ type: 'collect', i, pts, full });
+    return { ok: true, action: 'collect', pts, full };
+  }
+
+  function drain(s) { const e = s.events; s.events = []; return e; }
+
+  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax };
+});
