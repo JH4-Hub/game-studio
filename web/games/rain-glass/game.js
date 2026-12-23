@@ -25,6 +25,7 @@
   function fillTexts() {
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
     $('sRules').innerHTML = `<div>${T('ruleOne')}</div>`;
+    for (const k of ['lg1', 'lg2', 'lg3', 'lg4']) $(k).textContent = T(k);
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('copyBtn').textContent = T('copyBtn'); $('againBtn').textContent = T('again'); $('dAgainBtn').textContent = T('dailyAgain');
     $('rulesT').textContent = T('rulesTitle'); $('rulesB').textContent = T('rulesBody');
@@ -147,6 +148,16 @@
   function finish() {
     const sc = L.score(s), prev = best(), win = s.over === 'arrive';
     if (sc > prev) J.save(daily ? 'dbest:' + todayStr() : 'best', sc);
+    let st = '';
+    if (daily) {
+      const t = todayStr(), r = J.load('dstreak', { last: '', n: 0 });
+      if (r.last !== t) {
+        const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+        r.n = r.last === y ? r.n + 1 : 1; r.last = t; J.save('dstreak', r);
+      }
+      st = T('streak', r.n);
+    }
+    $('eStreak').textContent = st;
     if (first) { first = false; J.save('seen', 1); }
     $('eTitle').textContent = T(win ? 'winTitle' : 'loseTitle');
     $('eScore').textContent = T('resultSize', sc);
@@ -183,7 +194,7 @@
     }
     if (IMG['drop-me'].complete) dx.drawImage(IMG['drop-me'], meX - meR * 1.12, meY - meR * 1.12, meR * 2.24, meR * 2.24);
     dx.fillStyle = '#e6f6ff'; dx.font = '900 16px sans-serif'; dx.textAlign = 'center';
-    if (k > 0.3 && k < 0.5 || k > 0.65 && k < 0.85) dx.fillText(T('gulp'), meX + 34, meY - 4);
+    if (k > 0.3 && k < 0.5 || k > 0.65 && k < 0.85) dx.fillText(T('gulp'), meX, meY - meR - 8);
     requestAnimationFrame(demo);
   }
   fillTexts(); makeFog(); draw(); requestAnimationFrame(demo);

@@ -7,7 +7,7 @@
 <meta name="description" content="작은 물방울을 삼키며 커지지만, 커질수록 빨리 흘러내려 창틀이 가까워지는 1~2분 게임">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:16px; color:var(--dim); }
+  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:18px; color:var(--dim); }
   .zone-play { position:relative; }
   #glass { width:100%; max-width:440px; aspect-ratio:360/520; display:block; margin:0 auto; border-radius:18px; box-shadow:0 5px 0 #0004; touch-action:none; user-select:none; -webkit-user-select:none; background:#1c2a3c; }
   #big { position:absolute; left:0; right:0; top:40%; text-align:center; font-size:34px; font-weight:900; color:#e6f6ff; text-shadow:0 3px 0 #0a3a66, 0 0 18px #5aa9ff; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
@@ -26,6 +26,12 @@
     <img class="ico" src="art/drop-me.svg" alt=""><h2 id="sTitle"></h2><p id="sSub"></p>
     <canvas id="demo" width="200" height="110" style="display:block;margin:6px auto;border-radius:12px"></canvas>
     <div class="rules" id="sRules"></div>
+    <div id="legend" style="display:flex;justify-content:space-around;gap:4px;margin:4px 0;font-size:13px;font-weight:900">
+      <span><img src="art/drop-small.svg" alt="" width="34" height="34"><br><i id="lg1" style="font-style:normal"></i></span>
+      <span><img src="art/drop-big.svg" alt="" width="34" height="34"><br><i id="lg2" style="font-style:normal"></i></span>
+      <span><img src="art/drop-slow.svg" alt="" width="34" height="34"><br><i id="lg3" style="font-style:normal"></i></span>
+      <span><b style="display:inline-block;width:34px;height:34px;border-radius:8px;background:#5fd08a;border:2px solid #2b8a52;box-sizing:border-box"></b><br><i id="lg4" style="font-style:normal"></i></span>
+    </div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
     <p id="sBest" style="font-size:16px"></p>
@@ -34,7 +40,7 @@
 <div class="overlay" id="endOv" hidden>
   <div class="card">
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
-    <p id="eNew" style="font-weight:900"></p><p id="eSum" style="font-size:16px"></p>
+    <p id="eNew" style="font-weight:900"></p><p id="eStreak" style="font-size:16px"></p><p id="eSum" style="font-size:16px"></p>
     <button class="btn wide ghost" id="copyBtn"></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>

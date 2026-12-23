@@ -14,6 +14,8 @@ window.TEXT = { ko: {
   speed: (n) => `속도 ${n}`,
   rest: (n) => `창틀까지 ${n}`,
   firstTip: '누른 채 좌우로 끌어요. 나보다 작은 방울만 먹어요!',
+  lg1: '먹기', lg2: '피하기', lg3: '6초 느려짐', lg4: '와이퍼 땐 안전',
+  streak: (n) => `🌧 오늘의 비 ${n}일 연속`,
   gulp: '꿀꺽!',
   liveBest: '최고 경신!',
   gulpBig: '큰 꿀꺽!!',
