@@ -33,7 +33,8 @@
       const r = radius(m), x = 18 + rand() * (W - 36);
       if (drops.some((d) => Math.hypot(d.x - x, d.y - y) < d.r + r + 8)) continue;
       if (Math.hypot(x - W / 2, y - START_Y) < r + 40) continue;
-      drops.push({ x, y, m, r, alive: true });
+      const slow = rand() < (P.slowFrac || 0);
+      drops.push({ x, y, m, r, alive: true, kind: slow ? 'slow' : 'norm' });
     }
     const wipers = [];
     for (let i = 0; i < P.wipers; i++) {
@@ -41,10 +42,10 @@
       wipers.push({ at: P.wiperAt + i * P.wiperEvery, gapX, gapW: P.gapW, y: -30, state: 'wait' });
     }
     return { P, seed, t: 0, x: W / 2, y: START_Y, m: P.m0, target: W / 2, drops, wipers,
-      eaten: 0, bestEat: 0, over: null, trail: [] };
+      slowLeft: 0, eaten: 0, bestEat: 0, over: null, trail: [] };
   }
 
-  const speedOf = (s) => s.P.vBase + s.P.vGrow * Math.max(0, Math.log2(s.m / s.P.m0));
+  const speedOf = (s) => (s.P.vBase + s.P.vGrow * Math.max(0, Math.log2(s.m / s.P.m0))) * (s.slowLeft > 0 ? (s.P.slowMul || 1) : 1);
   function setTarget(s, x) { s.target = Math.max(10, Math.min(W - 10, x)); }
   const inGap = (w, x) => x >= w.gapX && x <= w.gapX + w.gapW;
 
@@ -53,6 +54,7 @@
     const ev = [], P = s.P;
     if (s.over) return ev;
     s.t += dt;
+    if (s.slowLeft > 0) s.slowLeft = Math.max(0, s.slowLeft - dt);
     const dx = s.target - s.x, mv = P.lateral * dt;
     s.x += Math.abs(dx) <= mv ? dx : Math.sign(dx) * mv;
     s.y += speedOf(s) * dt;
@@ -83,9 +85,10 @@
       if (!d.alive) continue;
       if (Math.hypot(d.x - s.x, d.y - s.y) < (rp + d.r) * P.touch) {
         if (d.m < s.m) {
-          d.alive = false; const gain = d.m * P.eatGain; s.m += gain; s.eaten++;
+          d.alive = false; const slow = d.kind === 'slow'; const gain = d.m * P.eatGain * (slow ? P.slowGain : 1);
+          if (slow) s.slowLeft = P.slowSec; s.m += gain; s.eaten++;
           s.bestEat = Math.max(s.bestEat, d.m);
-          ev.push({ type: 'eat', gain, big: d.m >= s.m * 0.45, x: d.x, y: d.y });
+          ev.push({ type: 'eat', gain, slow, big: !slow && d.m >= s.m * 0.45, x: d.x, y: d.y });
         } else {
           s.over = 'swallowed'; ev.push({ type: 'swallowed', x: d.x, y: d.y }); return ev;
         }

@@ -14,7 +14,7 @@
     "gapW": { "value": 80, "min": 50, "max": 130, "step": 5, "tune": true, "desc": "마른 틈 너비" },
     "wiperKeep": { "value": 0.5, "min": 0.3, "max": 0.8, "step": 0.05, "tune": true, "desc": "와이퍼에 쓸리면 남는 크기 비율" }
   },
-  "fixed": { "gapBonus": 0.1, "wipers": 3, "warnSec": 2, "sweepSpeed": 240, "touch": 0.85, "swallowKeep": 0.5 },
+  "fixed": { "gapBonus": 0.1, "slowFrac": 0.14, "slowSec": 6, "slowMul": 0.5, "slowGain": 0.4, "wipers": 3, "warnSec": 2, "sweepSpeed": 240, "touch": 0.85, "swallowKeep": 0.5 },
   "targets": {},
   "sim": { "runs": 300, "seed": 7 }
 }

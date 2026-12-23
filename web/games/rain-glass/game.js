@@ -7,7 +7,7 @@
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   // balance.json 과 같은 수치 (브라우저에선 파일을 못 읽으니 여기 복사 — 바꾸면 balance.json 도 같이)
   const P = { m0: 10, drops: 52, smallMass: 0.15, bigMass: 5, eatGain: 0.6, vBase: 4.5, vGrow: 1.2, lateral: 140,
-              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, wipers: 3, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
+              wiperAt: 24, wiperEvery: 22, gapW: 80, wiperKeep: 0.5, gapBonus: 0.1, slowFrac: 0.14, slowSec: 6, slowMul: 0.5, slowGain: 0.4, wipers: 3, warnSec: 2, sweepSpeed: 240, touch: 0.85, swallowKeep: 0.5 };
   const cv = $('glass'), cx = cv.getContext('2d');
   let s = null, daily = false, running = false, last = 0, tagTimer = 0, bigTimer = 0, first = J.load('seen', 0) === 0, down = false, shakeT = 0, ripples = [], fog = [];
 
@@ -34,7 +34,7 @@
 
   // ── 그림 (art/*.svg 를 캔버스에 그림. 없으면 아무것도 안 그려지고 다음 프레임에 다시 그림) ──
   const IMG = {};
-  for (const n of ['drop-me', 'drop-small', 'drop-big', 'sill', 'wiper']) { IMG[n] = new Image(); IMG[n].src = 'art/' + n + '.svg'; IMG[n].onload = () => draw(); }
+  for (const n of ['drop-me', 'drop-small', 'drop-big', 'drop-slow', 'sill', 'wiper']) { IMG[n] = new Image(); IMG[n].src = 'art/' + n + '.svg'; IMG[n].onload = () => draw(); }
   const SX = cv.width / L.W, SY = cv.height / L.H;
   // 스프라이트 몸통(원)이 지름 2r 이 되도록 조금 크게 그림 (그림 원 반지름 17.6/20)
   function drawDrop(img, x, y, r) {
@@ -59,7 +59,7 @@
     }
     const pr = L.radius(s.m);
     // 방울: 나보다 작으면 푸른 방울(먹을 수 있음), 나보다 크면 붉은 방울(닿으면 끝)
-    for (const d of s.drops) if (d.alive) drawDrop(d.m < s.m ? IMG['drop-small'] : IMG['drop-big'], d.x, d.y, d.r);
+    for (const d of s.drops) if (d.alive) drawDrop(d.m < s.m ? (d.kind === 'slow' ? IMG['drop-slow'] : IMG['drop-small']) : IMG['drop-big'], d.x, d.y, d.r);
     // 와이퍼 예고·진행
     for (const w of s.wipers) {
       if (w.state === 'warn') {
@@ -111,9 +111,9 @@
   function onEvents(evs) {
     for (const e of evs) {
       if (e.type === 'eat') {
-        J.sfx(e.big ? 'up' : 'coin'); J.buzz(15);
+        J.sfx(e.big || e.slow ? 'up' : 'coin'); J.buzz(15);
         ripples.push({ x: e.x, y: e.y, r: 10, life: 1 });
-        if (e.big) { big(T('gulpBig'), 700); J.flash('rgba(140,230,255,.5)'); } else if (s.eaten === 1 || Math.random() < 0.12) big(T('gulp'), 450);
+        if (e.slow) { big(T('slowGulp'), 800); J.flash('rgba(255,220,90,.35)'); } else if (e.big) { big(T('gulpBig'), 700); J.flash('rgba(140,230,255,.5)'); } else if (s.eaten === 1 || Math.random() < 0.12) big(T('gulp'), 450);
       } else if (e.type === 'warn') { J.sfx('whoosh'); tag(T('wiperWarn'), 2200); }
       else if (e.type === 'wipe') {
         if (e.safe) { tag(T('wipeSafe'), 1600); J.sfx('win'); if (e.bonus) { big(T('gapBonus'), 900); J.flash('rgba(120,255,190,.4)'); } } else { tag(T('wipeHit'), 1800); J.sfx('hit'); J.shake($('glass')); shakeT = 1; }
