@@ -69,6 +69,14 @@
         cx.fillStyle = 'rgba(120,255,190,.25)'; cx.fillRect(w.gapX, 0, w.gapW, L.SILL);
         cx.strokeStyle = 'rgba(120,255,190,.8)'; cx.setLineDash([6, 6]); cx.lineWidth = 2;
         cx.strokeRect(w.gapX, 1, w.gapW, L.SILL - 2); cx.setLineDash([]);
+        // 내 방울에서 가장 가까운 마른 틈까지 점선 길 (이미 틈 안이면 표시 안 함)
+        const pr0 = L.radius(s.m), lo = w.gapX + pr0, hi = w.gapX + w.gapW - pr0, tx = lo > hi ? w.gapX + w.gapW / 2 : Math.min(hi, Math.max(lo, s.x));
+        if (Math.abs(tx - s.x) > 3) {
+          const dir = tx > s.x ? 1 : -1;
+          cx.strokeStyle = 'rgba(120,255,190,.95)'; cx.lineWidth = 3; cx.setLineDash([5, 6]); cx.lineDashOffset = -s.t * 30 * dir;
+          cx.beginPath(); cx.moveTo(s.x + dir * pr0, s.y); cx.lineTo(tx, s.y); cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0;
+          cx.fillStyle = 'rgba(120,255,190,.95)'; cx.beginPath(); cx.moveTo(tx + dir * 8, s.y); cx.lineTo(tx - dir * 2, s.y - 7); cx.lineTo(tx - dir * 2, s.y + 7); cx.fill();
+        }
       } else if (w.state === 'sweep') {
         const gr = cx.createLinearGradient(0, w.y - 26, 0, w.y + 4);
         gr.addColorStop(0, 'rgba(10,20,30,0)'); gr.addColorStop(1, 'rgba(10,20,30,.7)');
@@ -113,6 +121,7 @@
     $('size').textContent = T('size', Math.round(s.m));
     $('rest').textContent = T('rest', Math.max(0, Math.round(L.SILL - s.y)));
     $('spd').textContent = T('speed', L.speedOf(s).toFixed(1));
+    $('bestHud').textContent = bestMark > 0 ? (s.m > bestMark ? T('hudBestNew') : T('hudBest', bestMark)) : '';
     const sb = $('slowBar'); sb.hidden = !(s.slowLeft > 0); if (s.slowLeft > 0) $('slowFill').style.width = Math.min(100, s.slowLeft / P.slowSec * 100) + '%';
   }
   function onEvents(evs) {

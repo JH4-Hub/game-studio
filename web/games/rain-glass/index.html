@@ -7,7 +7,7 @@
 <meta name="description" content="작은 물방울을 삼키며 커지지만, 커질수록 빨리 흘러내려 창틀이 가까워지는 1~2분 게임">
 <link rel="stylesheet" href="../../shared/kit.css">
 <style>
-  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:18px; color:var(--dim); }
+  .hud .vt { font-size:18px; color:var(--a3); } .hud .tm { font-size:18px; color:var(--dim); } .hud { flex-wrap:wrap; row-gap:4px; }
   .zone-play { position:relative; }
   #glass { width:100%; max-width:440px; aspect-ratio:360/520; display:block; margin:0 auto; border-radius:18px; box-shadow:0 5px 0 #0004; touch-action:none; user-select:none; -webkit-user-select:none; background:#1c2a3c; }
   #big { position:absolute; left:0; right:0; top:40%; text-align:center; font-size:34px; font-weight:900; color:#e6f6ff; text-shadow:0 3px 0 #0a3a66, 0 0 18px #5aa9ff; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
@@ -30,7 +30,7 @@
       <span><img src="art/drop-small.svg" alt="" width="34" height="34"><br><i id="lg1" style="font-style:normal"></i></span>
       <span><img src="art/drop-big.svg" alt="" width="34" height="34"><br><i id="lg2" style="font-style:normal"></i></span>
       <span><img src="art/drop-slow.svg" alt="" width="34" height="34"><br><i id="lg3" style="font-style:normal"></i></span>
-      <span><b style="display:inline-block;width:34px;height:34px;border-radius:8px;background:#5fd08a;border:2px solid #2b8a52;box-sizing:border-box"></b><br><i id="lg4" style="font-style:normal"></i></span>
+      <span><svg width="34" height="34" viewBox="0 0 34 34" style="display:inline-block" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" fill="#23324a" stroke="#2b8a52" stroke-width="2"/><rect x="11" y="5" width="12" height="24" rx="3" fill="#5fd08a" fill-opacity=".45" stroke="#8ff0c0" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="3" y="14" width="28" height="5" rx="2.5" fill="#aab6c8"/></svg><br><i id="lg4" style="font-style:normal"></i></span>
     </div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
@@ -48,7 +48,7 @@
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="vt" id="size"></span><span class="tm" id="rest"></span><span class="tm" id="spd"></span><span id="slowBar" hidden style="display:inline-block;width:46px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);vertical-align:middle;overflow:hidden"><i id="slowFill" style="display:block;height:100%;width:100%;background:#ffd84a"></i></span></div>
+    <div class="hud"><span class="vt" id="size"></span><span class="tm" id="rest"></span><span class="tm" id="spd"></span><span class="tm" id="bestHud" style="font-size:16px;white-space:nowrap"></span><span id="slowBar" hidden style="display:inline-block;width:46px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);vertical-align:middle;overflow:hidden"><i id="slowFill" style="display:block;height:100%;width:100%;background:#ffd84a"></i></span></div>
     <canvas id="glass" width="720" height="1040"></canvas>
     <div id="big"></div>
   </div>

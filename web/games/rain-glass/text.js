@@ -19,6 +19,8 @@ window.TEXT = { ko: {
   whySwallow: (m) => `큰 방울(크기 ${m})에 닿아 끝`,
   whyArrive: (n) => `마지막 틈 통과 ${n}번`,
   gulp: '꿀꺽!',
+  hudBest: (n) => `이번 판 최고 ${n}`,
+  hudBestNew: '최고 경신!',
   liveBest: '최고 경신!',
   gulpBig: '큰 꿀꺽!!',
   wiperWarn: '와이퍼 온다! 마른 틈으로!',
