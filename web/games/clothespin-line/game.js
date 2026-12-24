@@ -9,7 +9,7 @@
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   let P = null, s = null, daily = false, running = false, last = 0, first = J.load('seen', 0) === 0;
-  let tagT = 0, bigT = 0, flyers = [], rainDrops = [], shakeT = 0;
+  let bestRef = 0, beaten = false, tagT = 0, bigT = 0, flyers = [], rainDrops = [], shakeT = 0;
   const COLORS = { sock: '#ff8fab', towel: '#ffd166', shirt: '#7bd389', blanket: '#b197fc' };
   const SIZE = { sock: [34, 46], towel: [48, 62], shirt: [56, 66], blanket: [74, 76] };
   // 그림 (art/*.svg): 아직 안 불러왔으면 빈 칸으로 두고 도형으로 대신 그린다
@@ -38,6 +38,8 @@
   function hud() {
     $('score').textContent = T('score', s.score); $('lives').textContent = T('lives', s.lives);
     $('time').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t))); $('pins').textContent = T('pins', s.pins);
+    $('best').textContent = T('hudBest', Math.max(bestRef, s.score));
+    if (!beaten && bestRef > 0 && s.score > bestRef) { beaten = true; big(T('newBestBig')); J.sfx('up'); }
   }
 
   // ---------- 그림 ----------
@@ -67,6 +69,10 @@
     if (c.pinned) { // 보송 막대
       cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x - 24, y + h + 8, 48, 7);
       cx.fillStyle = dry >= 1 ? '#ffd84a' : (dry >= 0.5 ? '#9be28f' : '#6ab7ff'); cx.fillRect(x - 24, y + h + 8, 48 * dry, 7);
+      const pts = L.TYPES[c.type].pts; // 걷기 미리 보기
+      cx.font = '900 12px system-ui'; cx.textAlign = 'center'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,0,0,.6)';
+      const lab = dry >= 1 ? T('prevFull', pts) : (dry >= 0.5 ? T('prevBoth', Math.round(pts / 2), pts) : T('prevWait', pts));
+      cx.strokeText(lab, x, y + h + 28); cx.fillStyle = dry >= 1 ? '#ffd84a' : '#fff'; cx.fillText(lab, x, y + h + 28);
     }
   }
 
@@ -91,7 +97,7 @@
     // 바람 화살표
     if (s) {
       const v = s.wind.v, a = Math.abs(v);
-      cx.save(); cx.translate(60, 30); cx.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * a})`; cx.font = '900 14px system-ui'; cx.textAlign = 'center';
+      cx.save(); cx.translate(60, 30); cx.fillStyle = `rgba(255,255,255,${0.7 + 0.3 * a})`; cx.font = '900 16px system-ui'; cx.textAlign = 'center';
       cx.fillText('바람', 0, -10); const L2 = 8 + a * 34, d = Math.sign(v) || 1;
       cx.strokeStyle = cx.fillStyle; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(-d * L2 / 2, 6); cx.lineTo(d * L2 / 2, 6); cx.moveTo(d * L2 / 2 - d * 8, 0); cx.lineTo(d * L2 / 2, 6); cx.lineTo(d * L2 / 2 - d * 8, 12); cx.stroke(); cx.restore();
     }
@@ -155,7 +161,7 @@
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(e); });
 
   function startGame(isDaily) {
-    daily = isDaily;
+    daily = isDaily; bestRef = J.load(isDaily ? 'dbest:' + todayStr() : 'best', 0); beaten = false;
     s = L.newRun(P, isDaily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0);
     flyers = []; rainDrops = []; $('tag').textContent = ''; $('big').classList.remove('on');
     $('startOv').hidden = true; $('endOv').hidden = true;
