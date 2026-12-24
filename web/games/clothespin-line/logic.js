@@ -138,7 +138,13 @@
     return { ok: true, action: 'collect', pts, full };
   }
 
+  // 마르기까지 남은 초 (비 오는 동안은 멈추므로 대략값)
+  function dryLeft(s, c) {
+    if (!c || !c.pinned) return 0;
+    return Math.max(0, (1 - c.dry) * TYPES[c.type].dry * s.P.dryScale);
+  }
+
   function drain(s) { const e = s.events; s.events = []; return e; }
 
-  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax };
+  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax, dryLeft };
 });

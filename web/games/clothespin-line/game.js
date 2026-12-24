@@ -3,7 +3,7 @@
   'use strict';
   const L = window.ClothespinLogic, J = window.Juice;
   const $ = (id) => document.getElementById(id);
-  const cv = $('yard'), cx = cv.getContext('2d');
+  const cv = $('yard'); let cx = cv.getContext('2d');
   const W = 360, H = 440;
   cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); // 캔버스는 720×880 (선명하게), 그리기 좌표는 360×440 기준
   const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -21,6 +21,7 @@
 
   function fillTexts() {
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
+    $('demoMore').textContent = T('demoMore');
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((t) => `<div>${t}</div>`).join('');
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     $('copyBtn').textContent = T('copyBtn'); $('againBtn').textContent = T('again');
@@ -69,10 +70,21 @@
     if (c.pinned) { // 보송 막대
       cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x - 24, y + h + 8, 48, 7);
       cx.fillStyle = dry >= 1 ? '#ffd84a' : (dry >= 0.5 ? '#9be28f' : '#6ab7ff'); cx.fillRect(x - 24, y + h + 8, 48 * dry, 7);
-      const pts = L.TYPES[c.type].pts; // 걷기 미리 보기
-      cx.font = '900 12px system-ui'; cx.textAlign = 'center'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,0,0,.6)';
-      const lab = dry >= 1 ? T('prevFull', pts) : (dry >= 0.5 ? T('prevBoth', Math.round(pts / 2), pts) : T('prevWait', pts));
-      cx.strokeText(lab, x, y + h + 28); cx.fillStyle = dry >= 1 ? '#ffd84a' : '#fff'; cx.fillText(lab, x, y + h + 28);
+      // 걷기 미리 보기 (짧은 줄 여러 개: 칸 간격이 좁아 한 줄로 쓰면 옆 칸과 겹침)
+      const pts = L.TYPES[c.type].pts;
+      const lines = dry >= 1 ? [{ t: T('prevFull', pts), gold: true }]
+        : dry >= 0.5 ? [{ t: T('prevNow', Math.round(pts / 2)) }, { t: T('prevLater', pts) }]
+        : [{ t: T('prevLater', pts) }];
+      if (dry < 1 && s) { // 마르기까지 남은 초
+        const sec = Math.max(1, Math.ceil(L.dryLeft(s, c)));
+        lines.push({ t: T('dryIn', sec), dim: true });
+      }
+      cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.7)';
+      lines.forEach((ln, i) => {
+        const ly = y + h + 28 + i * 18;
+        cx.font = (ln.dim ? '800 15px' : '900 16px') + ' system-ui';
+        cx.strokeText(ln.t, x, ly); cx.fillStyle = ln.gold ? '#ffd84a' : (ln.dim ? '#d8f0ff' : '#fff'); cx.fillText(ln.t, x, ly);
+      });
     }
   }
 
@@ -189,5 +201,27 @@
   P = DEFAULT_P();
   fetch('balance.json').then((r) => r.json()).then((b) => { P = L.paramsFrom(b); init(); }).catch(() => { P = DEFAULT_P(); init(); });
   function DEFAULT_P() { return { windBase: 0.85, windGrowth: 0.9, tiltTime: 7.5, dryScale: 1, rainGap: 30, respawn: 1.5, duration: 120, pins: 3, lives: 3, rainFirst: 32, rainWarn: 6, rainLen: 4 }; }
-  function init() { s = L.newRun(P, 3); fillTexts(); draw(0); }
+  function init() { s = L.newRun(P, 3); fillTexts(); draw(0); demoLoop(0); }
+
+  // 시작 화면 3초 그림 설명 (고정 장면 반복 재생, 봇 플레이 아님)
+  const dcv = $('demo'), dx = dcv.getContext('2d');
+  function demoLoop(now) {
+    if ($('startOv').hidden) return;
+    const t = (now / 1000) % 3.6, W2 = 360, H2 = 150;
+    dx.setTransform(dcv.width / W2, 0, 0, dcv.height / H2, 0, 0);
+    dx.fillStyle = '#9fd6f5'; dx.fillRect(0, 0, W2, H2);
+    dx.strokeStyle = '#4a4a55'; dx.lineWidth = 3; dx.beginPath(); dx.moveTo(0, 38); dx.lineTo(W2, 38); dx.stroke();
+    const phase = t < 1.2 ? 0 : (t < 2.4 ? 1 : 2), cxp = 180;
+    const c = { type: 'towel', pinned: phase > 0, dry: phase === 0 ? 0 : (phase === 1 ? (t - 1.2) / 1.2 * 0.95 : 1), lean: 1 };
+    const tilt = phase === 0 ? Math.min(0.7, t / 1.2 * 0.7) : 0;
+    cx_swap(dx, () => cloth(c, cxp, 40, tilt, 1, now / 1000));
+    dx.font = '900 16px system-ui'; dx.textAlign = 'center'; dx.fillStyle = '#12384f';
+    dx.fillText(T(['demo1', 'demo2', 'demo3'][phase]), W2 / 2, 22 + 0);
+    if (phase === 0) { dx.fillStyle = '#fff'; dx.fillText('💨', 60 + (t * 40) % 40, 80); }
+    if (phase > 0 && t - (phase === 1 ? 1.2 : 2.4) < 0.5) { dx.font = '30px system-ui'; dx.fillText('👆', cxp + 40, 95); }
+    if (phase === 2) { dx.font = '900 20px system-ui'; dx.fillStyle = '#b8860b'; dx.fillText('+20', cxp + 70, 70 - (t - 2.4) * 10); }
+    requestAnimationFrame(demoLoop);
+  }
+  // cloth() 는 전역 cx 로 그리므로 잠시 바꿔 끼운다
+  function cx_swap(ctx2, fn) { const keep = cx; cx = ctx2; try { fn(); } finally { cx = keep; } }
 })();
