@@ -46,7 +46,7 @@
     const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, score: 0,
       wind: { v: 0, target: 0, next: 2 },
       rain: { eta: P.rainFirst, active: false, until: 0 },
-      slots: [], over: false, reason: '', collected: 0, flown: 0, wasted: 0, events: [] };
+      slots: [], over: false, reason: '', collected: 0, flown: 0, chainT: -99, bonus: 0, chains: 0, wasted: 0, events: [] };
     for (let i = 0; i < SLOTS; i++) s.slots.push({ cloth: newCloth(s), wait: 0 });
     // 처음엔 바람이 약하게 시작해 첫 집게를 여유 있게
     s.wind.target = 0.35;
@@ -131,11 +131,20 @@
       return { ok: true, action: 'pin' };
     }
     if (c.dry < 0.5) { s.events.push({ type: 'wetTap', i }); return { ok: false, why: 'wet' }; }
-    const full = c.dry >= 1, pts = Math.round(TYPES[c.type].pts * (full ? 1 : 0.5));
+    const full = c.dry >= 1, base = TYPES[c.type].pts * (full ? 1 : 0.5);
+    // 연속 보너스: 쌓인 보너스가 있으면 이번 걷기에 +50% 하나 쓴다
+    const boosted = s.bonus > 0; if (boosted) s.bonus--;
+    const pts = Math.round(base * (boosted ? 1.5 : 1));
+    // 금빛을 3초 안에 또 걷으면(2장째부터) 다음 걷기용 보너스 +1 (최대 2)
+    let gained = false;
+    if (full) {
+      if (s.t - s.chainT <= 3 && s.bonus < 2) { s.bonus++; s.chains++; gained = true; }
+      s.chainT = s.t;
+    }
     s.score += pts; s.pins++; s.collected++;
     s.slots[i] = { cloth: null, wait: s.P.respawn };
-    s.events.push({ type: 'collect', i, pts, full });
-    return { ok: true, action: 'collect', pts, full };
+    s.events.push({ type: 'collect', i, pts, full, boosted, gained });
+    return { ok: true, action: 'collect', pts, full, boosted, gained };
   }
 
   // 마르기까지 남은 초 (비 오는 동안은 멈추므로 대략값)
