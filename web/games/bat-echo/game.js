@@ -21,6 +21,7 @@
 
   function bigText(t, ms) { const b = $('big'); b.textContent = t; b.classList.add('on'); clearTimeout(bigText.t); bigText.t = setTimeout(() => b.classList.remove('on'), ms || 1000); }
   function tag(t) { $('tag').textContent = t || ''; }
+  let beaten = false, baseBest = 0;
   function best() { return J.load(daily ? 'bestDaily' : 'best', 0); }
 
   function hue(v) { return `hsl(${Math.max(0, 50 - v * 9)}, 85%, ${58 - Math.min(v, 7) * 2}%)`; }
@@ -46,6 +47,7 @@
     $('score').textContent = T('score', s.score);
     $('cave').textContent = T('cave', s.caveNo, P.caves);
     $('energy').textContent = T('energy', s.energy, P.energy);
+    $('hbest').textContent = T('hudBest', Math.max(best(), s.score));
     $('markBtn').textContent = mark ? T('markOn') : T('markOff');
     $('markBtn').hidden = done;
     $('nextBtn').hidden = !(s.phase === 'cleared' || s.phase === 'missed');
@@ -86,6 +88,7 @@
       firstRun = false;
       J.sfx(s.phase === 'won' ? 'win' : 'coin'); J.burst(rc.left + rc.width / 2, rc.top + rc.height / 2, '#ffd166', 24); J.buzz(30);
       bigText(T('foundBig', r.pts), 1200);
+      if (!beaten && baseBest > 0 && s.score > baseBest) { beaten = true; setTimeout(() => bigText(T('newBestBig'), 1400), 900); }
       render();
       if (s.phase === 'won') setTimeout(finish, 1100);
     }
@@ -121,7 +124,7 @@
   };
 
   function begin(isDaily) {
-    daily = !!isDaily; mark = false; lastCell = -1;
+    daily = !!isDaily; mark = false; lastCell = -1; beaten = false; baseBest = best();
     s = L.newRun(P, isDaily ? L.dailySeed() : (Math.random() * 2 ** 31) | 0);
     $('startOv').hidden = true; $('endOv').hidden = true;
     render();
@@ -133,6 +136,8 @@
     $('ribbon').textContent = T('ribbon');
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
     $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((t) => `<div>${t}</div>`).join('');
+    const cell = (c, r, f, tx) => `<rect x="${4 + c * 66}" y="${4 + r * 66}" width="62" height="62" rx="10" fill="${f}"/>` + (tx ? `<text x="${35 + c * 66}" y="${48 + r * 66}" text-anchor="middle" font-size="30" font-weight="900" fill="${tx[1]}">${tx[0]}</text>` : '');
+    $('sDiag').innerHTML = `<svg viewBox="0 0 204 136">${cell(0, 0, '#2e2a5c')}${cell(1, 0, '#4a4660', ['▲', '#8a85b0'])}${cell(2, 0, '#1d1b34')}${cell(0, 1, '#2e2a5c', ['4', '#ff9d3a'])}${cell(1, 1, '#1d1b34')}${cell(2, 1, '#103a3a', ['💎', '#fff'])}<path d="M35 90 L35 36 L101 36 M101 36 L101 36 L167 36 L167 90" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/></svg><p>${T('diagCap')}</p>`;
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     const st = J.load('streak', { day: 0, n: 0 });
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('bestDaily', 0)), T('streak', st.n)].filter(Boolean).join(' · ');

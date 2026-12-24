@@ -28,9 +28,12 @@
   .overlay .rules { text-align:left; font-size:16px; line-height:1.65; margin:8px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
   .overlay .btn + .btn { margin-top:10px; }
+  .diag { margin:6px auto; text-align:center; } .diag svg { width:210px; height:auto; } .diag p { font-size:14px; margin:2px 0; line-height:1.4; word-break:keep-all; }
   .finger { position:absolute; font-size:34px; pointer-events:none; animation:tapf 1s ease-in-out infinite; z-index:5; }
   @keyframes tapf { 50% { transform:translateY(-8px) scale(.9); } }
+  .kit main.stage { padding-top:32px; } /* 위쪽 체험판 띠(고정) 밑으로 HUD 가 숨지 않게 */
   html.land #grid { width:auto; height:470px; max-width:none; } html.land .howto p { max-height:120px; overflow:auto; }
+  html.land .diag svg { width:150px; } html.land .diag p { font-size:13px; }
   html.land .overlay { align-items:flex-start; overflow-y:auto; padding:10px 20px; }
 </style>
 </head>
@@ -40,6 +43,7 @@
   <div class="card">
     <img class="bat" src="art/bat.svg" alt="">
     <h2 id="sTitle"></h2><p id="sSub"></p>
+    <div id="sDiag" class="diag"></div>
     <div id="sRules" class="rules"></div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
@@ -58,7 +62,7 @@
 </div>
 <main class="stage">
   <div class="zone-play">
-    <div class="hud"><span class="big" id="score"></span><span class="sm" id="cave"></span><span class="sm" id="energy"></span></div>
+    <div class="hud"><span class="big" id="score"></span><span class="sm" id="cave"></span><span class="sm" id="energy"></span><span class="sm" id="hbest"></span></div>
     <div id="grid"></div>
     <div id="big"></div>
   </div>
