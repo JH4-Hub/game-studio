@@ -43,7 +43,7 @@
   }
 
   function newRun(P, seed) {
-    const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, score: 0,
+    const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, pinMax: P.pins, extraPins: 0, score: 0,
       wind: { v: 0, target: 0, next: 2 },
       rain: { eta: P.rainFirst, active: false, until: 0 },
       slots: [], over: false, reason: '', collected: 0, flown: 0, chainT: -99, bonus: 0, chains: 0, wasted: 0, events: [] };
@@ -141,10 +141,13 @@
       if (s.t - s.chainT <= 3 && s.bonus < 2) { s.bonus++; s.chains++; gained = true; }
       s.chainT = s.t;
     }
-    s.score += pts; s.pins++; s.collected++;
+    // 금빛 연속 걷기 성공 → 집게 +1 (최대 4개, 한 판 2번까지)
+    let pinUp = false;
+    if (gained && s.extraPins < 2 && s.pinMax < 4) { s.extraPins++; s.pinMax++; pinUp = true; }
+    s.score += pts; s.pins += pinUp ? 2 : 1; s.collected++;
     s.slots[i] = { cloth: null, wait: s.P.respawn };
-    s.events.push({ type: 'collect', i, pts, full, boosted, gained });
-    return { ok: true, action: 'collect', pts, full, boosted, gained };
+    s.events.push({ type: 'collect', i, pts, full, boosted, gained, pinUp });
+    return { ok: true, action: 'collect', pts, full, boosted, gained, pinUp };
   }
 
   // 마르기까지 남은 초 (비 오는 동안은 멈추므로 대략값)

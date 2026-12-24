@@ -38,7 +38,7 @@
 
   function hud() {
     $('score').textContent = T('score', s.score); $('lives').textContent = T('lives', s.lives);
-    $('time').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t))); $('pins').textContent = T('pins', s.pins) + (s.bonus > 0 ? ' ' + T('bonusHud', s.bonus) : '');
+    $('time').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t))); $('pins').textContent = T('pins', s.pins, s.pinMax) + (s.bonus > 0 ? ' ' + T('bonusHud', s.bonus) : '');
     $('best').textContent = T('hudBest', Math.max(bestRef, s.score));
     if (!beaten && bestRef > 0 && s.score > bestRef) { beaten = true; big(T('newBestBig')); J.sfx('up'); }
   }
@@ -124,6 +124,7 @@
         for (const [dx, dy, r] of [[-34, 6, 20], [0, -4, 28], [34, 6, 20], [10, 14, 20]]) { cx.beginPath(); cx.arc(cloudX + dx, 34 + dy, r, 0, 7); cx.fill(); }
       }
     }
+    if (s && !rainy && eta <= P.rainWarn && eta > 0) label(T('rainCount', Math.max(1, Math.ceil(eta))), Math.min(cloudX, W - 60), 94, '900', 18, '#fff', 120);
     // 바람 화살표
     if (s) {
       const v = s.wind.v, a = Math.abs(v);
@@ -171,7 +172,7 @@
   function onEvent(e) {
     if (e.type === 'pin') { J.sfx('tap'); J.buzz(15); }
     else if (e.type === 'dry') { J.sfx('coin'); const [x, y] = xyOf(e.i); J.pop(T('dry'), x, y, '#ffd84a'); }
-    else if (e.type === 'collect') { J.sfx(e.full ? 'up' : 'coin'); const [x, y] = xyOf(e.i); J.pop((e.full ? T('full', e.pts) : T('half', e.pts)) + (e.boosted ? ' ' + T('boost') : ''), x, y, e.full ? '#ffd84a' : '#bfe6ff'); setTimeout(() => { J.pop(T('pinBack'), x, y - 34, '#9be28f'); J.bump($('pins')); J.sfx('tap'); }, 220); if (e.gained) { tag(T('chain'), 1800); J.sfx('win'); } J.burst(x, y, '#ffd84a', 12); if (first) { first = false; J.save('seen', 1); } }
+    else if (e.type === 'collect') { J.sfx(e.full ? 'up' : 'coin'); const [x, y] = xyOf(e.i); J.pop((e.full ? T('full', e.pts) : T('half', e.pts)) + (e.boosted ? ' ' + T('boost') : ''), x, y, e.full ? '#ffd84a' : '#bfe6ff'); setTimeout(() => { J.pop(T('pinBack'), x, y - 34, '#9be28f'); J.bump($('pins')); J.sfx('tap'); }, 220); if (e.gained) { tag(T(e.pinUp ? 'chainPin' : 'chain'), 1800); J.sfx('win'); } if (e.pinUp) setTimeout(() => J.pop(T('pinExtra'), x, y - 60, '#ffd84a'), 450); J.burst(x, y, '#ffd84a', 12); if (first) { first = false; J.save('seen', 1); } }
     else if (e.type === 'fly') { J.sfx('lose'); J.buzz(60); J.shake(); const p = slotPos(e.i); const prev = s.slots[e.i]; flyers.push({ c: { type: e.kind, tilt: 0, pinned: false, dry: 0, lean: 1 }, x: p.x, y: p.y, vx: e.lean * 260, vy: -120, rot: 0, vr: e.lean * 6, life: 1 }); tag(T('fly'), 1400); big(T('fly')); }
     else if (e.type === 'gust') { J.sfx('whoosh'); tag(T('gust'), 1200); }
     else if (e.type === 'rainWarn') { J.sfx('whoosh'); tag(T('rainWarn'), 3500); big('☁'); }
