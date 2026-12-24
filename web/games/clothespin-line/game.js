@@ -9,7 +9,7 @@
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
   let P = null, s = null, daily = false, running = false, last = 0, first = J.load('seen', 0) === 0;
-  let bestRef = 0, beaten = false, tagT = 0, bigT = 0, flyers = [], rainDrops = [], shakeT = 0;
+  let finN = -1, gap = 0, bestRef = 0, beaten = false, tagT = 0, bigT = 0, flyers = [], rainDrops = [], shakeT = 0;
   const COLORS = { sock: '#ff8fab', towel: '#ffd166', shirt: '#7bd389', blanket: '#b197fc' };
   const SIZE = { sock: [34, 46], towel: [48, 62], shirt: [56, 66], blanket: [74, 76] };
   // 그림 (art/*.svg): 아직 안 불러왔으면 빈 칸으로 두고 도형으로 대신 그린다
@@ -128,9 +128,12 @@
     // 바람 화살표
     if (s) {
       const v = s.wind.v, a = Math.abs(v);
-      cx.save(); cx.translate(60, 30); cx.fillStyle = `rgba(255,255,255,${0.7 + 0.3 * a})`; cx.font = '900 16px system-ui'; cx.textAlign = 'center';
-      cx.fillText(T('wind'), 0, -10); const L2 = 8 + a * 34, d = Math.sign(v) || 1;
-      cx.strokeStyle = cx.fillStyle; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(-d * L2 / 2, 6); cx.lineTo(d * L2 / 2, 6); cx.moveTo(d * L2 / 2 - d * 8, 0); cx.lineTo(d * L2 / 2, 6); cx.lineTo(d * L2 / 2 - d * 8, 12); cx.stroke(); cx.restore();
+      // 바람 표시: 어두운 알약 바탕 위에 굵은 화살표 (세기에 따라 길어짐). 글자·화살표가 배경에 묻히지 않게
+      cx.save(); cx.translate(68, 34);
+      cx.fillStyle = 'rgba(10,40,70,.42)'; cx.beginPath(); if (cx.roundRect) cx.roundRect(-50, -24, 100, 52, 14); else cx.rect(-50, -24, 100, 52); cx.fill();
+      cx.fillStyle = `rgba(255,255,255,${0.8 + 0.2 * a})`; cx.font = '900 16px system-ui'; cx.textAlign = 'center';
+      cx.fillText(T('wind'), 0, -6); const L2 = 26 + a * 40, d = Math.sign(v) || 1;
+      cx.strokeStyle = cx.fillStyle; cx.lineWidth = 6; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(-d * L2 / 2, 14); cx.lineTo(d * L2 / 2, 14); cx.moveTo(d * L2 / 2 - d * 10, 7); cx.lineTo(d * L2 / 2, 14); cx.lineTo(d * L2 / 2 - d * 10, 21); cx.stroke(); cx.restore();
     }
     // 바람 줄무늬: 바람이 센 만큼 진하게, 부는 방향으로 흘러간다 (돌풍 구간엔 방향이 뒤집혀 줄무늬도 뒤집힘)
     if (s && Math.abs(s.wind.v) > 0.1) {
@@ -181,6 +184,7 @@
     if (tagT > 0 && (tagT -= dt * 1000) <= 0) $('tag').textContent = '';
     if (bigT > 0 && (bigT -= dt * 1000) <= 0) $('big').classList.remove('on');
     hud();
+    if (s.finale && !s.over) { const n = Math.ceil(P.duration - s.t); if (n !== finN) { finN = n; $('big').textContent = String(n); $('big').classList.add('on'); bigT = 1100; } }
     if (s.over) finish();
   }
   const xyOf = (i) => { const r = cv.getBoundingClientRect(), p = slotPos(i); return [r.left + p.x / W * r.width, r.top + p.y / H * r.height]; };
@@ -189,6 +193,7 @@
     else if (e.type === 'dry') { J.sfx('coin'); const [x, y] = xyOf(e.i); J.pop(T('dry'), x, y, '#ffd84a'); }
     else if (e.type === 'collect') { J.sfx(e.full ? 'up' : 'coin'); const [x, y] = xyOf(e.i); J.pop((e.full ? T('full', e.pts) : T('half', e.pts)) + (e.boosted ? ' ' + T('boost') : ''), x, y, e.full ? '#ffd84a' : '#bfe6ff'); setTimeout(() => { J.pop(T('pinBack'), x, y - 34, '#9be28f'); J.bump($('pins')); J.sfx('tap'); }, 220); if (e.gained) { tag(T(e.pinUp ? 'chainPin' : 'chain'), 1800); J.sfx('win'); } if (e.pinUp) setTimeout(() => J.pop(T('pinExtra'), x, y - 60, '#ffd84a'), 450); J.burst(x, y, '#ffd84a', 12); if (first) { first = false; J.save('seen', 1); } }
     else if (e.type === 'fly') { J.sfx('lose'); J.buzz(60); J.shake(); const p = slotPos(e.i); const prev = s.slots[e.i]; flyers.push({ c: { type: e.kind, tilt: 0, pinned: false, dry: 0, lean: 1 }, x: p.x, y: p.y, vx: e.lean * 260, vy: -120, rot: 0, vr: e.lean * 6, life: 1 }); tag(T('fly'), 1400); big(T('fly')); }
+    else if (e.type === 'finale') { J.sfx('up'); tag(T('finaleTag'), 3500); big(T('finaleBig')); }
     else if (e.type === 'gustStart') { J.sfx('whoosh'); tag(T('gustPhase'), 3000); big('🌪'); }
     else if (e.type === 'gust') { J.sfx('whoosh'); tag(T('gust'), 1200); }
     else if (e.type === 'rainWarn') { J.sfx('whoosh'); tag(T('rainWarn'), 3500); big('☁'); }
@@ -208,7 +213,7 @@
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(e); });
 
   function startGame(isDaily) {
-    daily = isDaily; bestRef = J.load(isDaily ? 'dbest:' + todayStr() : 'best', 0); beaten = false;
+    daily = isDaily; bestRef = J.load(isDaily ? 'dbest:' + todayStr() : 'best', 0); beaten = false; finN = -1;
     s = L.newRun(P, isDaily ? seedOf(todayStr()) : (Math.random() * 4294967296) >>> 0);
     flyers = []; rainDrops = []; $('tag').textContent = ''; $('big').classList.remove('on');
     $('startOv').hidden = true; $('endOv').hidden = true;
@@ -221,14 +226,16 @@
     if (isNew) J.save(key, s.score);
     const win = s.reason === 'time'; J.sfx(win ? 'win' : 'lose');
     $('eTitle').textContent = win ? T('winT') : T('loseT'); $('eScore').textContent = T('endScore', s.score);
-    $('eWhy').textContent = T('endWhy', s.collected, s.flown); $('eNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
+    gap = isNew || prev <= 0 ? 0 : prev - s.score + 1;
+    $('eWhy').textContent = T('endWhy', s.collected, s.flown) + (s.finaleBonus > 0 ? ' · ' + T('finaleBonus', s.finaleBonus, s.pins) : '') + (gap > 0 ? ' · ' + T('toBest', gap) : '');
+    $('eNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
     $('copyBtn').textContent = T('copyBtn'); $('endOv').hidden = false; fillTexts();
   }
   $('goBtn').onclick = () => startGame(false);
   $('dailyBtn').onclick = () => startGame(true);
   $('againBtn').onclick = () => startGame(daily);
   $('copyBtn').onclick = () => {
-    const txt = T('copyText', s.score, s.collected);
+    const txt = T('copyText', s.score, s.collected, gap);
     try { navigator.clipboard.writeText(txt); } catch (e) { /* 복사 실패 무시 */ }
     $('copyBtn').textContent = T('copied'); setTimeout(() => { $('copyBtn').textContent = T('copyBtn'); }, 1500);
   };

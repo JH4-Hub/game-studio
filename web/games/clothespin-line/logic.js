@@ -46,7 +46,7 @@
     const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, pinMax: P.pins, extraPins: 0, score: 0,
       wind: { v: 0, target: 0, next: 2 },
       rain: { eta: P.rainFirst, active: false, until: 0 },
-      slots: [], over: false, reason: '', collected: 0, flown: 0, chainT: -99, bonus: 0, chains: 0, wasted: 0, events: [] };
+      slots: [], over: false, reason: '', collected: 0, flown: 0, chainT: -99, bonus: 0, chains: 0, wasted: 0, finale: false, finaleBonus: 0, events: [] };
     for (let i = 0; i < SLOTS; i++) s.slots.push({ cloth: newCloth(s), wait: 0 });
     // 처음엔 바람이 약하게 시작해 첫 집게를 여유 있게
     s.wind.target = 0.35;
@@ -122,7 +122,9 @@
         if (s.lives <= 0) { s.over = true; s.reason = 'lives'; s.events.push({ type: 'end' }); return; }
       }
     }
-    if (s.t >= P.duration) { s.over = true; s.reason = 'time'; s.events.push({ type: 'end' }); }
+    const fs = P.duration - (P.finaleLen || 15);
+    if (!s.finale && s.t >= fs) { s.finale = true; s.events.push({ type: 'finale' }); }
+    if (s.t >= P.duration) { s.finaleBonus = s.pins * 10; s.score += s.finaleBonus; s.over = true; s.reason = 'time'; s.events.push({ type: 'end' }); }
   }
 
   // 빨래 탭: 안 물린 빨래 → 집게 물기 / 물린 빨래 → 걷기(절반 이상 말랐을 때)

@@ -8,7 +8,7 @@
     "rainGap": { "value": 30, "min": 18, "max": 50, "step": 1, "tune": true, "desc": "비구름 간격(초)" },
     "respawn": { "value": 1.5, "min": 0.5, "max": 4, "step": 0.25, "tune": true, "desc": "빈 자리에 새 빨래가 걸리는 초" }
   },
-  "fixed": { "duration": 120, "pins": 3, "lives": 3, "rainFirst": 32, "rainWarn": 6, "gustStart": 60, "gustLen": 20, "rainLen": 4 },
+  "fixed": { "duration": 120, "pins": 3, "lives": 3, "rainFirst": 32, "rainWarn": 6, "gustStart": 60, "gustLen": 20, "rainLen": 4, "finaleLen": 15 },
   "targets": {
     "surviveRate": { "min": 0.25, "max": 0.5, "why": "잘하는 봇 기준 25~50%가 120초를 버팀" },
     "avgFlown": { "min": 1, "max": 3, "why": "판마다 빨래가 1~3장은 날아가 긴장이 생김" }
