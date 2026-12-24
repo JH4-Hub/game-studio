@@ -144,7 +144,18 @@
     return Math.max(0, (1 - c.dry) * TYPES[c.type].dry * s.P.dryScale);
   }
 
+  // 날아가기까지 남은 초 (지금 바람이 계속된다고 가정한 대략값). 바람이 약하면 null
+  function flyLeft(s, c) {
+    if (!c || c.pinned) return null;
+    const mag = Math.abs(s.wind.v);
+    if (mag <= 0.3) return null;
+    const rate = ((mag - 0.3) / 0.7) / (s.P.tiltTime * TYPES[c.type].weight);
+    return Math.max(0, (1 - c.tilt) / rate);
+  }
+  // 지금 비가 오면 젖을 빨래인가 (집게 문 덜 마른 빨래)
+  function willWet(s, c) { return !!(c && c.pinned && c.dry > 0 && c.dry < 1); }
+
   function drain(s) { const e = s.events; s.events = []; return e; }
 
-  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax, dryLeft };
+  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax, dryLeft, flyLeft, willWet };
 });

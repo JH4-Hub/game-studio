@@ -44,7 +44,17 @@
   }
 
   // ---------- 그림 ----------
-  function cloth(c, x, y, tilt, lean, t) {
+  // 칸 아래 글자: 옆 칸과 안 겹치게 폭을 줄이고(최소 12px), 화면 밖으로 안 나가게 가운데를 밀어 넣는다
+  function label(txt, x, y, weight, size, fill, maxW = 112) {
+    cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.7)';
+    let px = size; cx.font = `${weight} ${px}px system-ui`;
+    const w0 = cx.measureText(txt).width;
+    if (w0 > maxW) { px = Math.max(12, Math.floor(size * maxW / w0)); cx.font = `${weight} ${px}px system-ui`; }
+    const w = cx.measureText(txt).width, lx = Math.min(Math.max(x, w / 2 + 4), W - w / 2 - 4);
+    cx.strokeText(txt, lx, y); cx.fillStyle = fill; cx.fillText(txt, lx, y);
+  }
+  // quiet: 시작 화면 데모용 (글자·비 빗금 없이 빨래 모양과 젖음 막대만)
+  function cloth(c, x, y, tilt, lean, t, quiet) {
     const [w, h] = SIZE[c.type], col = COLORS[c.type];
     cx.save(); cx.translate(x, y);
     const flap = Math.sin(t * 6 + x) * (c.pinned ? 0.02 : 0.04 + tilt * 0.08);
@@ -67,6 +77,17 @@
     cx.beginPath(); cx.rect(-5, -12, 10, 26); cx.fill(); cx.stroke();
     if (c.pinned) { cx.fillStyle = '#6b4a24'; cx.fillRect(-5, 3, 10, 3); }
     cx.restore();
+    if (!quiet && !c.pinned && s && tilt >= 0.25) { // 날아가기까지 남은 초
+      const fl = L.flyLeft(s, c);
+      if (fl !== null) label(T('flyIn', Math.max(1, Math.ceil(fl))), x, y + h + 24, '900', 14, fl < 3 ? '#ff8a8a' : '#fff');
+    }
+    if (!quiet && c.pinned && s && !s.rain.active && s.rain.eta <= P.rainWarn && L.willWet(s, c)) { // 비 예고: 젖을 빨래 빗금
+      cx.save(); cx.translate(x, y); cx.rotate(lean * tilt * 0.75);
+      cx.beginPath(); cx.rect(-w / 2, 0, w, h); cx.clip();
+      cx.strokeStyle = 'rgba(30,70,150,.75)'; cx.lineWidth = 3;
+      for (let k = -h; k < w + h; k += 9) { cx.beginPath(); cx.moveTo(-w / 2 + k, 0); cx.lineTo(-w / 2 + k - h, h); cx.stroke(); }
+      cx.restore();
+    }
     if (c.pinned) { // 보송 막대
       cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x - 24, y + h + 8, 48, 7);
       cx.fillStyle = dry >= 1 ? '#ffd84a' : (dry >= 0.5 ? '#9be28f' : '#6ab7ff'); cx.fillRect(x - 24, y + h + 8, 48 * dry, 7);
@@ -79,12 +100,9 @@
         const sec = Math.max(1, Math.ceil(L.dryLeft(s, c)));
         lines.push({ t: T('dryIn', sec), dim: true });
       }
-      cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.7)';
-      lines.forEach((ln, i) => {
-        const ly = y + h + 28 + i * 18;
-        cx.font = (ln.dim ? '800 15px' : '900 16px') + ' system-ui';
-        cx.strokeText(ln.t, x, ly); cx.fillStyle = ln.gold ? '#ffd84a' : (ln.dim ? '#d8f0ff' : '#fff'); cx.fillText(ln.t, x, ly);
-      });
+      if (s && s.rain.active && dry < 1) lines.push({ t: T('rainHold'), dim: true });
+      else if (s && !s.rain.active && s.rain.eta <= P.rainWarn && dry > 0 && dry < 1) lines.unshift({ t: T('wetSoon'), wet: true });
+      if (!quiet) lines.forEach((ln, i) => label(ln.t, x, y + h + 28 + i * 18, ln.dim ? '800' : '900', ln.dim ? 15 : 16, ln.wet ? '#9fd0ff' : ln.gold ? '#ffd84a' : (ln.dim ? '#d8f0ff' : '#fff')));
     }
   }
 
@@ -214,7 +232,7 @@
     const phase = t < 1.2 ? 0 : (t < 2.4 ? 1 : 2), cxp = 180;
     const c = { type: 'towel', pinned: phase > 0, dry: phase === 0 ? 0 : (phase === 1 ? (t - 1.2) / 1.2 * 0.95 : 1), lean: 1 };
     const tilt = phase === 0 ? Math.min(0.7, t / 1.2 * 0.7) : 0;
-    cx_swap(dx, () => cloth(c, cxp, 40, tilt, 1, now / 1000));
+    cx_swap(dx, () => cloth(c, cxp, 40, tilt, 1, now / 1000, true));
     dx.font = '900 16px system-ui'; dx.textAlign = 'center'; dx.fillStyle = '#12384f';
     dx.fillText(T(['demo1', 'demo2', 'demo3'][phase]), W2 / 2, 22 + 0);
     if (phase === 0) { dx.fillStyle = '#fff'; dx.fillText('💨', 60 + (t * 40) % 40, 80); }
