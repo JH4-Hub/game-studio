@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1640"/><stop offset="1" stop-color="#0a0818"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <!-- 종유석 -->
+  <g fill="#2c2560">
+    <polygon points="0,0 40,0 20,60"/><polygon points="60,0 100,0 84,44"/><polygon points="250,0 300,0 276,70"/><polygon points="320,0 360,0 346,50"/>
+  </g>
+  <!-- HUD -->
+  <g font-family="sans-serif" font-weight="700">
+    <text x="20" y="36" fill="#fff" font-size="18">🦇 박쥐 메아리</text>
+    <text x="340" y="36" fill="#ffd166" font-size="16" text-anchor="end">3 / 8 동굴</text>
+    <text x="20" y="64" fill="#9fe8ff" font-size="14">에너지 ◆ ◆ ◇ ◇ ◇</text>
+    <text x="340" y="64" fill="#fff" font-size="14" text-anchor="end">점수 420</text>
+  </g>
+  <!-- 격자 5x5 : x=40+56c, y=170+56r -->
+  <g stroke="#3b3480" stroke-width="2" fill="#17123a">
+    <rect x="40" y="170" width="56" height="56"/><rect x="96" y="170" width="56" height="56"/><rect x="152" y="170" width="56" height="56"/><rect x="208" y="170" width="56" height="56"/><rect x="264" y="170" width="56" height="56"/>
+    <rect x="40" y="226" width="56" height="56"/><rect x="208" y="226" width="56" height="56"/><rect x="264" y="226" width="56" height="56"/>
+    <rect x="40" y="282" width="56" height="56"/><rect x="96" y="282" width="56" height="56"/><rect x="152" y="282" width="56" height="56"/><rect x="208" y="282" width="56" height="56"/><rect x="264" y="282" width="56" height="56"/>
+    <rect x="40" y="338" width="56" height="56"/><rect x="96" y="338" width="56" height="56"/><rect x="152" y="338" width="56" height="56"/><rect x="208" y="338" width="56" height="56"/><rect x="264" y="338" width="56" height="56"/>
+    <rect x="40" y="394" width="56" height="56"/><rect x="96" y="394" width="56" height="56"/><rect x="152" y="394" width="56" height="56"/><rect x="208" y="394" width="56" height="56"/><rect x="264" y="394" width="56" height="56"/>
+  </g>
+  <!-- 바위 -->
+  <g fill="#6d6a86" stroke="#9a97b8" stroke-width="2">
+    <path d="M102 262 L112 232 L140 230 L148 258 L134 276 L108 276 Z"/>
+    <path d="M158 262 L168 232 L196 230 L204 258 L190 276 L164 276 Z"/>
+    <path d="M102 318 L112 288 L140 286 L148 314 L134 332 L108 332 Z" transform="translate(-56 -56)"/>
+  </g>
+  <path d="M46 262 L56 232 L84 230 L92 258 L78 276 L52 276 Z" fill="#6d6a86" stroke="#9a97b8" stroke-width="2" transform="translate(0 56)"/>
+  <!-- 메아리 숫자 (칸 길이) -->
+  <g font-family="sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#9fe8ff">
+    <circle cx="68" cy="198" r="22" fill="url(#glow)"/><text x="68" y="208">6</text>
+    <circle cx="292" cy="198" r="22" fill="url(#glow)"/><text x="292" y="208">4</text>
+    <circle cx="124" cy="422" r="22" fill="url(#glow)"/><text x="124" y="432" fill="#ffd166">3</text>
+  </g>
+  <!-- 방금 친 칸: 파문 + 박쥐 -->
+  <g fill="none" stroke="#7fe3ff">
+    <circle cx="180" cy="366" r="18" stroke-width="3"/><circle cx="180" cy="366" r="32" stroke-width="2" opacity=".6"/><circle cx="180" cy="366" r="46" stroke-width="1.5" opacity=".3"/>
+  </g>
+  <ellipse cx="180" cy="368" rx="10" ry="7" fill="#2a2a3d"/>
+  <path d="M170 366 L156 356 L162 372 Z M190 366 L204 356 L198 372 Z" fill="#2a2a3d"/>
+  <circle cx="177" cy="366" r="1.6" fill="#ffd166"/><circle cx="183" cy="366" r="1.6" fill="#ffd166"/>
+  <!-- 손가락 -->
+  <text x="190" y="408" font-size="30">👆</text>
+  <!-- 숨은 보석 힌트 -->
+  <text x="236" y="372" font-size="22" text-anchor="middle" opacity=".35" font-family="sans-serif">?</text>
+  <!-- 하단 안내 -->
+  <g font-family="sans-serif" font-size="13" fill="#cfd0ff" text-anchor="middle">
+    <rect x="40" y="476" width="280" height="40" rx="10" fill="#ffffff14"/>
+    <text x="180" y="500">숫자 = 보석까지 바위를 돌아가는 칸 수</text>
+  </g>
+  <!-- 말풍선 -->
+  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#14111f">
+    <rect x="30" y="100" width="200" height="34" rx="10" fill="#ffd166"/><text x="130" y="122" text-anchor="middle">칸을 탭 → 메아리 숫자!</text>
+    <rect x="150" y="540" width="190" height="50" rx="10" fill="#ffd166"/><text x="245" y="560" text-anchor="middle">직선이 아니라 길 거리!</text><text x="245" y="578" text-anchor="middle">바위를 피해 세요</text>
+    <rect x="20" y="540" width="120" height="34" rx="10" fill="#ffd166"/><text x="80" y="562" text-anchor="middle">에너지 5번</text>
+  </g>
+</svg>
