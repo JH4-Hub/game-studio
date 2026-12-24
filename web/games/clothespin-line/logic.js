@@ -62,7 +62,13 @@
     const P = s.P, w = s.wind;
     // 바람
     w.next -= dt;
-    if (w.next <= 0) {
+    const gs = P.gustStart, inGust = gs > 0 && s.t >= gs && s.t < gs + P.gustLen;
+    if (inGust !== !!s.gust) { s.gust = inGust; s.events.push({ type: inGust ? 'gustStart' : 'gustEnd' }); if (inGust) w.next = 0; }
+    if (w.next <= 0 && inGust) { // 돌풍 구간: 2.5초마다 방향이 뒤집힘
+      w.next = 2.5;
+      w.target = (w.target > 0 ? -1 : 1) * 0.85 * windMax(s);
+      s.events.push({ type: 'gust', dir: Math.sign(w.target) });
+    } else if (w.next <= 0) {
       w.next = 2.5 + s.rand() * 3.5;
       const mag = (0.15 + 0.85 * s.rand()) * windMax(s);
       w.target = (s.rand() < 0.5 ? -1 : 1) * mag;
@@ -167,7 +173,14 @@
   // 지금 비가 오면 젖을 빨래인가 (집게 문 덜 마른 빨래)
   function willWet(s, c) { return !!(c && c.pinned && c.dry > 0 && c.dry < 1); }
 
+  // 금빛 연속 창(3초) 동안 다음에 금빛이 될 빨래 칸 (없으면 -1)
+  function nextGold(s) {
+    if (s.over || s.t - s.chainT > 3) return -1;
+    let best = -1, bl = 1e9;
+    s.slots.forEach((sl, i) => { const c = sl.cloth; if (c && c.pinned && c.dry < 1) { const l = dryLeft(s, c); if (l < bl) { bl = l; best = i; } } });
+    return best;
+  }
   function drain(s) { const e = s.events; s.events = []; return e; }
 
-  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax, dryLeft, flyLeft, willWet };
+  return { TYPES, SLOTS, makeRng, paramsFrom, newRun, step, tap, drain, windMax, dryLeft, flyLeft, willWet, nextGold };
 });

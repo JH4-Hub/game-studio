@@ -129,8 +129,18 @@
     if (s) {
       const v = s.wind.v, a = Math.abs(v);
       cx.save(); cx.translate(60, 30); cx.fillStyle = `rgba(255,255,255,${0.7 + 0.3 * a})`; cx.font = '900 16px system-ui'; cx.textAlign = 'center';
-      cx.fillText('바람', 0, -10); const L2 = 8 + a * 34, d = Math.sign(v) || 1;
+      cx.fillText(T('wind'), 0, -10); const L2 = 8 + a * 34, d = Math.sign(v) || 1;
       cx.strokeStyle = cx.fillStyle; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(-d * L2 / 2, 6); cx.lineTo(d * L2 / 2, 6); cx.moveTo(d * L2 / 2 - d * 8, 0); cx.lineTo(d * L2 / 2, 6); cx.lineTo(d * L2 / 2 - d * 8, 12); cx.stroke(); cx.restore();
+    }
+    // 바람 줄무늬: 바람이 센 만큼 진하게, 부는 방향으로 흘러간다 (돌풍 구간엔 방향이 뒤집혀 줄무늬도 뒤집힘)
+    if (s && Math.abs(s.wind.v) > 0.1) {
+      const v = s.wind.v, d = Math.sign(v), a = Math.min(1, Math.abs(v));
+      cx.save(); cx.strokeStyle = `rgba(255,255,255,${0.12 + 0.3 * a})`; cx.lineWidth = 2; cx.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        const y = 30 + ((i * 53) % 230), x = ((i * 97 + d * t * 140 * a) % (W + 60) + W + 60) % (W + 60) - 30;
+        cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + d * (18 + 26 * a), y + 3); cx.stroke();
+      }
+      cx.restore();
     }
     // 빨랫줄
     for (const y of [102, 256]) { cx.strokeStyle = '#4a4a55'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, y); cx.quadraticCurveTo(W / 2, y + 8, W, y); cx.stroke(); }
@@ -140,6 +150,11 @@
         const p = slotPos(i);
         if (sl.cloth) cloth(sl.cloth, p.x, p.y, sl.cloth.tilt, sl.cloth.lean, t);
       });
+    }
+    if (s) { // 금빛 연속 창: 다음 금빛 후보에 🔥 테두리 깜빡
+      const k = L.nextGold(s);
+      if (k >= 0) { const p = slotPos(k); cx.save(); cx.strokeStyle = `rgba(255,120,30,${0.45 + 0.55 * Math.abs(Math.sin(t * 9))})`; cx.lineWidth = 4; cx.setLineDash([6, 4]); cx.strokeRect(p.x - 34, p.y - 14, 68, 84); cx.restore(); label(T('nextGoldT'), p.x, p.y - 20, '900', 14, '#ffb15a'); }
+      if (s.gust) label(T('gustHud'), W / 2, 30, '900', 16, '#fff');
     }
     // 날아가는 빨래
     for (const f of flyers) { cx.globalAlpha = Math.max(0, f.life); cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); cloth(f.c, 0, 0, 0, 1, t); cx.restore(); cx.globalAlpha = 1; }
@@ -174,6 +189,7 @@
     else if (e.type === 'dry') { J.sfx('coin'); const [x, y] = xyOf(e.i); J.pop(T('dry'), x, y, '#ffd84a'); }
     else if (e.type === 'collect') { J.sfx(e.full ? 'up' : 'coin'); const [x, y] = xyOf(e.i); J.pop((e.full ? T('full', e.pts) : T('half', e.pts)) + (e.boosted ? ' ' + T('boost') : ''), x, y, e.full ? '#ffd84a' : '#bfe6ff'); setTimeout(() => { J.pop(T('pinBack'), x, y - 34, '#9be28f'); J.bump($('pins')); J.sfx('tap'); }, 220); if (e.gained) { tag(T(e.pinUp ? 'chainPin' : 'chain'), 1800); J.sfx('win'); } if (e.pinUp) setTimeout(() => J.pop(T('pinExtra'), x, y - 60, '#ffd84a'), 450); J.burst(x, y, '#ffd84a', 12); if (first) { first = false; J.save('seen', 1); } }
     else if (e.type === 'fly') { J.sfx('lose'); J.buzz(60); J.shake(); const p = slotPos(e.i); const prev = s.slots[e.i]; flyers.push({ c: { type: e.kind, tilt: 0, pinned: false, dry: 0, lean: 1 }, x: p.x, y: p.y, vx: e.lean * 260, vy: -120, rot: 0, vr: e.lean * 6, life: 1 }); tag(T('fly'), 1400); big(T('fly')); }
+    else if (e.type === 'gustStart') { J.sfx('whoosh'); tag(T('gustPhase'), 3000); big('🌪'); }
     else if (e.type === 'gust') { J.sfx('whoosh'); tag(T('gust'), 1200); }
     else if (e.type === 'rainWarn') { J.sfx('whoosh'); tag(T('rainWarn'), 3500); big('☁'); }
     else if (e.type === 'rain') { J.sfx('hit'); tag(T('rainNow'), 3000); }
