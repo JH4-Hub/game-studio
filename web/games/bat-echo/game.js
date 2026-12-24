@@ -1,0 +1,148 @@
+// 박쥐 메아리 — 화면·입력·연출. 규칙은 logic.js
+(function () {
+  'use strict';
+  const L = window.BatEchoLogic, J = window.Juice, T = window.T;
+  const $ = (id) => document.getElementById(id);
+  let s, P, mark = false, daily = false, firstRun = true, lastCell = -1, finger = null;
+
+  // 메아리 음: 숫자가 클수록 낮고 길게 '삐-용'
+  function ping(v) {
+    if (v == null || !isFinite(v)) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC || localStorage.getItem('kit:muted') === '1') return;
+      window.__ac = window.__ac || new AC();
+      const ac = window.__ac, t = ac.currentTime, f = Math.max(300, 1100 - v * 90), d = 0.12 + v * 0.03;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + d);
+      g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.1);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.12);
+    } catch (e) { /* 소리 없이 진행 */ }
+  }
+
+  function bigText(t, ms) { const b = $('big'); b.textContent = t; b.classList.add('on'); clearTimeout(bigText.t); bigText.t = setTimeout(() => b.classList.remove('on'), ms || 1000); }
+  function tag(t) { $('tag').textContent = t || ''; }
+  function best() { return J.load(daily ? 'bestDaily' : 'best', 0); }
+
+  function hue(v) { return `hsl(${Math.max(0, 50 - v * 9)}, 85%, ${58 - Math.min(v, 7) * 2}%)`; }
+
+  function render() {
+    const c = s.cave, N = c.size;
+    const g = $('grid');
+    g.style.gridTemplateColumns = `repeat(${N}, 1fr)`; g.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+    g.innerHTML = '';
+    const done = s.phase !== 'play';
+    for (let i = 0; i < N * N; i++) {
+      const b = document.createElement('button');
+      b.className = 'c'; b.dataset.i = i;
+      if (c.rock[i]) b.classList.add('rock');
+      const tp = s.taps.find((t) => t.cell === i);
+      if (tp) { b.classList.add('hit'); b.textContent = tp.value; b.style.color = hue(tp.value); }
+      else if (s.marks[i]) b.classList.add('mark');
+      if (i === lastCell && tp) b.classList.add('last');
+      if (done && c.gems.includes(i)) b.classList.add('gem');
+      b.onclick = () => onTap(i);
+      g.appendChild(b);
+    }
+    $('score').textContent = T('score', s.score);
+    $('cave').textContent = T('cave', s.caveNo, P.caves);
+    $('energy').textContent = T('energy', s.energy, P.energy);
+    $('markBtn').textContent = mark ? T('markOn') : T('markOff');
+    $('markBtn').hidden = done;
+    $('nextBtn').hidden = !(s.phase === 'cleared' || s.phase === 'missed');
+    $('nextBtn').textContent = T('next');
+    if (s.phase === 'play' && !s.taps.length) tag(firstRun ? T('firstTip') : T('gemsLeft', c.gems.length));
+    if (firstRun && s.phase === 'play' && !s.taps.length) showFinger(); else hideFinger();
+  }
+
+  function showFinger() {
+    hideFinger();
+    const c = s.cave, mid = c.open.find((i) => i % c.size >= 1 && Math.floor(i / c.size) >= 1) || c.open[0];
+    const cell = $('grid').children[mid]; if (!cell) return;
+    const gr = $('grid').getBoundingClientRect(), r = cell.getBoundingClientRect(), z = document.querySelector('.zone-play').getBoundingClientRect();
+    finger = document.createElement('div'); finger.className = 'finger'; finger.textContent = '👆';
+    finger.style.left = (r.left - z.left + r.width / 3) + 'px'; finger.style.top = (r.top - z.top + r.height / 2) + 'px';
+    document.querySelector('.zone-play').appendChild(finger);
+  }
+  function hideFinger() { if (finger) { finger.remove(); finger = null; } }
+
+  function onTap(i) {
+    if (s.phase !== 'play') return;
+    hideFinger();
+    if (mark) { if (L.toggleMark(s, i)) { J.sfx('tap'); render(); } return; }
+    const r = L.tap(s, i);
+    const el = $('grid').children[i], rc = el.getBoundingClientRect();
+    if (r.type === 'rock') { J.sfx('error'); J.shake(el); tag(T('tipRock')); return; }
+    if (r.type === 'again') { tag(T('tipEcho', r.value)); ping(r.value); return; }
+    if (r.type === 'echo') {
+      firstRun = false; lastCell = i; ping(r.value); J.pop(String(r.value), rc.left + rc.width / 2, rc.top, hue(r.value));
+      tag(T('tipEcho', r.value));
+      if (r.out) { J.sfx('lose'); J.flash('#ff6b6b33'); bigText(T('missBig'), 1400); }
+      else if (s.energy === 1) tag(T('lastEnergy'));
+      render();
+      if (s.phase === 'won') setTimeout(finish, 1600);
+      return;
+    }
+    if (r.type === 'gem') {
+      firstRun = false;
+      J.sfx(s.phase === 'won' ? 'win' : 'coin'); J.burst(rc.left + rc.width / 2, rc.top + rc.height / 2, '#ffd166', 24); J.buzz(30);
+      bigText(T('foundBig', r.pts), 1200);
+      render();
+      if (s.phase === 'won') setTimeout(finish, 1100);
+    }
+  }
+
+  function finish() {
+    const key = daily ? 'bestDaily' : 'best', prev = J.load(key, 0), isNew = s.score > prev;
+    if (isNew) J.save(key, s.score);
+    if (daily) {
+      const today = L.dailySeed(), st = J.load('streak', { day: 0, n: 0 });
+      if (st.day !== today) {
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        J.save('streak', { day: today, n: st.day === L.dailySeed(y) ? st.n + 1 : 1 });
+      }
+    }
+    $('eTitle').textContent = T('endWin');
+    $('eScore').textContent = T('endScore', s.score);
+    $('eLine').textContent = T('endLine', s.found, P.caves);
+    const near = s.history.some((h) => !h.found);
+    $('eNew').textContent = (isNew ? T('newBest') : '') + (isNew && near ? ' · ' : '') + (near ? T('nearMiss') : '');
+    $('dAgainBtn').textContent = T('dailyAgain'); $('againBtn').textContent = T('again'); $('copyBtn').textContent = T('copy');
+    $('endOv').hidden = false;
+  }
+
+  $('nextBtn').onclick = () => {
+    if (L.nextCave(s)) { lastCell = -1; J.sfx('whoosh'); render(); }
+  };
+  $('markBtn').onclick = () => { mark = !mark; J.sfx('tap'); render(); };
+  $('mute').onclick = () => { const m = J.mute(); $('mute').textContent = m ? T('unmute') : T('mute'); };
+  $('copyBtn').onclick = () => {
+    const txt = `🦇 ${T('title')} ${T('endScore', s.score)} · ${T('endLine', s.found, P.caves)}`;
+    try { navigator.clipboard.writeText(txt); $('copyBtn').textContent = T('copied'); } catch (e) { /* 복사 불가 */ }
+  };
+
+  function begin(isDaily) {
+    daily = !!isDaily; mark = false; lastCell = -1;
+    s = L.newRun(P, isDaily ? L.dailySeed() : (Math.random() * 2 ** 31) | 0);
+    $('startOv').hidden = true; $('endOv').hidden = true;
+    render();
+  }
+
+  async function init() {
+    const res = await fetch('balance.json', { cache: 'no-store' });
+    P = L.paramsFrom(await res.json());
+    $('ribbon').textContent = T('ribbon');
+    $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((t) => `<div>${t}</div>`).join('');
+    $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
+    const st = J.load('streak', { day: 0, n: 0 });
+    $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('bestDaily', 0)), T('streak', st.n)].filter(Boolean).join(' · ');
+    $('rulesT').textContent = T('rulesT'); $('rulesB').textContent = T('rulesB');
+    $('mute').textContent = T('mute');
+    $('goBtn').onclick = () => begin(false);
+    $('dailyBtn').onclick = () => begin(true);
+    $('againBtn').onclick = () => begin(false);
+    $('dAgainBtn').onclick = () => begin(true);
+    s = L.newRun(P, 1); render(); // 배경에 맛보기 판
+  }
+  init();
+})();

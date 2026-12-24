@@ -1,0 +1,15 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 자동 조절한다. 체험판 단계라 sim.js 는 아직 없다.",
+  "params": {
+    "energy": { "value": 5, "min": 3, "max": 8, "step": 1, "tune": true, "desc": "동굴마다 탭 에너지" },
+    "rockBonus": { "value": 0, "min": -2, "max": 4, "step": 1, "tune": true, "desc": "동굴 바위 수 보정" },
+    "maxSolveProbes": { "value": 3, "min": 2, "max": 5, "step": 1, "tune": true, "desc": "최선으로 물을 때 보석을 좁히는 데 허용하는 최대 탭 수" },
+    "pointsPerEnergy": { "value": 10, "min": 5, "max": 20, "step": 5, "tune": false, "desc": "남은 에너지 1당 점수" }
+  },
+  "fixed": { "caves": 8 },
+  "targets": {
+    "clearRate": { "min": 0.45, "max": 0.75, "why": "추리 봇이 동굴을 찾는 비율 45~75%" },
+    "avgScore": { "min": 80, "max": 200, "why": "한 판 평균 점수" }
+  },
+  "sim": { "runs": 200, "seed": 7 }
+}
