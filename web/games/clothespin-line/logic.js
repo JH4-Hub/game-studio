@@ -44,7 +44,7 @@
 
   function newRun(P, seed) {
     const s = { P, seed, rand: makeRng(seed), t: 0, lives: P.lives, pins: P.pins, pinMax: P.pins, extraPins: 0, score: 0,
-      wind: { v: 0, target: 0, next: 2 },
+      wind: { v: 0, target: 0, next: 2, pending: 0 },
       rain: { eta: P.rainFirst, active: false, until: 0 },
       slots: [], over: false, reason: '', collected: 0, flown: 0, chainT: -99, bonus: 0, chains: 0, wasted: 0, finale: false, finaleBonus: 0, events: [] };
     for (let i = 0; i < SLOTS; i++) s.slots.push({ cloth: newCloth(s), wait: 0 });
@@ -63,16 +63,21 @@
     // 바람
     w.next -= dt;
     const gs = P.gustStart, inGust = gs > 0 && s.t >= gs && s.t < gs + P.gustLen;
-    if (inGust !== !!s.gust) { s.gust = inGust; s.events.push({ type: inGust ? 'gustStart' : 'gustEnd' }); if (inGust) w.next = 0; }
+    if (inGust !== !!s.gust) { s.gust = inGust; s.events.push({ type: inGust ? 'gustStart' : 'gustEnd' }); if (inGust) { w.next = 0; } w.pending = 0; }
+    // 바람 예고: 바뀌기 1.5초 전에 다음 바람을 미리 정해 둠 (w.pending) — 화면이 흐린 화살표로 보여 줌
+    if (!w.pending && w.next <= 1.5 && w.next > 0) {
+      w.pending = inGust ? (w.target > 0 ? -1 : 1) * 0.85 * windMax(s)
+        : (s.rand() < 0.5 ? -1 : 1) * (0.15 + 0.85 * s.rand()) * windMax(s);
+    }
     if (w.next <= 0 && inGust) { // 돌풍 구간: 2.5초마다 방향이 뒤집힘
       w.next = 2.5;
-      w.target = (w.target > 0 ? -1 : 1) * 0.85 * windMax(s);
+      w.target = w.pending || (w.target > 0 ? -1 : 1) * 0.85 * windMax(s); w.pending = 0;
       s.events.push({ type: 'gust', dir: Math.sign(w.target) });
     } else if (w.next <= 0) {
       w.next = 2.5 + s.rand() * 3.5;
-      const mag = (0.15 + 0.85 * s.rand()) * windMax(s);
-      w.target = (s.rand() < 0.5 ? -1 : 1) * mag;
-      if (mag > 0.6 * windMax(s)) s.events.push({ type: 'gust', dir: Math.sign(w.target) });
+      const tg = w.pending || (s.rand() < 0.5 ? -1 : 1) * (0.15 + 0.85 * s.rand()) * windMax(s); w.pending = 0;
+      w.target = tg;
+      if (Math.abs(tg) > 0.6 * windMax(s)) s.events.push({ type: 'gust', dir: Math.sign(w.target) });
     }
     const dv = w.target - w.v, mv = 0.9 * dt;
     w.v += Math.abs(dv) < mv ? dv : Math.sign(dv) * mv;

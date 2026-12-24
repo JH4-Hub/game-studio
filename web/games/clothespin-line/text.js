@@ -40,6 +40,7 @@ window.TEXT = { ko: {
   half: (p) => `+${p} (덜 마름)`,
   dry: '보송!',
   winT: '2분 버텼어요!', loseT: '빨래가 다 날아갔어요',
+  windNext: '다음', finaleSum: (n) => `🏁마무리 +${n}`,
   finaleBig: '🏁 마무리 15초!', finaleTag: '남은 집게 1개당 +10점! 쓸지 아낄지 골라요', finaleHud: (n) => `🏁 마무리 ${n}`,
   finaleBonus: (n, p) => `🏁 남은 집게 ${p}개 +${n}점`,
   toBest: (n) => `최고 기록까지 ${n}점`,

@@ -38,7 +38,7 @@
 
   function hud() {
     $('score').textContent = T('score', s.score); $('lives').textContent = T('lives', s.lives);
-    $('time').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t))); $('pins').textContent = T('pins', s.pins, s.pinMax) + (s.bonus > 0 ? ' ' + T('bonusHud', s.bonus) : '');
+    $('time').textContent = T('time', Math.max(0, Math.ceil(P.duration - s.t))); $('pins').textContent = T('pins', s.pins, s.pinMax) + (s.bonus > 0 ? ' ' + T('bonusHud', s.bonus) : '') + (s.finale && !s.over ? ' ' + T('finaleSum', s.pins * 10) : '');
     $('best').textContent = T('hudBest', Math.max(bestRef, s.score));
     if (!beaten && bestRef > 0 && s.score > bestRef) { beaten = true; big(T('newBestBig')); J.sfx('up'); }
   }
@@ -79,7 +79,7 @@
     cx.restore();
     if (!quiet && !c.pinned && s && tilt >= 0.25) { // 날아가기까지 남은 초
       const fl = L.flyLeft(s, c);
-      if (fl !== null) label(T('flyIn', Math.max(1, Math.ceil(fl))), x, y + h + 24, '900', 14, fl < 3 ? '#ff8a8a' : '#fff');
+      if (fl !== null) label(T('flyIn', Math.max(1, Math.ceil(fl))), x, y + h + 24, '900', 15, fl < 3 ? '#ff8a8a' : '#fff');
     }
     if (!quiet && c.pinned && s && !s.rain.active && s.rain.eta <= P.rainWarn && L.willWet(s, c)) { // 비 예고: 젖을 빨래 빗금
       cx.save(); cx.translate(x, y); cx.rotate(lean * tilt * 0.75);
@@ -135,6 +135,15 @@
       cx.fillText(T('wind'), 0, -6); const L2 = 26 + a * 40, d = Math.sign(v) || 1;
       cx.strokeStyle = cx.fillStyle; cx.lineWidth = 6; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(-d * L2 / 2, 14); cx.lineTo(d * L2 / 2, 14); cx.moveTo(d * L2 / 2 - d * 10, 7); cx.lineTo(d * L2 / 2, 14); cx.lineTo(d * L2 / 2 - d * 10, 21); cx.stroke(); cx.restore();
     }
+    // 바람 예고: 다음 바람 방향을 흐린 화살표로 (바뀌기 1.5초 전부터)
+    if (s && s.wind.pending && !s.over) {
+      const pv = s.wind.pending, pd = Math.sign(pv), pa = Math.min(1, Math.abs(pv)), pl = 20 + pa * 30;
+      cx.save(); cx.translate(68, 78); cx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 8);
+      cx.fillStyle = 'rgba(10,40,70,.42)'; cx.beginPath(); cx.rect(-50, -14, 100, 28); cx.fill();
+      cx.fillStyle = '#fff'; cx.font = '900 12px system-ui'; cx.textAlign = 'center'; cx.fillText(T('windNext'), -22 * pd, 4);
+      cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath();
+      const ax = 24 * pd; cx.moveTo(ax - pd * pl / 2, 0); cx.lineTo(ax + pd * pl / 2, 0); cx.moveTo(ax + pd * pl / 2 - pd * 7, -6); cx.lineTo(ax + pd * pl / 2, 0); cx.lineTo(ax + pd * pl / 2 - pd * 7, 6); cx.stroke(); cx.restore();
+    }
     // 바람 줄무늬: 바람이 센 만큼 진하게, 부는 방향으로 흘러간다 (돌풍 구간엔 방향이 뒤집혀 줄무늬도 뒤집힘)
     if (s && Math.abs(s.wind.v) > 0.1) {
       const v = s.wind.v, d = Math.sign(v), a = Math.min(1, Math.abs(v));
@@ -156,7 +165,7 @@
     }
     if (s) { // 금빛 연속 창: 다음 금빛 후보에 🔥 테두리 깜빡
       const k = L.nextGold(s);
-      if (k >= 0) { const p = slotPos(k); cx.save(); cx.strokeStyle = `rgba(255,120,30,${0.45 + 0.55 * Math.abs(Math.sin(t * 9))})`; cx.lineWidth = 4; cx.setLineDash([6, 4]); cx.strokeRect(p.x - 34, p.y - 14, 68, 84); cx.restore(); label(T('nextGoldT'), p.x, p.y - 20, '900', 14, '#ffb15a'); }
+      if (k >= 0) { const p = slotPos(k); cx.save(); cx.strokeStyle = `rgba(255,120,30,${0.45 + 0.55 * Math.abs(Math.sin(t * 9))})`; cx.lineWidth = 4; cx.setLineDash([6, 4]); cx.strokeRect(p.x - 34, p.y - 14, 68, 84); cx.restore(); label(T('nextGoldT'), p.x, p.y - 20, '900', 15, '#ffb15a'); }
       if (s.gust) label(T('gustHud'), W / 2, 30, '900', 16, '#fff');
     }
     // 날아가는 빨래
@@ -231,6 +240,8 @@
     $('eNew').textContent = isNew && s.score > 0 ? T('newBest') : '';
     $('copyBtn').textContent = T('copyBtn'); $('endOv').hidden = false; fillTexts();
   }
+  // 모든 버튼: 누르면 소리 (디자인부 규칙: 주요 행동마다 소리 + 눈에 보이는 반응)
+  document.querySelectorAll('.btn').forEach((b) => b.addEventListener('click', () => J.sfx('tap')));
   $('goBtn').onclick = () => startGame(false);
   $('dailyBtn').onclick = () => startGame(true);
   $('againBtn').onclick = () => startGame(daily);
