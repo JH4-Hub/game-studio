@@ -22,6 +22,7 @@
   .c.gem { background:#103a3a; } .c.gem::before { content:''; position:absolute; inset:14%; background:url(art/gem.svg) center / contain no-repeat; animation:glint 1.4s ease-in-out infinite alternate; filter:drop-shadow(0 0 6px #36d1e0aa); }
   @keyframes glint { to { transform:scale(1.12) rotate(6deg); filter:drop-shadow(0 0 12px #b8fbffcc); } }
   #cond.tappable { cursor:pointer; outline:2px dashed #ffd16699; }
+  #grid.memo { box-shadow:0 0 0 4px #ffd166, 0 5px 0 #0006, inset 0 0 40px #000; }
   .c.lit { background:#5a4a14; box-shadow:0 0 0 3px #ffd166 inset; }
   .c.trail::before, .c.trailEnd::before { content:''; position:absolute; left:50%; top:50%; width:34%; height:34%; transform:translate(-50%,-50%); border-radius:50%; border:3px dotted #ffd166; }
   .c.last { outline:3px solid #ffd166; }
@@ -47,7 +48,7 @@
   .kit .overlay { overflow-y:auto; padding-top:44px; }
   .kit .overlay .card { margin:auto; }
   .overlay .bat { width:56px; } html.land .overlay .bat { width:40px; margin-bottom:0; }
-  html.land #grid { width:auto; height:470px; max-width:none; } html.land .howto p { max-height:120px; overflow:auto; }
+  html.land #grid { width:auto; height:430px; max-width:none; } html.land .howto p { max-height:120px; overflow:auto; }
   html.land .diag svg { width:150px; } html.land .diag p { font-size:13px; }
   html.land .overlay { align-items:flex-start; overflow-y:auto; padding:44px 20px 10px; }
   html.land .overlay .card { max-width:600px; }

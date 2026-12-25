@@ -67,6 +67,8 @@
     $('nextBtn').textContent = T('next');
     if (s.phase === 'play' && !s.taps.length) tag(firstRun ? T('firstTip') : T('gemsLeft', c.gems.length));
     if (firstRun && s.phase === 'play' && !s.taps.length) showFinger(); else hideFinger();
+    $('grid').classList.toggle('memo', mark && s.phase === 'play');
+    if (mark && s.phase === 'play') tag(T('memoTip'));
   }
 
   // 놓친 뒤 걸은 길을 칸 가운데를 잇는 점선으로 그린다 (규칙은 logic.missPath, 여기는 그림만)
@@ -106,6 +108,7 @@
     if (s.phase !== 'play') return;
     hideFinger();
     if (mark) { if (L.toggleMark(s, i)) { J.sfx('tap'); render(); } return; }
+    if (lit) { lit = null; document.querySelectorAll('#grid .lit').forEach((e) => e.classList.remove('lit')); }
     const r = L.tap(s, i);
     const el = $('grid').children[i], rc = el.getBoundingClientRect();
     if (r.type === 'rock') { J.sfx('error'); J.shake(el); tag(T('tipRock')); return; }
@@ -159,9 +162,8 @@
   $('cond').onclick = () => {
     const h = L.condHint(s); if (!h) return;
     lit = h; J.sfx('coin'); tag(T('hintTip', h.length)); render();
-    setTimeout(() => { lit = null; render(); }, 2200);
   };
-  $('markBtn').onclick = () => { mark = !mark; J.sfx('tap'); render(); };
+  $('markBtn').onclick = () => { mark = !mark; J.sfx('tap'); if (!mark) tag(''); render(); };
   $('mute').onclick = () => { const m = J.mute(); $('mute').textContent = m ? T('unmute') : T('mute'); };
   $('copyBtn').onclick = () => {
     const txt = `🦇 ${T('title')} ${T('endScore', s.score)} · ${T('endLine', s.found, Math.max(P.caves, s.history.length))}`;
