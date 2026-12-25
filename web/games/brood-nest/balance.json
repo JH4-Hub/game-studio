@@ -1,0 +1,78 @@
+{
+  "about": "숫자는 tools/balance.mjs 가 targets 에 맞춰 조절한다. 지금은 체험판 첫 수치.",
+  "params": {
+    "baseT": {
+      "value": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "tune": true,
+      "desc": "부화 시계 기본 턴(1단계 = 기본 + 단계당)"
+    },
+    "perLevel": {
+      "value": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "tune": true,
+      "desc": "단계마다 늘어나는 부화 턴"
+    },
+    "p2": {
+      "value": 0.25,
+      "min": 0,
+      "max": 0.6,
+      "step": 0.05,
+      "tune": true,
+      "desc": "새 알이 2단계로 올 확률"
+    },
+    "extraStart": {
+      "value": 10,
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "tune": true,
+      "desc": "이 턴부터 둥지에 저절로 알이 생기기 시작"
+    },
+    "extraRamp": {
+      "value": 20,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "tune": true,
+      "desc": "저절로 생기는 알 확률이 최대가 되기까지 턴"
+    },
+    "extraMax": {
+      "value": 1.7,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1,
+      "tune": true,
+      "desc": "턴마다 저절로 생기는 알 수(평균) 최대치"
+    }
+  },
+  "fixed": {
+    "size": 4,
+    "maxLv": 6
+  },
+  "targets": {
+    "avgTurns": {
+      "min": 35,
+      "max": 90,
+      "why": "한 판 약 3분: 알 놓기 35~90턴"
+    },
+    "earlyOverRate": {
+      "min": 0,
+      "max": 0.05,
+      "why": "15턴 안에 끝나는 판은 5% 이하: 초반에 허무하지 않게"
+    },
+    "bigBirdRate": {
+      "min": 0.3,
+      "max": 1,
+      "why": "4단계 이상 새를 부화시키는 판이 30% 이상: 합치기의 보람이 보이게"
+    }
+  },
+  "sim": {
+    "runs": 600,
+    "seed": 7
+  }
+}
