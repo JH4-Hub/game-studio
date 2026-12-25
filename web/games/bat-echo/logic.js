@@ -182,7 +182,7 @@
     if (s.phase !== 'cleared' && s.phase !== 'missed') return false;
     s.caveNo++;
     s.cave = makeCave(s.P, s.caveNo, s.seed);
-    s.energy = s.P.energy; s.taps = []; s.marks = {}; s.phase = 'play';
+    s.energy = s.P.energy; s.taps = []; s.marks = {}; s.hintUsed = false; s.phase = 'play';
     return true;
   }
 
@@ -191,7 +191,7 @@
     if (s.phase !== 'won' || s.endless || s.caveNo < s.P.caves || !s.history.length || !s.history[s.history.length - 1].found) return false;
     s.endless = true; s.caveNo++;
     s.cave = makeCave(s.P, s.caveNo, s.seed);
-    s.energy = s.P.energy; s.taps = []; s.marks = {}; s.phase = 'play';
+    s.energy = s.P.energy; s.taps = []; s.marks = {}; s.hintUsed = false; s.phase = 'play';
     return true;
   }
 
@@ -201,11 +201,41 @@
     return true;
   }
 
+  // 놓친 뒤 길: 보석에 가장 가까이 누른 칸에서 가까운 보석까지 걷는 최단 길 (칸 번호 목록)
+  function missPath(s) {
+    const c = s.cave;
+    if (!s.taps.length) return [];
+    let bt = s.taps[0];
+    for (const t of s.taps) if (t.value < bt.value) bt = t;
+    let g = c.gems[0];
+    for (const x of c.gems) if (c.dist[x][bt.cell] < c.dist[g][bt.cell]) g = x;
+    const path = [bt.cell]; let cur = bt.cell;
+    while (cur !== g) {
+      const x = cur % c.size, y = (cur - x) / c.size; let nxt = -1;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= c.size || ny >= c.size) continue;
+        const n = ny * c.size + nx;
+        if (c.dist[g][n] >= 0 && c.dist[g][n] === c.dist[g][cur] - 1) { nxt = n; break; }
+      }
+      if (nxt < 0) break;
+      path.push(nxt); cur = nxt;
+    }
+    return path;
+  }
+
+  // 조건 힌트: 동굴당 1번, 에너지 안 씀. 조건에 맞는 후보 칸(바위·이미 탭한 칸 제외)
+  function condHint(s) {
+    if (s.phase !== 'play' || s.hintUsed || !s.cave.cond) return null;
+    s.hintUsed = true;
+    return s.cave.open.filter((c) => condOk(s.cave, c) && !s.taps.some((t) => t.cell === c));
+  }
+
   // 오늘의 동굴 씨앗 (날짜 → 숫자)
   function dailySeed(d) {
     const dt = d || new Date();
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
 
-  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, streakBonus, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed };
+  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, streakBonus, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed, missPath, condHint };
 });

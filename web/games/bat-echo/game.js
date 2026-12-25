@@ -3,7 +3,7 @@
   'use strict';
   const L = window.BatEchoLogic, J = window.Juice, T = window.T;
   const $ = (id) => document.getElementById(id);
-  let s, P, mark = false, daily = false, firstRun = true, lastCell = -1, finger = null;
+  let lit = null, s, P, mark = false, daily = false, firstRun = true, lastCell = -1, finger = null;
 
   // 메아리 음: 숫자가 클수록 낮고 길게 '삐-용'
   function ping(v) {
@@ -30,6 +30,7 @@
 
   function render() {
     const c = s.cave, N = c.size;
+    const trail = s.phase === 'play' ? [] : L.missPath(s);
     const g = $('grid');
     g.style.gridTemplateColumns = `repeat(${N}, 1fr)`; g.style.gridTemplateRows = `repeat(${N}, 1fr)`;
     g.innerHTML = '';
@@ -43,12 +44,17 @@
       else if (s.marks[i]) b.classList.add('mark');
       if (i === lastCell && tp) b.classList.add('last');
       if (done && c.gems.includes(i)) b.classList.add('gem');
+      if (s.phase === 'missed' || (s.phase === 'won' && !s.history[s.history.length - 1].found)) { if (trail.includes(i) && !c.gems.includes(i) && !tp) b.classList.add('trail'); else if (trail.includes(i) && tp) b.classList.add('trailEnd'); }
+      if (lit && lit.includes(i)) b.classList.add('lit');
       b.onclick = () => onTap(i);
       g.appendChild(b);
     }
+    lastPath = (s.phase === 'missed' || (s.phase === 'won' && !s.history[s.history.length - 1].found)) ? trail : [];
+    drawPath(lastPath);
     $('score').textContent = T('score', s.score) + (s.streak > 0 ? ' · ' + T('streakHud', s.streak, Math.round(L.streakBonus(s.streak) * 100)) : '');
     $('cave').textContent = s.endless ? T('caveMore', s.caveNo) : T('cave', s.caveNo, P.caves);
-    $('cond').textContent = c.cond ? T('cond')[c.cond] : T('condNone');
+    $('cond').className = (s.phase === 'play' && c.cond && !s.hintUsed) ? 'tappable' : '';
+    $('cond').textContent = c.cond ? T('cond')[c.cond] + (s.phase === 'play' && !s.hintUsed ? T('condTap') : '') : T('condNone');
     $('energy').textContent = T('energy', s.energy, P.energy);
     $('hbest').textContent = T('hudBest', Math.max(best(), s.score));
     $('markBtn').textContent = mark ? T('markOn') : T('markOff');
@@ -58,6 +64,28 @@
     if (s.phase === 'play' && !s.taps.length) tag(firstRun ? T('firstTip') : T('gemsLeft', c.gems.length));
     if (firstRun && s.phase === 'play' && !s.taps.length) showFinger(); else hideFinger();
   }
+
+  // 놓친 뒤 걸은 길을 칸 가운데를 잇는 점선으로 그린다 (규칙은 logic.missPath, 여기는 그림만)
+  let lastPath = [];
+  function drawPath(path) {
+    const zone = document.querySelector('.zone-play'), g = $('grid');
+    let svg = $('pathSvg');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.id = 'pathSvg'; svg.setAttribute('aria-hidden', 'true'); zone.appendChild(svg);
+    }
+    svg.innerHTML = '';
+    if (!path || path.length < 2) { svg.style.display = 'none'; return; }
+    const ox = g.offsetLeft, oy = g.offsetTop;
+    svg.style.display = ''; svg.style.left = ox + 'px'; svg.style.top = oy + 'px';
+    svg.style.width = g.offsetWidth + 'px'; svg.style.height = g.offsetHeight + 'px';
+    svg.setAttribute('viewBox', `0 0 ${g.offsetWidth} ${g.offsetHeight}`);
+    const pts = path.map((i) => { const c = g.children[i]; return (c.offsetLeft - ox + c.offsetWidth / 2) + ',' + (c.offsetTop - oy + c.offsetHeight / 2); });
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', pts.join(' '));
+    svg.appendChild(line);
+  }
+  window.addEventListener('resize', () => drawPath(lastPath));
 
   function showFinger() {
     hideFinger();
@@ -81,7 +109,7 @@
     if (r.type === 'echo') {
       firstRun = false; lastCell = i; ping(r.value); J.pop(String(r.value), rc.left + rc.width / 2, rc.top, hue(r.value));
       tag(T('tipEcho', r.value));
-      if (r.out) { J.sfx('lose'); J.flash('#ff6b6b33'); bigText(T('missBig'), 1400); }
+      if (r.out) { J.sfx('lose'); J.flash('#ff6b6b33'); bigText(T('missBig'), 1400); tag(T('trailTip')); }
       else if (s.energy === 1) tag(T('lastEnergy'));
       render();
       if (s.phase === 'won') setTimeout(finish, 1600);
@@ -121,9 +149,14 @@
   }
 
   $('nextBtn').onclick = () => {
-    if (L.nextCave(s)) { lastCell = -1; J.sfx('whoosh'); render(); }
+    if (L.nextCave(s)) { lastCell = -1; lit = null; J.sfx('whoosh'); render(); }
   };
   $('contBtn').onclick = () => { if (L.continueRun(s)) { lastCell = -1; $('endOv').hidden = true; J.sfx('whoosh'); render(); } };
+  $('cond').onclick = () => {
+    const h = L.condHint(s); if (!h) return;
+    lit = h; J.sfx('coin'); tag(T('hintTip', h.length)); render();
+    setTimeout(() => { lit = null; render(); }, 2200);
+  };
   $('markBtn').onclick = () => { mark = !mark; J.sfx('tap'); render(); };
   $('mute').onclick = () => { const m = J.mute(); $('mute').textContent = m ? T('unmute') : T('mute'); };
   $('copyBtn').onclick = () => {
@@ -132,7 +165,7 @@
   };
 
   function begin(isDaily) {
-    daily = !!isDaily; mark = false; lastCell = -1; beaten = false; baseBest = best();
+    daily = !!isDaily; mark = false; lit = null; lastCell = -1; beaten = false; baseBest = best();
     s = L.newRun(P, isDaily ? L.dailySeed() : (Math.random() * 2 ** 31) | 0);
     $('startOv').hidden = true; $('endOv').hidden = true;
     render();

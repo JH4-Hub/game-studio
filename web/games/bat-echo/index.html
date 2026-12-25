@@ -21,7 +21,13 @@
   .c.mark { background:#141325; color:#5a5780; } .c.mark::before { content:'✕'; font-size:60%; }
   .c.gem { background:#103a3a; } .c.gem::before { content:''; position:absolute; inset:14%; background:url(art/gem.svg) center / contain no-repeat; animation:glint 1.4s ease-in-out infinite alternate; filter:drop-shadow(0 0 6px #36d1e0aa); }
   @keyframes glint { to { transform:scale(1.12) rotate(6deg); filter:drop-shadow(0 0 12px #b8fbffcc); } }
+  #cond.tappable { cursor:pointer; outline:2px dashed #ffd16699; }
+  .c.lit { background:#5a4a14; box-shadow:0 0 0 3px #ffd166 inset; }
+  .c.trail::before, .c.trailEnd::before { content:''; position:absolute; left:50%; top:50%; width:34%; height:34%; transform:translate(-50%,-50%); border-radius:50%; border:3px dotted #ffd166; }
   .c.last { outline:3px solid #ffd166; }
+  #pathSvg { position:absolute; pointer-events:none; overflow:visible; z-index:2; }
+  #pathSvg polyline { fill:none; stroke:#ffd166; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:7 7; opacity:.85; filter:drop-shadow(0 0 4px #ffd16688); animation:march .7s linear infinite; }
+  @keyframes march { to { stroke-dashoffset:-14; } }
   #big { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:30px; font-weight:900; color:#fff; text-shadow:0 3px 0 #1b1530, 0 0 14px #ffd166; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
   #big.on { opacity:1; transform:scale(1); }
   #bestBig { position:absolute; left:0; right:0; top:22%; text-align:center; font-size:24px; font-weight:900; color:#ffd166; text-shadow:0 3px 0 #1b1530; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
