@@ -50,6 +50,8 @@ window.TEXT = { ko: {
   endScore: (n) => `${n}점`,
   endLine: (f, m) => `보석 ${f}/${m}개 찾음`,
   newBest: '🏆 최고 기록!',
+  gapBest: (n) => `최고 기록까지 ${n}점`,
+  topBest: '최고 기록!',
   nearMiss: '에너지 1개 남기고 놓친 동굴이 있었어요',
   again: '다시 탐험',
   dailyAgain: '오늘의 동굴 다시',

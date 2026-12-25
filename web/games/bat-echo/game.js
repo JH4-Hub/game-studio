@@ -149,6 +149,7 @@
     $('eLine').textContent = T('endLine', s.found, Math.max(P.caves, s.history.length));
     const near = s.history.some((h) => !h.found);
     $('eNew').textContent = (isNew ? T('newBest') : '') + (isNew && near ? ' · ' : '') + (near ? T('nearMiss') : '');
+    $('eGap').textContent = (!isNew && prev > s.score) ? T('gapBest', prev - s.score) : T('topBest');
     $('dAgainBtn').textContent = T('dailyAgain'); $('againBtn').textContent = T('again'); $('copyBtn').textContent = T('copy');
     // 이어 하기가 있으면 그쪽이 주 버튼, '다시 탐험'은 보조로
     $('againBtn').className = 'btn wide ' + (canCont ? 'ghost' : 'a1');
