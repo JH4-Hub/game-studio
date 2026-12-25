@@ -46,7 +46,7 @@
       b.onclick = () => onTap(i);
       g.appendChild(b);
     }
-    $('score').textContent = T('score', s.score);
+    $('score').textContent = T('score', s.score) + (s.streak > 0 ? ' · ' + T('streakHud', s.streak, Math.round(L.streakBonus(s.streak) * 100)) : '');
     $('cave').textContent = s.endless ? T('caveMore', s.caveNo) : T('cave', s.caveNo, P.caves);
     $('cond').textContent = c.cond ? T('cond')[c.cond] : T('condNone');
     $('energy').textContent = T('energy', s.energy, P.energy);
@@ -90,7 +90,7 @@
     if (r.type === 'gem') {
       firstRun = false;
       J.sfx(s.phase === 'won' ? 'win' : 'coin'); J.burst(rc.left + rc.width / 2, rc.top + rc.height / 2, '#ffd166', 24); J.buzz(30);
-      bigText(T('foundBig', r.pts), 1200);
+      bigText(T('foundBig', r.pts) + (r.bonus > 0 ? T('bonusTag', Math.round(r.bonus * 100)) : ''), 1200);
       if (!beaten && baseBest > 0 && s.score > baseBest) { beaten = true; setTimeout(() => bestText(T('newBestBig'), 1400), 900); }
       render();
       if (s.phase === 'won') setTimeout(finish, 1100);

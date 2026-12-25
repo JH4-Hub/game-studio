@@ -23,7 +23,7 @@
 
   // 동굴 단계표: [가로세로, 바위 수, 보석 수]
   function caveSpec(P, n) {
-    const T = [[5, 4, 1], [5, 5, 1], [6, 7, 1], [6, 8, 1], [7, 10, 2], [7, 11, 2], [8, 14, 2], [8, 16, 2]];
+    const T = [[5, 4, 1], [5, 5, 1], [6, 7, 2], [6, 8, 2], [7, 10, 2], [7, 11, 2], [8, 14, 2], [8, 16, 2]];
     if (n > T.length) return { size: 8, rocks: Math.min(16 + (n - T.length) * 2, 22) + (P.rockBonus | 0), gems: 2 };
     const t = T[n - 1];
     return { size: t[0], rocks: t[1] + (P.rockBonus | 0), gems: t[2] };
@@ -143,10 +143,13 @@
 
   function newRun(P, seed) {
     const s = { P, seed, cave: null, caveNo: 1, energy: P.energy, score: 0, phase: 'play',
-      endless: false, taps: [], marks: {}, found: 0, best: 0, history: [], lastEcho: null };
+      endless: false, streak: 0, taps: [], marks: {}, found: 0, best: 0, history: [], lastEcho: null };
     s.cave = makeCave(P, 1, seed);
     return s;
   }
+
+  // 연속 보너스: 연속으로 찾은 동굴 수 × 20%, 최대 60%
+  function streakBonus(n) { return Math.min(0.6, 0.2 * n); }
 
   // 칸 탭. 바위는 무시. 보석이면 클리어. 아니면 에너지 -1 하고 숫자 돌려줌
   function tap(s, cell) {
@@ -154,11 +157,13 @@
     const c = s.cave;
     if (c.rock[cell]) return { type: 'rock' };
     if (c.gems.includes(cell)) {
-      const pts = s.energy * s.P.pointsPerEnergy;
+      const bonus = streakBonus(s.streak);
+      const pts = Math.round(s.energy * s.P.pointsPerEnergy * (1 + bonus));
+      s.streak++;
       s.score += pts; s.found++;
       s.history.push({ n: s.caveNo, left: s.energy, found: true });
       s.phase = (s.caveNo >= s.P.caves && !s.endless) ? 'won' : 'cleared';
-      return { type: 'gem', pts, left: s.energy };
+      return { type: 'gem', pts, left: s.energy, bonus };
     }
     if (s.taps.some((t) => t.cell === cell)) return { type: 'again', value: echo(c, cell) };
     const value = echo(c, cell);
@@ -166,6 +171,7 @@
     s.taps.push({ cell, value });
     if (s.energy <= 0) {
       s.history.push({ n: s.caveNo, left: 0, found: false });
+      s.streak = 0;
       s.phase = (s.caveNo >= s.P.caves || s.endless) ? 'won' : 'missed';
       return { type: 'echo', value, out: true };
     }
@@ -201,5 +207,5 @@
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
 
-  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed };
+  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, streakBonus, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed };
 });
