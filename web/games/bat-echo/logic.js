@@ -74,7 +74,7 @@
   }
 
   // 최선으로 물어볼 때 몇 번 탭이면 보석이 하나로 좁혀지나 (풀 수 있는 동굴인지 검증)
-  function solveProbes(cave) {
+  function solveProbes(cave, firstCell) {
     const size = cave.size, open = [];
     for (let i = 0; i < size * size; i++) if (!cave.rock[i]) open.push(i);
     const ok = open.filter((c) => condOk(cave, c));
@@ -87,21 +87,32 @@
     let cands = sets, probes = 0;
     const key = (set) => set.join(',');
     const target = key(truth);
+    let forced = firstCell == null ? -1 : firstCell, firstPick = -1;
     while (cands.length > 1 && probes < 8) {
       let bestC = -1, bestMax = Infinity;
-      for (const c of open) {
+      if (forced >= 0) { bestC = forced; forced = -1; }
+      else for (const c of open) {
         const buckets = new Map();
         for (const s of cands) { const v = dOf(s, c); buckets.set(v, (buckets.get(v) || 0) + 1); }
         let mx = 0; for (const v of buckets.values()) mx = Math.max(mx, v);
         if (mx < bestMax) { bestMax = mx; bestC = c; }
       }
+      if (firstPick < 0) firstPick = bestC;
       const ans = dOf(truth, bestC);
       cands = cands.filter((s) => dOf(s, bestC) === ans);
       probes++;
       if (cands.some((s) => key(s) === target) === false) break;
     }
     // 보석 2개: 둘 중 하나만 찾으면 되므로 후보에서 한 개라도 겹치면 충분 — 보수적으로 후보 수 기준 유지
+    solveProbes.first = firstPick;
     return probes;
+  }
+
+  // 놓친 뒤 보여 줄 '최선 첫 칸': 이 동굴을 가장 적게 찍고 찾는 첫 탭 칸과 그때 총 탭 수(보석 탭 포함)
+  function bestFirst(cave) {
+    const probes = solveProbes(cave), cell = solveProbes.first;
+    if (cell == null || cell < 0) return { cell: cave.gems[0], taps: 1 };
+    return { cell, taps: probes + 1 };
   }
 
   // n번째 동굴 생성 (씨앗 같으면 같은 동굴). 풀 수 있는 것만 낸다
@@ -237,5 +248,5 @@
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
 
-  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, streakBonus, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed, missPath, condHint };
+  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, streakBonus, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed, missPath, condHint, bestFirst };
 });

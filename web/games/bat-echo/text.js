@@ -26,6 +26,8 @@ window.TEXT = { ko: {
   cave: (n, m) => `동굴 ${n}/${m}`,
   score: (n) => `💎 ${n}`,
   energy: (n, m) => '⚡'.repeat(Math.max(0, n)) + '▫'.repeat(Math.max(0, m - n)),
+  gemNote: '💎 보석 2개 · 숫자는 가까운 쪽',
+  bestFirstTip: (n) => `⭐ 여기부터 찍었으면 ${n}탭`,
   gemsLeft: (n) => (n > 1 ? `보석 ${n}개 (가까운 쪽 숫자)` : '보석 1개'),
   markOn: '✕ 표시 켜짐 (탭=후보 지우기, 에너지 안 씀)',
   markOff: '✕ 후보 지우기 모드',

@@ -33,6 +33,8 @@
   #bestBig { position:absolute; left:0; right:0; top:22%; text-align:center; font-size:24px; font-weight:900; color:#ffd166; text-shadow:0 3px 0 #1b1530; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
   #bestBig.on { opacity:1; transform:scale(1); }
   #cond { text-align:center; font-weight:900; font-size:16px; color:#ffd166; background:#2e2a5c; border-radius:12px; padding:6px 10px; margin:4px 0; word-break:keep-all; }
+  #gemNote { text-align:center; font-weight:900; font-size:15px; color:#8ff0d0; background:#103a3a; border-radius:12px; padding:4px 10px; margin:4px 0; }
+  .c.bestFirst::after { content:'⭐'; position:absolute; right:2px; top:0; font-size:16px; }
   #tag { min-height:26px; line-height:1.35; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
   .overlay .rules { text-align:left; font-size:16px; line-height:1.65; margin:8px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
@@ -85,6 +87,7 @@
     <div id="bestBig"></div>
   </div>
   <div class="zone-side">
+    <div id="gemNote" hidden></div>
     <div id="cond"></div>
     <div id="tag"></div>
     <div class="card">

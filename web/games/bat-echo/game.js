@@ -35,6 +35,9 @@
     g.style.gridTemplateColumns = `repeat(${N}, 1fr)`; g.style.gridTemplateRows = `repeat(${N}, 1fr)`;
     g.innerHTML = '';
     const done = s.phase !== 'play';
+    const missed = s.phase === 'missed' || (s.phase === 'won' && !s.history[s.history.length - 1].found);
+    const bf = missed ? L.bestFirst(c) : null;
+    $('gemNote').hidden = !(s.phase === 'play' && c.gems.length > 1); $('gemNote').textContent = T('gemNote');
     for (let i = 0; i < N * N; i++) {
       const b = document.createElement('button');
       b.className = 'c'; b.dataset.i = i;
@@ -44,6 +47,7 @@
       else if (s.marks[i]) b.classList.add('mark');
       if (i === lastCell && tp) b.classList.add('last');
       if (done && c.gems.includes(i)) b.classList.add('gem');
+      if (missed && bf && bf.cell === i) b.classList.add('bestFirst');
       if (s.phase === 'missed' || (s.phase === 'won' && !s.history[s.history.length - 1].found)) { if (trail.includes(i) && !c.gems.includes(i) && !tp) b.classList.add('trail'); else if (trail.includes(i) && tp) b.classList.add('trailEnd'); }
       if (lit && lit.includes(i)) b.classList.add('lit');
       b.onclick = () => onTap(i);
@@ -109,7 +113,7 @@
     if (r.type === 'echo') {
       firstRun = false; lastCell = i; ping(r.value); J.pop(String(r.value), rc.left + rc.width / 2, rc.top, hue(r.value));
       tag(T('tipEcho', r.value));
-      if (r.out) { J.sfx('lose'); J.flash('#ff6b6b33'); bigText(T('missBig'), 1400); tag(T('trailTip')); }
+      if (r.out) { J.sfx('lose'); J.flash('#ff6b6b33'); bigText(T('missBig'), 1400); tag(T('trailTip') + ' ' + T('bestFirstTip', L.bestFirst(s.cave).taps)); }
       else if (s.energy === 1) tag(T('lastEnergy'));
       render();
       if (s.phase === 'won') setTimeout(finish, 1600);
