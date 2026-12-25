@@ -180,7 +180,9 @@
     P = L.paramsFrom(await res.json());
     $('ribbon').textContent = T('ribbon');
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
-    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3'), T('rule4')].map((t) => `<div>${t}</div>`).join('');
+    $('sRules').innerHTML = [T('s1'), T('s2'), T('s3')].map((t) => `<div>${t}</div>`).join('');
+    $('moreT').textContent = T('moreRules');
+    $('sMore').innerHTML = [T('rule1'), T('rule2'), T('rule3'), T('rule4')].map((t) => `<div>${t}</div>`).join('');
     const cell = (c, r, f, tx) => `<rect x="${4 + c * 66}" y="${4 + r * 66}" width="62" height="62" rx="10" fill="${f}"/>` + (tx ? `<text x="${35 + c * 66}" y="${48 + r * 66}" text-anchor="middle" font-size="30" font-weight="900" fill="${tx[1]}">${tx[0]}</text>` : '');
     // 그림 칸은 판 위의 바위·보석과 같은 SVG 를 써서 '세모'가 바위인지 헷갈리지 않게 한다
     $('sDiag').innerHTML = `<svg viewBox="0 0 204 136">${cell(0, 0, '#2e2a5c')}${cell(1, 0, '#1d1b34')}${cell(2, 0, '#1d1b34')}${cell(0, 1, '#2e2a5c', ['4', '#ff9d3a'])}${cell(1, 1, '#4a4660')}<image href="art/rock.svg" x="70" y="70" width="62" height="62"/>${cell(2, 1, '#103a3a')}<image href="art/gem.svg" x="145" y="79" width="45" height="45"/><path d="M35 90 L35 36 L167 36 L167 90" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/></svg><p>${T('diagCap')}</p>`;

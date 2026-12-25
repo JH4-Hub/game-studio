@@ -53,6 +53,8 @@
   html.land .overlay .card { max-width:600px; }
   html.land .overlay .rules { font-size:14px; line-height:1.5; margin:4px 0; }
   html.land #sDiag { margin:2px auto; }
+  .more { text-align:left; margin:6px 0; } .more summary { cursor:pointer; font-weight:900; color:var(--a3); padding:6px 0; }
+  .more .rules { font-size:14px; line-height:1.5; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -61,10 +63,11 @@
   <div class="card">
     <img class="bat" src="art/bat.svg" alt="">
     <h2 id="sTitle"></h2><p id="sSub"></p>
-    <div id="sDiag" class="diag"></div>
-    <div id="sRules" class="rules"></div>
     <button class="btn wide a1" id="goBtn"></button>
     <button class="btn wide ghost" id="dailyBtn"></button>
+    <div id="sRules" class="rules"></div>
+    <div id="sDiag" class="diag"></div>
+    <details class="more"><summary id="moreT"></summary><div id="sMore" class="rules"></div></details>
     <p id="sBest" style="font-size:16px"></p>
   </div>
 </div>
