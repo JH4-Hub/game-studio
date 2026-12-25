@@ -24,9 +24,27 @@
   // 동굴 단계표: [가로세로, 바위 수, 보석 수]
   function caveSpec(P, n) {
     const T = [[5, 4, 1], [5, 5, 1], [6, 7, 1], [6, 8, 1], [7, 10, 2], [7, 11, 2], [8, 14, 2], [8, 16, 2]];
-    const t = T[Math.min(n, T.length) - 1];
+    if (n > T.length) return { size: 8, rocks: Math.min(16 + (n - T.length) * 2, 22) + (P.rockBonus | 0), gems: 2 };
+    const t = T[n - 1];
     return { size: t[0], rocks: t[1] + (P.rockBonus | 0), gems: t[2] };
   }
+
+  // 동굴 조건: 보석(모두)이 만족하는 한 줄 단서. 후보를 줄여 주는 데 쓴다
+  const CONDS = {
+    notEdge: (c, i) => { const x = i % c.size, y = (i - x) / c.size; return x > 0 && y > 0 && x < c.size - 1 && y < c.size - 1; },
+    edge: (c, i) => !CONDS.notEdge(c, i),
+    rowRocks: (c, i) => { const y = Math.floor(i / c.size); let k = 0; for (let x = 0; x < c.size; x++) if (c.rock[y * c.size + x]) k++; return k >= 2; },
+    colRocks: (c, i) => { const x = i % c.size; let k = 0; for (let y = 0; y < c.size; y++) if (c.rock[y * c.size + x]) k++; return k >= 2; },
+    nearRock: (c, i) => rockNeighbors(c, i) > 0,
+    farRock: (c, i) => rockNeighbors(c, i) === 0,
+  };
+  const COND_IDS = Object.keys(CONDS);
+  function rockNeighbors(c, i) {
+    const x = i % c.size, y = (i - x) / c.size; let k = 0;
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < c.size && ny < c.size && c.rock[ny * c.size + nx]) k++; }
+    return k;
+  }
+  function condOk(cave, cell) { return !cave.cond || CONDS[cave.cond](cave, cell); }
 
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -59,9 +77,10 @@
   function solveProbes(cave) {
     const size = cave.size, open = [];
     for (let i = 0; i < size * size; i++) if (!cave.rock[i]) open.push(i);
+    const ok = open.filter((c) => condOk(cave, c));
     let sets = [];
-    if (cave.gems.length === 1) for (const a of open) sets.push([a]);
-    else for (let i = 0; i < open.length; i++) for (let j = i + 1; j < open.length; j++) sets.push([open[i], open[j]]);
+    if (cave.gems.length === 1) for (const a of ok) sets.push([a]);
+    else for (let i = 0; i < ok.length; i++) for (let j = i + 1; j < ok.length; j++) sets.push([ok[i], ok[j]]);
     // 보석 집합이 여러 개일 때는 "그 중 하나를 찍으면 성공"이므로 후보 집합이 아니라 진짜 정답 하나를 기준으로 센다
     const truth = cave.gems;
     const dOf = (set, c) => Math.min(...set.map((g) => cave.dist[g][c]));
@@ -97,9 +116,13 @@
         const c = Math.floor(rand() * N);
         if (!rock[c]) { rock[c] = true; placed++; }
       }
-      const open = []; for (let i = 0; i < N; i++) if (!rock[i]) open.push(i);
+      let open = []; for (let i = 0; i < N; i++) if (!rock[i]) open.push(i);
       const reach = bfs(size, rock, open[0]);
-      if (open.some((c) => reach[c] < 0)) continue; // 막힌 방이 있으면 다시
+      if (open.some((c) => reach[c] < 0)) {
+        if (n <= 8 || open.filter((c) => reach[c] >= 0).length < open.length * 0.85) continue; // 막힌 방이 있으면 다시
+        for (const c of open) if (reach[c] < 0) rock[c] = true; // 이어 하기: 막힌 방은 바위로 메움
+        open = open.filter((c) => reach[c] >= 0);
+      }
       const gems = [];
       while (gems.length < spec.gems) {
         const c = open[Math.floor(rand() * open.length)];
@@ -110,6 +133,8 @@
       for (const c of open) dist[c] = bfs(size, rock, c);
       const cave = { n, size, rock, gems, dist, open };
       if (gems.length === 2 && dist[gems[0]][gems[1]] < 3) continue; // 너무 붙은 보석 제외
+      const fits = COND_IDS.filter((id) => gems.every((g) => CONDS[id](cave, g)) && open.some((c) => !CONDS[id](cave, c)));
+      if (fits.length) cave.cond = fits[Math.floor(rand() * fits.length)];
       const probes = solveProbes(cave);
       if (probes <= P.maxSolveProbes || attempt === 59) { cave.solveProbes = probes; return cave; }
     }
@@ -118,7 +143,7 @@
 
   function newRun(P, seed) {
     const s = { P, seed, cave: null, caveNo: 1, energy: P.energy, score: 0, phase: 'play',
-      taps: [], marks: {}, found: 0, best: 0, history: [], lastEcho: null };
+      endless: false, taps: [], marks: {}, found: 0, best: 0, history: [], lastEcho: null };
     s.cave = makeCave(P, 1, seed);
     return s;
   }
@@ -132,7 +157,7 @@
       const pts = s.energy * s.P.pointsPerEnergy;
       s.score += pts; s.found++;
       s.history.push({ n: s.caveNo, left: s.energy, found: true });
-      s.phase = s.caveNo >= s.P.caves ? 'won' : 'cleared';
+      s.phase = (s.caveNo >= s.P.caves && !s.endless) ? 'won' : 'cleared';
       return { type: 'gem', pts, left: s.energy };
     }
     if (s.taps.some((t) => t.cell === cell)) return { type: 'again', value: echo(c, cell) };
@@ -141,7 +166,7 @@
     s.taps.push({ cell, value });
     if (s.energy <= 0) {
       s.history.push({ n: s.caveNo, left: 0, found: false });
-      s.phase = s.caveNo >= s.P.caves ? 'won' : 'missed';
+      s.phase = (s.caveNo >= s.P.caves || s.endless) ? 'won' : 'missed';
       return { type: 'echo', value, out: true };
     }
     return { type: 'echo', value, out: false };
@@ -150,6 +175,15 @@
   function nextCave(s) {
     if (s.phase !== 'cleared' && s.phase !== 'missed') return false;
     s.caveNo++;
+    s.cave = makeCave(s.P, s.caveNo, s.seed);
+    s.energy = s.P.energy; s.taps = []; s.marks = {}; s.phase = 'play';
+    return true;
+  }
+
+  // 8동굴 뒤 이어 하기: 더 빽빽한 동굴을 계속. 한 번 놓치면 끝
+  function continueRun(s) {
+    if (s.phase !== 'won' || s.endless || s.caveNo < s.P.caves || !s.history.length || !s.history[s.history.length - 1].found) return false;
+    s.endless = true; s.caveNo++;
     s.cave = makeCave(s.P, s.caveNo, s.seed);
     s.energy = s.P.energy; s.taps = []; s.marks = {}; s.phase = 'play';
     return true;
@@ -167,5 +201,5 @@
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
 
-  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, nextCave, toggleMark, dailySeed };
+  return { makeRng, paramsFrom, caveSpec, bfs, echo, solveProbes, makeCave, newRun, tap, nextCave, continueRun, condOk, CONDS, toggleMark, dailySeed };
 });

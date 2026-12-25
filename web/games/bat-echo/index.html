@@ -24,6 +24,9 @@
   .c.last { outline:3px solid #ffd166; }
   #big { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:30px; font-weight:900; color:#fff; text-shadow:0 3px 0 #1b1530, 0 0 14px #ffd166; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
   #big.on { opacity:1; transform:scale(1); }
+  #bestBig { position:absolute; left:0; right:0; top:22%; text-align:center; font-size:24px; font-weight:900; color:#ffd166; text-shadow:0 3px 0 #1b1530; pointer-events:none; opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s; word-break:keep-all; }
+  #bestBig.on { opacity:1; transform:scale(1); }
+  #cond { text-align:center; font-weight:900; font-size:16px; color:#ffd166; background:#2e2a5c; border-radius:12px; padding:6px 10px; margin:4px 0; word-break:keep-all; }
   #tag { min-height:26px; line-height:1.35; text-align:center; font-weight:900; font-size:16px; color:var(--a3); word-break:keep-all; }
   .overlay .rules { text-align:left; font-size:16px; line-height:1.65; margin:8px 0; }
   .overlay .bigsc { font-size:34px; font-weight:900; color:var(--a3); margin:2px 0; }
@@ -35,6 +38,9 @@
   html.land #grid { width:auto; height:470px; max-width:none; } html.land .howto p { max-height:120px; overflow:auto; }
   html.land .diag svg { width:150px; } html.land .diag p { font-size:13px; }
   html.land .overlay { align-items:flex-start; overflow-y:auto; padding:10px 20px; }
+  html.land .overlay .card { max-width:600px; }
+  html.land .overlay .rules { font-size:14px; line-height:1.5; margin:4px 0; }
+  html.land #sDiag { margin:2px auto; }
 </style>
 </head>
 <body class="kit pal-night">
@@ -56,6 +62,7 @@
     <h2 id="eTitle"></h2><div class="bigsc" id="eScore"></div>
     <p id="eLine" style="font-size:16px;font-weight:900"></p><p id="eNew" style="font-weight:900"></p>
     <button class="btn wide ghost" id="copyBtn"></button>
+    <button class="btn wide a1" id="contBtn" hidden></button>
     <button class="btn wide a1" id="againBtn"></button>
     <button class="btn wide ghost" id="dAgainBtn"></button>
   </div>
@@ -65,8 +72,10 @@
     <div class="hud"><span class="big" id="score"></span><span class="sm" id="cave"></span><span class="sm" id="energy"></span><span class="sm" id="hbest"></span></div>
     <div id="grid"></div>
     <div id="big"></div>
+    <div id="bestBig"></div>
   </div>
   <div class="zone-side">
+    <div id="cond"></div>
     <div id="tag"></div>
     <div class="card">
       <button class="btn wide ghost" id="markBtn"></button>

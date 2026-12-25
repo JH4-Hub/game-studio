@@ -20,6 +20,8 @@
   }
 
   function bigText(t, ms) { const b = $('big'); b.textContent = t; b.classList.add('on'); clearTimeout(bigText.t); bigText.t = setTimeout(() => b.classList.remove('on'), ms || 1000); }
+  // 최고 경신 글자는 '찾았다!' 와 겹치지 않게 따로 띄운다
+  function bestText(t, ms) { const b = $('bestBig'); b.textContent = t; b.classList.add('on'); clearTimeout(bestText.t); bestText.t = setTimeout(() => b.classList.remove('on'), ms || 1400); }
   function tag(t) { $('tag').textContent = t || ''; }
   let beaten = false, baseBest = 0;
   function best() { return J.load(daily ? 'bestDaily' : 'best', 0); }
@@ -45,7 +47,8 @@
       g.appendChild(b);
     }
     $('score').textContent = T('score', s.score);
-    $('cave').textContent = T('cave', s.caveNo, P.caves);
+    $('cave').textContent = s.endless ? T('caveMore', s.caveNo) : T('cave', s.caveNo, P.caves);
+    $('cond').textContent = c.cond ? T('cond')[c.cond] : T('condNone');
     $('energy').textContent = T('energy', s.energy, P.energy);
     $('hbest').textContent = T('hudBest', Math.max(best(), s.score));
     $('markBtn').textContent = mark ? T('markOn') : T('markOff');
@@ -88,7 +91,7 @@
       firstRun = false;
       J.sfx(s.phase === 'won' ? 'win' : 'coin'); J.burst(rc.left + rc.width / 2, rc.top + rc.height / 2, '#ffd166', 24); J.buzz(30);
       bigText(T('foundBig', r.pts), 1200);
-      if (!beaten && baseBest > 0 && s.score > baseBest) { beaten = true; setTimeout(() => bigText(T('newBestBig'), 1400), 900); }
+      if (!beaten && baseBest > 0 && s.score > baseBest) { beaten = true; setTimeout(() => bestText(T('newBestBig'), 1400), 900); }
       render();
       if (s.phase === 'won') setTimeout(finish, 1100);
     }
@@ -104,22 +107,27 @@
         J.save('streak', { day: today, n: st.day === L.dailySeed(y) ? st.n + 1 : 1 });
       }
     }
-    $('eTitle').textContent = T('endWin');
+    $('eTitle').textContent = s.endless ? T('endMore', s.caveNo - (s.history[s.history.length - 1].found ? 0 : 1)) : T('endWin');
+    const canCont = !s.endless && s.history[s.history.length - 1].found;
+    $('contBtn').hidden = !canCont; $('contBtn').textContent = T('cont');
     $('eScore').textContent = T('endScore', s.score);
-    $('eLine').textContent = T('endLine', s.found, P.caves);
+    $('eLine').textContent = T('endLine', s.found, Math.max(P.caves, s.history.length));
     const near = s.history.some((h) => !h.found);
     $('eNew').textContent = (isNew ? T('newBest') : '') + (isNew && near ? ' · ' : '') + (near ? T('nearMiss') : '');
     $('dAgainBtn').textContent = T('dailyAgain'); $('againBtn').textContent = T('again'); $('copyBtn').textContent = T('copy');
+    // 이어 하기가 있으면 그쪽이 주 버튼, '다시 탐험'은 보조로
+    $('againBtn').className = 'btn wide ' + (canCont ? 'ghost' : 'a1');
     $('endOv').hidden = false;
   }
 
   $('nextBtn').onclick = () => {
     if (L.nextCave(s)) { lastCell = -1; J.sfx('whoosh'); render(); }
   };
+  $('contBtn').onclick = () => { if (L.continueRun(s)) { lastCell = -1; $('endOv').hidden = true; J.sfx('whoosh'); render(); } };
   $('markBtn').onclick = () => { mark = !mark; J.sfx('tap'); render(); };
   $('mute').onclick = () => { const m = J.mute(); $('mute').textContent = m ? T('unmute') : T('mute'); };
   $('copyBtn').onclick = () => {
-    const txt = `🦇 ${T('title')} ${T('endScore', s.score)} · ${T('endLine', s.found, P.caves)}`;
+    const txt = `🦇 ${T('title')} ${T('endScore', s.score)} · ${T('endLine', s.found, Math.max(P.caves, s.history.length))}`;
     try { navigator.clipboard.writeText(txt); $('copyBtn').textContent = T('copied'); } catch (e) { /* 복사 불가 */ }
   };
 
@@ -135,9 +143,10 @@
     P = L.paramsFrom(await res.json());
     $('ribbon').textContent = T('ribbon');
     $('sTitle').textContent = T('title'); $('sSub').textContent = T('sub');
-    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3')].map((t) => `<div>${t}</div>`).join('');
+    $('sRules').innerHTML = [T('rule1'), T('rule2'), T('rule3'), T('rule4')].map((t) => `<div>${t}</div>`).join('');
     const cell = (c, r, f, tx) => `<rect x="${4 + c * 66}" y="${4 + r * 66}" width="62" height="62" rx="10" fill="${f}"/>` + (tx ? `<text x="${35 + c * 66}" y="${48 + r * 66}" text-anchor="middle" font-size="30" font-weight="900" fill="${tx[1]}">${tx[0]}</text>` : '');
-    $('sDiag').innerHTML = `<svg viewBox="0 0 204 136">${cell(0, 0, '#2e2a5c')}${cell(1, 0, '#4a4660', ['▲', '#8a85b0'])}${cell(2, 0, '#1d1b34')}${cell(0, 1, '#2e2a5c', ['4', '#ff9d3a'])}${cell(1, 1, '#1d1b34')}${cell(2, 1, '#103a3a', ['💎', '#fff'])}<path d="M35 90 L35 36 L101 36 M101 36 L101 36 L167 36 L167 90" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/></svg><p>${T('diagCap')}</p>`;
+    // 그림 칸은 판 위의 바위·보석과 같은 SVG 를 써서 '세모'가 바위인지 헷갈리지 않게 한다
+    $('sDiag').innerHTML = `<svg viewBox="0 0 204 136">${cell(0, 0, '#2e2a5c')}${cell(1, 0, '#1d1b34')}${cell(2, 0, '#1d1b34')}${cell(0, 1, '#2e2a5c', ['4', '#ff9d3a'])}${cell(1, 1, '#4a4660')}<image href="art/rock.svg" x="70" y="70" width="62" height="62"/>${cell(2, 1, '#103a3a')}<image href="art/gem.svg" x="145" y="79" width="45" height="45"/><path d="M35 90 L35 36 L167 36 L167 90" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/></svg><p>${T('diagCap')}</p>`;
     $('goBtn').textContent = T('start'); $('dailyBtn').textContent = T('daily');
     const st = J.load('streak', { day: 0, n: 0 });
     $('sBest').textContent = [T('bestLine', J.load('best', 0)), T('dailyBest', J.load('bestDaily', 0)), T('streak', st.n)].filter(Boolean).join(' · ');
