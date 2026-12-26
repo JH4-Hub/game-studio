@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2250"/><stop offset="1" stop-color="#5a3a6e"/></linearGradient>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<rect x="0" y="560" width="360" height="80" fill="#3a2a45"/>
+<!-- HUD -->
+<text x="16" y="34" font-size="16" fill="#fff" font-family="sans-serif" font-weight="bold">점수 1,240</text>
+<text x="344" y="34" font-size="16" fill="#ffd54a" font-family="sans-serif" text-anchor="end">최고 2,010</text>
+<text x="16" y="56" font-size="14" fill="#ff8a80" font-family="sans-serif">♥ ♥ ♡</text>
+<!-- poles -->
+<g stroke="#d7b98a" stroke-width="5" stroke-linecap="round">
+<line x1="40" y1="560" x2="40" y2="330"/><line x1="110" y1="560" x2="110" y2="300"/><line x1="180" y1="560" x2="180" y2="290"/><line x1="250" y1="560" x2="250" y2="300"/><line x1="320" y1="560" x2="320" y2="330"/>
+</g>
+<!-- plates -->
+<g>
+<ellipse cx="40" cy="326" rx="30" ry="9" fill="#66bb6a" stroke="#fff" stroke-width="2"/>
+<ellipse cx="110" cy="296" rx="30" ry="9" fill="#ef5350" stroke="#fff" stroke-width="2" transform="rotate(-14 110 296)"/>
+<ellipse cx="180" cy="286" rx="30" ry="9" fill="#ffee58" stroke="#fff" stroke-width="2" transform="rotate(8 180 286)"/>
+<ellipse cx="250" cy="296" rx="30" ry="9" fill="#66bb6a" stroke="#fff" stroke-width="2"/>
+<ellipse cx="320" cy="326" rx="30" ry="9" fill="#ef5350" stroke="#fff" stroke-width="2" transform="rotate(12 320 326)"/>
+<path d="M105 290 l6 6 l-4 5" stroke="#fff" stroke-width="2" fill="none"/>
+</g>
+<!-- power bars -->
+<g>
+<rect x="15" y="580" width="50" height="10" rx="5" fill="#222"/><rect x="15" y="580" width="42" height="10" rx="5" fill="#66bb6a"/>
+<rect x="85" y="580" width="50" height="10" rx="5" fill="#222"/><rect x="85" y="580" width="9" height="10" rx="5" fill="#ef5350"/>
+<rect x="155" y="580" width="50" height="10" rx="5" fill="#222"/><rect x="155" y="580" width="22" height="10" rx="5" fill="#ffee58"/>
+<rect x="225" y="580" width="50" height="10" rx="5" fill="#222"/><rect x="225" y="580" width="40" height="10" rx="5" fill="#66bb6a"/>
+<rect x="295" y="580" width="50" height="10" rx="5" fill="#222"/><rect x="295" y="580" width="8" height="10" rx="5" fill="#ef5350"/>
+</g>
+<!-- finger -->
+<circle cx="180" cy="340" r="16" fill="#fff" opacity="0.6"/>
+<text x="168" y="346" font-size="18" font-family="sans-serif">👆</text>
+<!-- arrows showing drain -->
+<g fill="#ff8a80" font-family="sans-serif" font-size="14" font-weight="bold">
+<text x="130" y="360">−30%</text><text x="205" y="360">−30%</text>
+</g>
+<!-- bubbles -->
+<g font-family="sans-serif" font-size="13" fill="#333">
+<rect x="14" y="100" width="150" height="46" rx="10" fill="#ffe14d"/><text x="22" y="120">탭하면 가득 충전!</text><text x="22" y="137">대신 양옆은 깎여요</text>
+<rect x="196" y="160" width="150" height="46" rx="10" fill="#ffe14d"/><text x="204" y="180">빨강은 곧 떨어짐</text><text x="204" y="197">누구를 먼저 살릴까?</text>
+<rect x="14" y="440" width="150" height="46" rx="10" fill="#ffe14d"/><text x="22" y="460">끝 접시는 한쪽만</text><text x="22" y="477">깎여서 싸요</text>
+</g>
+</svg>
