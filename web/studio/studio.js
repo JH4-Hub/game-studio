@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DEMO = new URLSearchParams(location.search).has('demo');
+  const AUTO_IDEAS_PAUSED = true; // 앱을 열 때 아이디어를 대신 요청하는 기능 멈춤 (2026-12-26)
   const STAGES = ['정비', '아이디어', '체험', '밸런스', '퀄리티', '완성', '해결', '보관'];
   const STAGE_ICON = { 아이디어: '💡', 체험: '🎮', 밸런스: '⚖️', 퀄리티: '✨', 완성: '🎉', 보관: '📦', 정비: '🔧', 해결: '✅' };
   const BUTTON_HELP = {
@@ -134,6 +135,7 @@
   // 마지막 아이디어 작업이 4시간 넘게 전이고 판단 대기가 10개 미만이면 모자란 만큼(최대 5개) 요청.
   let autoChecked = 0;
   async function autoIdeas() {
+    if (AUTO_IDEAS_PAUSED) return; // ⏸ 대표 요청으로 멈춤 — 다시 켜려면 false 로
     if (DEMO || !store.token || Date.now() - autoChecked < 10 * 60000) return;
     autoChecked = Date.now();
     try {

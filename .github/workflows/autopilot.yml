@@ -13,8 +13,9 @@ on:
       round: { description: "라운드 (0 = 고르기)", default: "0" }
       wait:  { description: "라운드 사이 쉬는 시간(분)", default: "60" }
   # 매일 한국 시간 새벽 3시 7분쯤. 끄려면 아래 줄 앞에 # 을 붙이세요.
-  schedule:
-    - cron: "7 18 * * *"
+  # ⏸ 대표 요청으로 멈춤 (2026-12-26). 다시 켜려면 아래 두 줄 앞의 # 를 지우세요.
+  # schedule:
+  #   - cron: "7 18 * * *"
 permissions: { contents: write, issues: write, actions: write, id-token: write }
 concurrency: { group: autopilot, cancel-in-progress: false }
 env:
